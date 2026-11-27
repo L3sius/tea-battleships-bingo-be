@@ -1,16 +1,16 @@
 {
-  "starting_gold": 10,
+  "starting_gold": 20,
   "salvage": {
-    "miss": { "chance": 0.15, "min": 3, "max": 8 },
-    "hit": { "chance": 0.3, "min": 5, "max": 12 }
+    "miss": { "chance": 0.1, "min": 3, "max": 6 },
+    "hit": { "chance": 0.25, "min": 4, "max": 8 }
   },
   "sink_payout": {
-    "Dingy": 30,
-    "Speedboat": 22,
-    "Submarine": 16,
-    "Destroyer": 16,
-    "Battleship": 12,
-    "Carrier": 10
+    "Dingy": 15,
+    "Speedboat": 11,
+    "Submarine": 8,
+    "Destroyer": 8,
+    "Battleship": 6,
+    "Carrier": 5
   },
   "items": {
     "sonar": { "price": 15, "stock": 1, "size": 3 },
