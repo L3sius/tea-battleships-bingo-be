@@ -1,0 +1,75 @@
+package com.teaclan.battleships.api;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import com.teaclan.battleships.engine.GameService;
+import com.teaclan.battleships.engine.Store;
+import com.teaclan.battleships.game.GameState;
+
+/** What anyone may read, logged in or not. */
+@RestController
+public class PublicController {
+	private final GameService game;
+	private final Store store;
+
+	public PublicController(GameService game, Store store) {
+		this.game = game;
+		this.store = store;
+	}
+
+	/** The board shape, the fleet and the end time: fixed for the whole event. */
+	@GetMapping("/rules")
+	public Views.RulesView rules() {
+		return Views.rules(game.rules());
+	}
+
+	/** Both boards as spectators see them. */
+	@GetMapping("/state")
+	public Views.StateView state() {
+		return game.read(s -> Views.state(s, game.rules(), game.seq()));
+	}
+
+	/** A team's whole task list with its progress. Public: anyone may follow (and count) a team's tasks. */
+	@GetMapping("/teams/{id}/tasks")
+	public List<Views.TaskView> tasks(@PathVariable int id) {
+		return game.read(s -> Views.tasks(game.rules(), team(s, id)));
+	}
+
+	/**
+	 * Every team's Dink activity, newest first: each accepted drop, kill, clue and so on, with whether it moved a
+	 * task. {@code team} narrows it to one team, {@code counted=true} to what moved a task, and {@code before} (an
+	 * item id) pages back.
+	 */
+	@GetMapping("/feed")
+	public List<Views.ActivityItem> feed(@RequestParam(name = "team", required = false) Integer team,
+			@RequestParam(name = "counted", defaultValue = "false") boolean counted,
+			@RequestParam(name = "before", required = false) Long before,
+			@RequestParam(name = "limit", defaultValue = "200") int limit) {
+		var rows = store.observations(team, counted, before, Math.clamp(limit, 1, 500));
+		return game.read(s -> rows.stream().map(row -> Views.activity(s, row)).toList());
+	}
+
+	private static GameState.Team team(GameState s, int id) {
+		return s.teams().stream().filter(t -> t.id() == id).findFirst()
+				.orElseThrow(() -> new ApiErrors.NotFound("no such team"));
+	}
+
+	/**
+	 * Server-sent events: {@code update} per journal entry (id = its seq) and {@code resync} after an admin revert.
+	 * A reconnecting EventSource sends {@code Last-Event-ID} on its own and gets the updates it missed. A client that
+	 * reconnects with a new EventSource (to back off on its own schedule) cannot set that header, so it passes
+	 * {@code ?lastEventId=} instead.
+	 */
+	@GetMapping(path = "/stream", produces = "text/event-stream")
+	public SseEmitter stream(@RequestHeader(name = "Last-Event-ID", required = false) Long header,
+			@RequestParam(name = "lastEventId", required = false) Long param) {
+		return game.subscribe(header != null ? header : param);
+	}
+}

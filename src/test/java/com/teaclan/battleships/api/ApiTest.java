@@ -1,0 +1,198 @@
+package com.teaclan.battleships.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockPart;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import com.teaclan.battleships.TestData;
+import com.teaclan.battleships.dink.Ingest;
+import com.teaclan.battleships.engine.Broadcaster;
+import com.teaclan.battleships.engine.GameService;
+import com.teaclan.battleships.engine.Journal;
+import com.teaclan.battleships.engine.Store;
+
+/** One whole game through HTTP: setup, placement, Dink, firing, and what each audience can see. */
+@SpringBootTest
+@AutoConfigureMockMvc
+class ApiTest {
+	@DynamicPropertySource
+	static void props(DynamicPropertyRegistry r) throws IOException {
+		// A fresh file per run. Not a @TempDir: Windows cannot delete it while the pool still holds it open.
+		Path db = Files.createDirectories(Path.of("build/test-data")).resolve("api-" + System.nanoTime() + ".db");
+		r.add("battleships.database", db::toString);
+		r.add("battleships.admin-code", () -> "test-admin");
+		r.add("battleships.dink-token", () -> "dink-secret");
+		r.add("battleships.config-dir", TestData.CONFIG::toString);
+	}
+
+	@Autowired
+	MockMvc mvc;
+
+	@Autowired
+	GameService game;
+
+	@Autowired
+	Store store;
+
+	@Autowired
+	Ingest ingest;
+
+	@Autowired
+	TransactionTemplate tx;
+
+	@Test
+	void aWholeGame() throws Exception {
+		// Admin makes the teams; each code is shown once.
+		mvc.perform(admin("""
+				{"type": "start_game"}""")).andExpect(status().isUnprocessableContent());
+		mvc.perform(post("/admin/action").contentType(MediaType.APPLICATION_JSON).content("{\"type\":\"start_game\"}"))
+				.andExpect(status().isUnauthorized());
+		String red = code(admin("""
+				{"type": "create_team", "name": "Red"}"""));
+		String blue = code(admin("""
+				{"type": "create_team", "name": "Blue"}"""));
+		mvc.perform(admin("""
+				{"type": "add_member", "team": 0, "name": "Alice"}""")).andExpect(status().isOk());
+		mvc.perform(admin("""
+				{"type": "add_account", "team": 0, "member": "Alice", "rsn": "Alice"}""")).andExpect(status().isOk());
+
+		// Captains place ships with their code; a wrong code gets nothing.
+		mvc.perform(get("/team/me").header("X-Team-Code", "nope")).andExpect(status().isUnauthorized());
+		placeFleet(red);
+		placeFleet(blue);
+		mvc.perform(delete("/team/ships/carrier_1").header("X-Team-Code", red)).andExpect(status().isOk());
+		mvc.perform(admin("""
+				{"type": "start_game"}""")).andExpect(status().isUnprocessableContent())
+				.andExpect(jsonPath("$.error").value("Red has not placed carrier_1"));
+		place(red, "carrier_1", "D7", "h");
+
+		// Nobody sees a fleet that is still afloat.
+		mvc.perform(get("/state")).andExpect(jsonPath("$.teams[1].fleet[0].sunk").value(false))
+				.andExpect(jsonPath("$.teams[1].fleet[0].cells").doesNotExist());
+		mvc.perform(admin("""
+				{"type": "start_game"}""")).andExpect(status().isOk());
+		mvc.perform(put("/team/ships/dingy_1").header("X-Team-Code", red).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"bow\":\"J10\",\"orientation\":\"h\"}")).andExpect(status().isUnprocessableContent());
+
+		// A Dink drop earns Red a bullet; Dink's multipart format and its token are both checked.
+		String pickaxe = """
+				{"type": "LOOT", "playerName": "Alice", "extra": {"source": "Kalphite Queen",
+				 "items": [{"name": "Dragon pickaxe", "quantity": 1, "priceEach": 1}]}}""";
+		mvc.perform(post("/dink").content(pickaxe)).andExpect(status().isUnauthorized());
+		mvc.perform(MockMvcRequestBuilders.multipart("/dink").param("token", "dink-secret")
+				.part(new MockPart("payload_json", pickaxe.getBytes())))
+				.andExpect(status().isOk());
+		game.drainInbox();
+		mvc.perform(get("/team/me").header("X-Team-Code", red)).andExpect(jsonPath("$.bullets").value(1))
+				.andExpect(jsonPath("$.canFire").value(true));
+		// The drop shows in the public feed, marked as counting and tagged with Red's team.
+		mvc.perform(get("/feed"))
+				.andExpect(jsonPath("$[0].team").value(0))
+				.andExpect(jsonPath("$[0].member").value("Alice"))
+				.andExpect(jsonPath("$[0].observation.kind").value("loot"))
+				.andExpect(jsonPath("$[0].observation.items[0].name").value("Dragon pickaxe"))
+				.andExpect(jsonPath("$[0].counted").value(true));
+		mvc.perform(get("/feed").param("team", "1")).andExpect(jsonPath("$").isEmpty());
+		mvc.perform(get("/feed").param("counted", "true")).andExpect(jsonPath("$[0].member").value("Alice"));
+
+		// Tasks and bullets are public: anyone may count them.
+		mvc.perform(get("/teams/0/tasks"))
+				.andExpect(jsonPath("$[0].completedBy").value("Alice"))
+				// Every item that would count, with where it has to come from.
+				.andExpect(jsonPath("$[0].parts[0].name").value("Dragon pickaxe"))
+				.andExpect(jsonPath("$[0].parts[0].kind").value("item"))
+				.andExpect(jsonPath("$[0].parts[0].sources[0]").value("Kalphite Queen"))
+				.andExpect(jsonPath("$[0].parts[0].count").value(1))
+				.andExpect(jsonPath("$[0].parts[0].need").doesNotExist());
+		mvc.perform(get("/teams/9/tasks")).andExpect(status().isNotFound());
+		mvc.perform(get("/state")).andExpect(jsonPath("$.teams[0].completedTasks[0].by").value("Alice"))
+				.andExpect(jsonPath("$.teams[0].bullets").value(1))
+				.andExpect(jsonPath("$.teams[0].bulletsEarned").value(1));
+
+		// Red fires at Blue's dingy (G1 in placeFleet) and sinks it.
+		mvc.perform(post("/team/fire").header("X-Team-Code", red).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"coord\":\"G1\"}")).andExpect(status().isOk());
+		mvc.perform(post("/team/fire").header("X-Team-Code", red).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"coord\":\"B1\"}")).andExpect(status().isUnprocessableContent());
+		mvc.perform(get("/state"))
+				.andExpect(jsonPath("$.teams[1].shotsReceived[0].result").value("sunk"))
+				.andExpect(jsonPath("$.teams[1].fleet[0].sunk").value(true))
+				.andExpect(jsonPath("$.teams[1].fleet[0].cells[0]").value("G1"));
+
+		// Blue's own view shows its whole fleet; Red's code never shows Blue's ships.
+		mvc.perform(get("/team/me").header("X-Team-Code", blue))
+				.andExpect(jsonPath("$.ships[1].cells[0]").value("A4"))
+				.andExpect(jsonPath("$.canFire").value(false));
+
+		// An admin revert of the shot gives the bullet back.
+		long fireSeq = game.seq();
+		mvc.perform(post("/admin/revert/" + fireSeq).header("X-Admin-Code", "test-admin")).andExpect(status().isOk());
+		mvc.perform(get("/team/me").header("X-Team-Code", red)).andExpect(jsonPath("$.bullets").value(1));
+
+		mvc.perform(get("/admin/overview").header("X-Admin-Code", "test-admin"))
+				.andExpect(jsonPath("$.teams[0].members[0].dinkPosts").value(1));
+
+		// A restart replays the journal into the same game.
+		GameService restarted = new GameService(game.rules(), ingest, store, tx, new Broadcaster());
+		String before = Journal.JSON.writeValueAsString(game.read(s -> Views.state(s, game.rules(), 0)));
+		String after = Journal.JSON.writeValueAsString(restarted.read(s -> Views.state(s, game.rules(), 0)));
+		assertThat(after).isEqualTo(before);
+		int bullets = restarted.read(s -> s.team(0).bullets());
+		assertThat(bullets).isEqualTo(1);
+	}
+
+	@Test
+	void theDinkConfigPointsBackAtThisServer() throws Exception {
+		String body = mvc.perform(get("/dink/config").header("X-Forwarded-Host", "bs.example")
+				.header("X-Forwarded-Proto", "https")).andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		assertThat(Journal.JSON.readTree(body).get("discordWebhook").asString())
+				.isEqualTo("https://bs.example/dink?token=dink-secret");
+	}
+
+	private MockHttpServletRequestBuilder admin(String json) {
+		return post("/admin/action").header("X-Admin-Code", "test-admin")
+				.contentType(MediaType.APPLICATION_JSON).content(json);
+	}
+
+	private String code(MockHttpServletRequestBuilder request) throws Exception {
+		String body = mvc.perform(request).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		return Journal.JSON.readTree(body).get("code").asString();
+	}
+
+	/** A fleet that fits the 10x10 board in config/game.json. */
+	private void placeFleet(String code) throws Exception {
+		String[][] fleet = {{"dingy_1", "G1"}, {"dingy_2", "A4"}, {"speedboat_1", "B3"}, {"speedboat_2", "H4"},
+				{"submarine_1", "E2"}, {"destroyer_1", "E3"}, {"battleship_1", "D5"}, {"carrier_1", "D6"}};
+		for (String[] ship : fleet) {
+			place(code, ship[0], ship[1], "h");
+		}
+	}
+
+	private void place(String code, String ship, String bow, String orientation) throws Exception {
+		mvc.perform(put("/team/ships/" + ship).header("X-Team-Code", code).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"bow\":\"" + bow + "\",\"orientation\":\"" + orientation + "\"}"))
+				.andExpect(status().isOk());
+	}
+}

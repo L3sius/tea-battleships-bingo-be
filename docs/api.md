@@ -1,0 +1,258 @@
+# API
+
+JSON over HTTP, camelCase fields. Coordinates are strings: a column letter plus a 1-based row (`"C4"`). Every error is `{"error": "..."}`:
+
+| Status | Meaning |
+|---|---|
+| 400 | The request could not be read (bad JSON, bad coordinate). |
+| 401 | The team or admin code is missing or wrong. |
+| 422 | The rules refuse it right now. `error` says why and is fit to show to the player. |
+
+## Who sees what
+
+| | Public | Team (`X-Team-Code`) | Admin (`X-Admin-Code`) |
+|---|---|---|---|
+| Board shape, fleet list, end time | yes | yes | yes |
+| Shots on both boards with miss/hit/sunk | yes | yes | yes |
+| A sunk ship's cells | yes | yes | yes |
+| A live ship's position or hits on it | no | own fleet only | yes |
+| Completed tasks, with who completed them | yes | yes | yes |
+| Task progress and the remaining task list | yes | yes | yes |
+| Dink activity (drops, kills, clues…) | yes | yes | yes |
+| Unspent bullets | yes | yes | yes |
+| Gold, Port Sarim purchases and what they did, shields | yes | yes | yes |
+| Where a decoy sits (until a hit on it is revealed) | no | own decoys only | no |
+
+A hit on a live ship never says which ship it struck. Hit counts per ship plus public shot coordinates gave away the remaining cells in v1.
+
+Tasks, bullets and Dink activity are public. Each task is one bullet and shots are public, so anyone could count a team's bullets anyway; the organisers decided that's fine and part of the fun.
+
+## Public
+
+### `GET /rules`
+
+Fixed for the whole event.
+
+```json
+{
+  "board": { "width": 10, "height": 10, "rows": ["##########", "..."] },
+  "fleet": [{ "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png" }],
+  "endsAt": "2027-02-01T20:00:00Z",
+  "tasks": 40,
+  "shop": {
+    "startingGold": 10,
+    "salvage": { "miss": { "chance": 0.15, "min": 3, "max": 8 }, "hit": { "chance": 0.3, "min": 5, "max": 12 } },
+    "sinkPayout": { "Dingy": 30, "Carrier": 10 },
+    "items": [{ "key": "sonar", "target": "enemy", "bullet": false, "price": 15, "stock": 1,
+                "size": 3, "hours": null, "shots": null, "chance": null }]
+  }
+}
+```
+
+`rows` is the config's drawing: `#` is a playable cell, anything else is not. Boards need not be rectangular.
+
+`shop` is Port Sarim (from `config/shop.json`; without that file there is no shop and `items` is empty):
+
+- Gold comes from `salvage` (each shot has `chance` to find `min` to `max` gold; a decoy hit counts as a hit) and `sinkPayout` (gold to the owner when a ship of that name sinks). Each team starts with `startingGold`.
+- `items` are in shop order. `target` is the waters the item aims at: `enemy`, `own` or `none`. `bullet` is true when it also costs a bullet. Each team may buy `stock` of an item in the whole game; nothing restocks. The knobs are null when an item doesn't use them.
+
+| `key` | Does | Knobs |
+|---|---|---|
+| `sonar` | Counts the ship cells in a `size` square centred on the target (an unrevealed decoy counts as a ship). | `size` |
+| `shield` | Closes a `size` square of your own waters (the target is its top-left cell) to enemy fire for `hours`. Public. | `size`, `hours` |
+| `decoy` | A fake one-cell ship on the target in your own waters. A hit on it shows as `hit` to everyone until `hours` after the hit, then as `decoy`. Never scores. | `hours` |
+| `frozen_powder` | The enemy's next `shots` single shots each misfire with `chance`, losing the bullet. A barrage is not affected. | `shots`, `chance` |
+| `plunder` | The next bullet the enemy earns comes to you instead (logged as `plundered`). Bullets they already hold are safe; a doubled task keeps its other bullet. | |
+| `double_down` | Your next completed task gives an extra bullet. | |
+| `barrage` | For one bullet, fires at the target and the four cells beside it, skipping cells already fired at or shielded. | |
+
+### `GET /state`
+
+Both boards as spectators see them.
+
+```json
+{
+  "seq": 42,
+  "phase": "setup | running | finished",
+  "startedAt": null, "endsAt": null, "finishedAt": null,
+  "winner": null,
+  "finishReason": "fleet_sunk | time_up | ended_by_admin",
+  "teams": [{
+    "id": 0,
+    "name": "Red",
+    "members": ["Alice"],
+    "bullets": 1, "bulletsEarned": 3,
+    "gold": 42, "frozenShots": 0, "plundered": 0, "doubleDown": 1,
+    "shields": [{ "cells": ["C5", "D5", "C6", "D6"], "until": "..." }],
+    "stock": [{ "item": "sonar", "left": 1 }],
+    "completedTasks": [{ "task": "kq-dragon-pickaxe", "name": "Dragon Pickaxe", "by": "Alice", "at": "..." }],
+    "fleet": [{ "key": "dingy_1", "name": "Dingy", "length": 1, "image": "dingy-1.png", "sunk": true, "cells": ["A1"], "sunkAt": "..." }],
+    "shotsReceived": [{ "coord": "A1", "result": "sunk", "ship": "dingy_1", "at": "...", "seed": 123 }]
+  }],
+  "ledger": [{ "kind": "bought", "team": 0, "at": "...", "item": "sonar", "coord": "H8",
+               "cells": ["G7", "..."], "count": 2, "gold": 15, "won": null, "ship": null,
+               "until": null, "seed": 99 }]
+}
+```
+
+- `winner` is a team id, or null while playing and after a draw.
+- `fleet[].cells` and `sunkAt` are null until the ship sinks.
+- `shotsReceived` are the enemy's shots at this team's board. `ship` is set only on `sunk`. `result` is `miss`, `hit`, `sunk` or `decoy`; a decoy hit reads `hit` until it is revealed.
+- `seed` picks the shot animation (`seed % animationCount`), so every viewer sees the same one.
+- `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone.
+- `frozenShots` is how many of the team's next shots may misfire; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet. `shields` are the ones still up. `stock` is what the team may still buy of each item this game (empty before the start).
+- `ledger` is Port Sarim's public log, oldest first. `kind` says which fields are set:
+  - `bought`: `item` and `gold` (the price), plus what it did. Sonar sets `coord`, `cells` and `count`; shield `cells` and `until`; barrage `coord` and `cells` (the cells it fired at). A decoy's cell is never logged.
+  - `salvage`: `gold` found by `team` on its shot at `coord`; `won` is true when that shot hit.
+  - `sink_payout`: `gold` paid to `team` when its `ship` sank.
+  - `misfire`: `team`'s shot at `coord` misfired, losing the bullet.
+  - `decoy_revealed`: the hit at `coord` in `team`'s waters was a decoy.
+  - `double_down`: a completed task gave `team` an extra bullet.
+  - `plundered`: `team` took the bullet the enemy had just earned.
+  - `admin_gold`: an admin gave `team` `gold` (negative: took it).
+  - `admin_cleared`: an admin cleared `team`'s `item` effect.
+- `seed` on a ledger entry lets every client pick the same flavour text.
+
+### `GET /teams/{id}/tasks`
+
+That team's whole task list with progress, shaped like `/team/me`'s `tasks`. 404 for an unknown team.
+
+### `GET /feed?team=&counted=&before=&limit=200`
+
+Every team's Dink activity, newest first (at most 500 per call): every accepted drop, kill, clue, slayer task, pet, combat achievement and death, whether or not it counted.
+
+```json
+[{ "id": 812, "at": "...", "team": 0, "rsn": "Alice Alt", "member": "Alice", "counted": true,
+   "observation": { "kind": "loot", "source": "Kalphite Queen", "items": [{ "name": "Dragon pickaxe", "quantity": 1, "priceEach": 1200000 }] } }]
+```
+
+- `team` narrows it to one team; `counted=true` to events that moved a task; `before` (an `id`) pages back.
+- `counted` is true when the event moved one of the team's tasks.
+- `observation.kind` is `loot` (`source`, `items`), `clue` (`tier`, `items`), `kill_count` (`boss`, `seconds` or null), `slayer` (`task`), `pet` (`name`), `combat_achievement` (`task`) or `death` (`killer` or null, `pvp`).
+- A clue's region is never sent: where a casket was opened answers a cryptic clue.
+- Nothing on the stream announces new activity; poll this.
+
+### `GET /stream`
+
+Server-sent events. One `update` per journal entry, with the entry's `seq` as the SSE id:
+
+```
+event: update
+id: 43
+data: {"seq":43,"at":"...","events":[{"type":"shot_fired", ...}]}
+```
+
+`EventSource` resends `Last-Event-ID` on reconnect, and the server replays every update after it, so nothing is missed. A client that reconnects with a new `EventSource` cannot set that header and passes `?lastEventId=43` instead. Updates may repeat across a reconnect; ignore any `seq` you have already applied. After an admin revert the server sends `event: resync`: refetch `/state` (and `/team/me`).
+
+Event types:
+
+| `type` | Fields | Notes |
+|---|---|---|
+| `roster_changed` | `team` | Names or members changed. Refetch `/state`. |
+| `team_updated` | `team` | That team's ships, progress or bullets changed. Refetch `/state`, its tasks, and `/team/me` if it is your team. |
+| `game_started` | `at` | |
+| `task_completed` | `team`, `task`, `name`, `by`, `at` | Comes with that team's `team_updated`. |
+| `shot_fired` | `attacker`, `target`, `coord`, `result`, `ship`, `cells`, `seed`, `at` | `ship` and `cells` only on `sunk`. |
+| `game_finished` | `winner`, `reason`, `at` | |
+| `port_sarim` | `entry` | A new `ledger` line, shaped as in `/state`. Comes with `team_updated` for each team it changed. |
+
+## Team
+
+Every call takes `X-Team-Code`. One code per team: captains use it to place ships during setup, then share it with the team. Once the game runs, the code can only fire.
+
+### `GET /team/me`
+
+The login check, and everything only this team may see.
+
+```json
+{
+  "seq": 42, "team": 0, "name": "Red", "phase": "running",
+  "canPlaceShips": false, "canFire": true,
+  "bullets": 2, "bulletsEarned": 5, "gold": 42,
+  "ships": [{ "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png",
+              "bow": "A9", "orientation": "h", "cells": ["A9", "B9", "C9", "D9", "E9"], "hits": ["B9"], "sunk": false }],
+  "decoys": [{ "coord": "F9", "hit": false, "revealed": false }],
+  "shotsFired": [{ "coord": "C4", "result": "miss", "ship": null, "at": "...", "seed": 99 }],
+  "tasks": [{ "id": "malediction-ward", "name": "Malediction ward", "description": "...",
+              "icon": "https://oldschool.runescape.wiki/images/Malediction_shard_2.png", "tags": [],
+              "target": 3, "done": 1, "counts": { "Malediction shard 1": 1, "Malediction shard 2": 0, "Malediction shard 3": 0 },
+              "parts": [{ "name": "Malediction shard 1", "kind": "item", "sources": ["Chaos Fanatic"], "count": 1 }, "..."],
+              "completed": false, "completedBy": null, "completedAt": null }]
+}
+```
+
+- An unplaced ship has `bow`, `orientation` and `cells` null.
+- `decoys` are private to the team: `hit` once the enemy fired at one, `revealed` once everyone can see it was a decoy.
+- `tasks` lists every task, completed or not. `icon` is an image URL (the OSRS wiki's) or null. `counts` is progress per key (item, boss, or part of a compound task), so the site can show what is still missing. `parts` lists everything that would move the task, including what hasn't dropped yet: `kind` is `item`, `boss`, `monster` (slayer task), `pet`, `combat_achievement` or `part` (of a compound task); `sources` is null when any source counts. `need` is how many of that part the task wants on its own ("each of the three shards"), or null when any mix counts towards `target` ("any 5 uniques", repeats included). It's empty for open-ended tasks, such as any drop worth X.
+
+### `PUT /team/ships/{key}`
+
+```json
+{ "bow": "A9", "orientation": "h" }
+```
+
+`h` runs right from the bow, `v` runs down. Placing a ship that is already placed moves it. Ships may touch but not overlap, and every cell must be on the board. Setup only.
+
+### `DELETE /team/ships/{key}`
+
+Setup only.
+
+### `POST /team/fire`
+
+```json
+{ "coord": "C4" }
+```
+
+Spends one bullet. The result arrives as a `shot_fired` event and in `/state`. Refused without a bullet, off the board, at a cell this team already fired at, or at a shielded cell (no bullet is spent). Under frozen powder the shot may misfire instead: the bullet is gone, no `shot_fired` follows, and the cell stays open. Any shot may find gold (`salvage` in the ledger).
+
+### `POST /team/shop/{item}`
+
+```json
+{ "target": "C4" }
+```
+
+Buys `item` at Port Sarim and uses it at once. `target` is needed only by items whose `target` isn't `none` (send no body, or `{}`, for the rest). Running only. Refused when the item isn't sold, the team has bought all its stock, the team lacks the gold (or, for a barrage, a bullet), or the target doesn't suit the item. A refusal costs nothing. The outcome arrives as a `port_sarim` event and in `/state`'s `ledger`; a barrage's shots also arrive as `shot_fired`.
+
+## Admin
+
+Every call takes `X-Admin-Code`.
+
+### `POST /admin/action`
+
+One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`. `code` is set only by `create_team` and `reset_team_code`, and that is the only time the new code is shown.
+
+| `type` | Fields | When |
+|---|---|---|
+| `create_team` | `name` | Setup. At most two teams. |
+| `rename_team` | `team`, `name` | Any time. |
+| `reset_team_code` | `team` | Any time. The old code stops working. |
+| `add_member` | `team`, `name` | Any time. |
+| `remove_member` | `team`, `name` | Any time. |
+| `add_account` | `team`, `member`, `rsn` | Any time. Mains and alts. An RSN can belong to one member only, across both teams. |
+| `remove_account` | `team`, `rsn` | Any time. |
+| `place_ship` | `team`, `ship`, `bow`, `orientation` | Setup. |
+| `remove_ship` | `team`, `ship` | Setup. |
+| `start_game` | | Setup, with both teams and both fleets complete. |
+| `end_game` | | Running. Scores the game as if the end time had passed. |
+| `complete_task` | `team`, `task`, `member` (optional) | Running. The fallback for anything Dink misses. Gives the bullet. |
+| `adjust_gold` | `team`, `amount` | Running. Negative takes gold; a team can't go below 0. Logged as `admin_gold`. |
+| `give_item` | `team`, `item`, `target` (for items that aim) | Running. The team uses the item free: no gold, no stock. Logged as `bought` with `gold` 0. A barrage still needs a bullet. |
+| `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `plunder` (waiting for this team's next bullet) or `double_down`. Logged as `admin_cleared` with the `item`. |
+
+### `POST /admin/revert/{seq}`
+
+Removes one journal entry and replays the rest. Entries that no longer apply are removed too (a shot fired with a bullet that only the reverted entry gave). Answers `{"reverted": [seq, ...]}` and sends `resync` on the stream.
+
+### `GET /admin/overview`
+
+`state` (the public view), `tasks` (every task's `id` and `name`, for `complete_task`), `teams` with members, accounts, Dink posts per member, the whole fleet as the team sees it (`ships`, shaped like `/team/me`), bullets and the ids of tasks completed, `unknownAccounts` (RSNs Dink posted for that nobody registered), and the last 50 `journal` entries for picking one to revert.
+
+## Dink
+
+### `POST /dink?token=...`
+
+The webhook. Takes Dink's multipart body (`payload_json`) or plain JSON. The post is stored before the 200 and processed afterwards. Posts before the start are stored but count for nothing.
+
+### `GET /dink/config`
+
+The settings players paste into Dink's "Dynamic Config URL", with the webhook (and token) pointing back at this server.

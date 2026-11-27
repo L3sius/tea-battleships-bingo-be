@@ -1,0 +1,347 @@
+package com.teaclan.battleships.game;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import com.teaclan.battleships.dink.Names;
+
+/**
+ * The whole game, rebuilt on startup by replaying the journal. Only {@link Game} changes it, and only on the engine's
+ * single writer; everything else reads.
+ */
+public final class GameState {
+	public enum Phase {
+		/** Captains place ships with their team code; Dink posts are stored but count for nothing. */
+		@JsonProperty("setup") SETUP,
+		/** Tasks earn bullets and teams fire. Fleets are fixed. */
+		@JsonProperty("running") RUNNING,
+		@JsonProperty("finished") FINISHED
+	}
+
+	Phase phase = Phase.SETUP;
+	final List<Team> teams = new ArrayList<>();
+	Instant startedAt;
+	Instant finishedAt;
+	/** Null after a draw. */
+	Integer winner;
+	String finishReason;
+	/** Port Sarim's public log: purchases, finds, payouts and what the items did, oldest first. */
+	final List<Entry> ledger = new ArrayList<>();
+
+	public Phase phase() {
+		return phase;
+	}
+
+	public List<Team> teams() {
+		return List.copyOf(teams);
+	}
+
+	public Team team(int id) {
+		return teams.get(id);
+	}
+
+	public Instant startedAt() {
+		return startedAt;
+	}
+
+	public Instant finishedAt() {
+		return finishedAt;
+	}
+
+	public Integer winner() {
+		return winner;
+	}
+
+	public String finishReason() {
+		return finishReason;
+	}
+
+	public List<Entry> ledger() {
+		return List.copyOf(ledger);
+	}
+
+	/** The team whose code hashes to {@code hash}. */
+	public Optional<Team> teamByCodeHash(String hash) {
+		return teams.stream().filter(t -> t.codeHash.equals(hash)).findFirst();
+	}
+
+	/** The team and member an account belongs to, alts included. */
+	public Optional<Member> memberOf(String rsn) {
+		return teams.stream()
+				.flatMap(t -> t.members.stream())
+				.filter(m -> m.accounts.stream().anyMatch(a -> Names.same(a, rsn)))
+				.findFirst();
+	}
+
+	public static final class Team {
+		final int id;
+		String name;
+		String codeHash;
+		final List<Member> members = new ArrayList<>();
+		final Map<String, PlacedShip> ships = new LinkedHashMap<>();
+		final Map<String, TaskProgress> tasks = new LinkedHashMap<>();
+		int bulletsEarned;
+		/** Unspent. Tasks add them; firing, a misfire or a barrage spends them. */
+		int bullets;
+		int gold;
+		/** How many of this team's next shots may misfire (frozen powder). */
+		int frozenShots;
+		/** How many of this team's next earned bullets go to the enemy instead (plunder). */
+		int plundered;
+		/** How many of this team's next completed tasks give an extra bullet. */
+		int doubleDown;
+		/** When this team bought each item, for its stock, which lasts the whole game. */
+		final Map<Shop.Item, List<Instant>> bought = new EnumMap<>(Shop.Item.class);
+		/** Shields over this team's own waters, expired ones included. */
+		final List<Shield> shields = new ArrayList<>();
+		/** Decoys in this team's own waters. Private: nobody else learns where they are until one is revealed. */
+		final Set<Coord> decoys = new LinkedHashSet<>();
+		/** Decoys the enemy hit and that have since been revealed. */
+		final Set<Coord> revealedDecoys = new LinkedHashSet<>();
+		/** Shots this team fired at the enemy board, in order. */
+		final List<Shot> shots = new ArrayList<>();
+
+		Team(int id, String name, String codeHash) {
+			this.id = id;
+			this.name = name;
+			this.codeHash = codeHash;
+		}
+
+		public int id() {
+			return id;
+		}
+
+		public String name() {
+			return name;
+		}
+
+		/** SHA-256 of the team code; the code itself is never stored. */
+		public String codeHash() {
+			return codeHash;
+		}
+
+		public List<Member> members() {
+			return List.copyOf(members);
+		}
+
+		public Map<String, PlacedShip> ships() {
+			return Map.copyOf(ships);
+		}
+
+		/** Progress per task id; a task with no entry has seen nothing yet. */
+		public Map<String, TaskProgress> tasks() {
+			return Map.copyOf(tasks);
+		}
+
+		public int bulletsEarned() {
+			return bulletsEarned;
+		}
+
+		public int bullets() {
+			return bullets;
+		}
+
+		public int gold() {
+			return gold;
+		}
+
+		public int frozenShots() {
+			return frozenShots;
+		}
+
+		public int plundered() {
+			return plundered;
+		}
+
+		public int doubleDown() {
+			return doubleDown;
+		}
+
+		/** When this team bought {@code item}, oldest first. */
+		public List<Instant> bought(Shop.Item item) {
+			return List.copyOf(bought.getOrDefault(item, List.of()));
+		}
+
+		/** Shields still up at {@code now}. */
+		public List<Shield> shields(Instant now) {
+			return shields.stream().filter(x -> x.until().isAfter(now)).toList();
+		}
+
+		public boolean shielded(Coord c, Instant now) {
+			return shields(now).stream().anyMatch(x -> x.cells().contains(c));
+		}
+
+		public Set<Coord> decoys() {
+			return Set.copyOf(decoys);
+		}
+
+		public Set<Coord> revealedDecoys() {
+			return Set.copyOf(revealedDecoys);
+		}
+
+		public List<Shot> shots() {
+			return List.copyOf(shots);
+		}
+
+		public int shipsSunk(GameState s) {
+			return (int) s.enemyOf(this).ships.values().stream().filter(PlacedShip::sunk).count();
+		}
+
+		/** Real hits only: a decoy never scores, revealed or not. */
+		public int cellsHit() {
+			return (int) shots.stream().filter(x -> x.result().scores()).count();
+		}
+	}
+
+	public static final class Member {
+		final int team;
+		final String name;
+		final List<String> accounts = new ArrayList<>();
+
+		Member(int team, String name) {
+			this.team = team;
+			this.name = name;
+		}
+
+		public int team() {
+			return team;
+		}
+
+		public String name() {
+			return name;
+		}
+
+		public List<String> accounts() {
+			return List.copyOf(accounts);
+		}
+	}
+
+	public static final class PlacedShip {
+		final String key;
+		final Coord bow;
+		final Orientation orientation;
+		final List<Coord> cells;
+		final Set<Coord> hits = new LinkedHashSet<>();
+		Instant sunkAt;
+
+		PlacedShip(String key, Coord bow, Orientation orientation, List<Coord> cells) {
+			this.key = key;
+			this.bow = bow;
+			this.orientation = orientation;
+			this.cells = List.copyOf(cells);
+		}
+
+		public String key() {
+			return key;
+		}
+
+		public Coord bow() {
+			return bow;
+		}
+
+		public Orientation orientation() {
+			return orientation;
+		}
+
+		public List<Coord> cells() {
+			return cells;
+		}
+
+		public Set<Coord> hits() {
+			return Set.copyOf(hits);
+		}
+
+		public boolean sunk() {
+			return sunkAt != null;
+		}
+
+		public Instant sunkAt() {
+			return sunkAt;
+		}
+	}
+
+	/**
+	 * A team's progress on one task. {@code completions} is a count rather than a flag so repeatable tasks with a
+	 * rising requirement can slot in later; for now every task completes at most once.
+	 */
+	public static final class TaskProgress {
+		final Map<String, Integer> counts = new LinkedHashMap<>();
+		int done;
+		int completions;
+		Instant completedAt;
+		String completedBy;
+
+		public Map<String, Integer> counts() {
+			return Map.copyOf(counts);
+		}
+
+		public int done() {
+			return done;
+		}
+
+		public int completions() {
+			return completions;
+		}
+
+		public Instant completedAt() {
+			return completedAt;
+		}
+
+		/** The member credited, or null when an admin completed it without naming one. */
+		public String completedBy() {
+			return completedBy;
+		}
+	}
+
+	/** {@code ship} is set only when the shot sank it: hits on a live ship never say which ship. */
+	public record Shot(Coord coord, Result result, String ship, Instant at, long seed) {
+		public enum Result {
+			@JsonProperty("miss") MISS,
+			@JsonProperty("hit") HIT,
+			@JsonProperty("sunk") SUNK,
+			/** Hit a decoy. Shown to everyone as a hit until the decoy is revealed. */
+			@JsonProperty("decoy") DECOY;
+
+			public boolean scores() {
+				return this == HIT || this == SUNK;
+			}
+		}
+	}
+
+	/** A shield over {@code cells} of its team's own waters until {@code until}. Public. */
+	public record Shield(List<Coord> cells, Instant until) {
+	}
+
+	/**
+	 * One line of Port Sarim's public log. {@code kind} says which fields are set:
+	 * <ul>
+	 * <li>{@code bought}: {@code item} and {@code gold} (the price), plus what it did. Sonar sets {@code coord},
+	 * {@code cells} and {@code count}; shield {@code cells} and {@code until}; barrage {@code coord} and {@code cells}.
+	 * A decoy's cell is never logged.</li>
+	 * <li>{@code salvage}: gold found on a shot at {@code coord}; {@code won} is true when the shot hit.</li>
+	 * <li>{@code sink_payout}: gold paid to {@code team} when its {@code ship} sank.</li>
+	 * <li>{@code misfire}: {@code team}'s shot at {@code coord} misfired, losing the bullet.</li>
+	 * <li>{@code decoy_revealed}: the hit at {@code coord} in {@code team}'s waters was a decoy.</li>
+	 * <li>{@code double_down}: a completed task gave {@code team} an extra bullet.</li>
+	 * <li>{@code plundered}: {@code team} took the bullet the enemy had just earned.</li>
+	 * </ul>
+	 * {@code seed} lets every client pick the same flavour text.
+	 */
+	public record Entry(String kind, int team, Instant at, Shop.Item item, Coord coord, List<Coord> cells,
+			Integer count, Integer gold, Boolean won, String ship, Instant until, long seed) {
+	}
+
+	/** The other team. The game has exactly two once it starts. */
+	public Team enemyOf(Team t) {
+		return teams.get(t.id == 0 ? 1 : 0);
+	}
+}

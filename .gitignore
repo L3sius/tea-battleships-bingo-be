@@ -1,0 +1,12 @@
+.gradle/
+build/
+bin/
+out/
+.idea/
+*.iml
+.vscode/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env

@@ -1,0 +1,155 @@
+package com.teaclan.battleships.engine;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
+
+import com.teaclan.battleships.dink.Ingest;
+import com.teaclan.battleships.dink.Names;
+import com.teaclan.battleships.dink.Observation;
+
+/** SQLite persistence: the Dink inbox, the command journal and accepted observations. */
+@Repository
+public class Store implements Ingest.RecentLoot {
+	public record JournalRow(long seq, Instant at, String command, String events) {
+	}
+
+	public record InboxRow(long id, Instant receivedAt, String body) {
+	}
+
+	/** An account Dink has posted for, so the admin can see whose plugin is connected. */
+	public record DinkAccount(String rsn, Instant lastPost, long posts) {
+	}
+
+	private final JdbcClient db;
+
+	public Store(JdbcClient db) {
+		this.db = db;
+	}
+
+	public long insertInbox(Instant at, String body) {
+		KeyHolder key = new GeneratedKeyHolder();
+		db.sql("INSERT INTO inbox (received_at, body) VALUES (?, ?)")
+				.params(at.toEpochMilli(), body)
+				.update(key);
+		return key.getKey().longValue();
+	}
+
+	public List<InboxRow> pendingInbox() {
+		return db.sql("SELECT id, received_at, body FROM inbox WHERE verdict IS NULL ORDER BY id")
+				.query((rs, i) -> new InboxRow(rs.getLong(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getString(3)))
+				.list();
+	}
+
+	public void setVerdict(long id, String verdict) {
+		db.sql("UPDATE inbox SET verdict = ? WHERE id = ?").params(verdict, id).update();
+	}
+
+	public long append(Instant at, String command, String events) {
+		KeyHolder key = new GeneratedKeyHolder();
+		db.sql("INSERT INTO journal (at, command, events) VALUES (?, ?, ?)")
+				.params(at.toEpochMilli(), command, events)
+				.update(key);
+		return key.getKey().longValue();
+	}
+
+	/** Live journal rows after {@code seq}, oldest first. */
+	public List<JournalRow> journalAfter(long seq) {
+		return db.sql("SELECT seq, at, command, events FROM journal WHERE seq > ? AND reverted = 0 ORDER BY seq")
+				.param(seq)
+				.query((rs, i) -> new JournalRow(rs.getLong(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getString(3),
+						rs.getString(4)))
+				.list();
+	}
+
+	/** The newest live journal rows, newest first, for the admin's revert list. */
+	public List<JournalRow> journalTail(int limit) {
+		return db.sql("SELECT seq, at, command, events FROM journal WHERE reverted = 0 ORDER BY seq DESC LIMIT ?")
+				.param(limit)
+				.query((rs, i) -> new JournalRow(rs.getLong(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getString(3),
+						rs.getString(4)))
+				.list();
+	}
+
+	public Optional<JournalRow> liveJournalRow(long seq) {
+		return db.sql("SELECT seq, at, command, events FROM journal WHERE seq = ? AND reverted = 0")
+				.param(seq)
+				.query((rs, i) -> new JournalRow(rs.getLong(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getString(3),
+						rs.getString(4)))
+				.optional();
+	}
+
+	public long lastSeq() {
+		return db.sql("SELECT COALESCE(MAX(seq), 0) FROM journal").query(Long.class).single();
+	}
+
+	public void markReverted(long seq) {
+		db.sql("UPDATE journal SET reverted = 1 WHERE seq = ?").param(seq).update();
+	}
+
+	public void setEvents(long seq, String events) {
+		db.sql("UPDATE journal SET events = ? WHERE seq = ?").params(events, seq).update();
+	}
+
+	public void insertObservation(long inboxId, Instant at, String rsn, Integer team, Observation obs, String json) {
+		String kind = switch (obs) {
+			case Observation.Loot o -> "loot";
+			case Observation.Clue o -> "clue";
+			case Observation.KillCount o -> "kill_count";
+			case Observation.Slayer o -> "slayer";
+			case Observation.Pet o -> "pet";
+			case Observation.CombatAchievement o -> "combat_achievement";
+			case Observation.Death o -> "death";
+		};
+		String source = obs.lootSource();
+		db.sql("""
+				INSERT INTO observations (inbox_id, at, rsn, rsn_key, team, kind, source_key, fingerprint, observation)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+				.params(inboxId, at.toEpochMilli(), rsn, Names.norm(rsn), team, kind,
+						source == null ? null : Names.norm(source), Ingest.fingerprint(obs), json)
+				.update();
+	}
+
+	@Override
+	public List<String> fingerprints(String rsn, String source, Instant since) {
+		return db.sql("SELECT fingerprint FROM observations WHERE rsn_key = ? AND source_key = ? AND at >= ?")
+				.params(Names.norm(rsn), Names.norm(source), since.toEpochMilli())
+				.query(String.class)
+				.list();
+	}
+
+	/** One accepted Dink event. {@code verdict} is "progress" when it moved one of the team's tasks. */
+	public record ObservationRow(long id, Instant at, int team, String rsn, String observation, String verdict) {
+	}
+
+	/**
+	 * Accepted Dink events, newest first. {@code team} null means every team; {@code countedOnly} keeps just the ones
+	 * that moved a task. {@code before} pages back: only ids below it.
+	 */
+	public List<ObservationRow> observations(Integer team, boolean countedOnly, Long before, int limit) {
+		return db.sql("""
+				SELECT o.id, o.at, o.team, o.rsn, o.observation, i.verdict FROM observations o
+				JOIN inbox i ON i.id = o.inbox_id
+				WHERE (:team IS NULL OR o.team = :team) AND (:counted = 0 OR i.verdict = 'progress')
+				  AND (:before IS NULL OR o.id < :before)
+				ORDER BY o.id DESC LIMIT :limit""")
+				.param("team", team).param("counted", countedOnly ? 1 : 0).param("before", before)
+				.param("limit", limit)
+				.query((rs, i) -> new ObservationRow(rs.getLong(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getInt(3),
+						rs.getString(4), rs.getString(5), rs.getString(6)))
+				.list();
+	}
+
+	public List<DinkAccount> dinkAccounts() {
+		return db.sql("""
+				SELECT json_extract(body, '$.playerName') AS rsn, MAX(received_at), COUNT(*) FROM inbox
+				WHERE json_valid(body) AND rsn IS NOT NULL GROUP BY rsn ORDER BY MAX(received_at) DESC""")
+				.query((rs, i) -> new DinkAccount(rs.getString(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getLong(3)))
+				.list();
+	}
+}

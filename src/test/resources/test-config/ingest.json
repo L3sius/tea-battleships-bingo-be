@@ -1,0 +1,22 @@
+{
+  "excluded_sources": [
+    "Eldric the Ice King",
+    "Branda the Fire Queen",
+    "Larran's big chest",
+    "Zombie Pirate's Locker",
+    "Loot Chest",
+    "Casket",
+    "Crystal Chest",
+    "Enhanced Crystal Chest"
+  ],
+  "excluded_prefixes": ["Tarnished"],
+  "exclude_pvp_loot": true,
+  "dedup_sources": [
+    "Theatre of Blood",
+    "Theatre of Blood: Hard Mode",
+    "Tombs of Amascut",
+    "Tombs of Amascut: Expert Mode",
+    "Chambers of Xeric"
+  ],
+  "dedup_minutes": 10
+}

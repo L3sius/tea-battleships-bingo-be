@@ -1,0 +1,100 @@
+package com.teaclan.battleships.config;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import com.teaclan.battleships.TestData;
+import com.teaclan.battleships.challenge.ChallengeSet;
+import com.teaclan.battleships.game.Rules;
+
+class EventConfigTest {
+	@Test
+	void theShippedConfigLoads() {
+		Rules rules = EventConfig.rules(TestData.SHIPPED_CONFIG);
+		assertThat(rules.board().cells()).hasSize(100);
+		assertThat(rules.fleet()).isNotEmpty();
+		assertThat(rules.tasks()).isNotEmpty();
+		assertThat(rules.tasks().values()).allMatch(t -> t.icon() != null, "every shipped task has an icon");
+	}
+
+	@Test
+	void theTeapotExampleLoads(@TempDir Path dir) throws IOException {
+		Files.copy(TestData.SHIPPED_CONFIG.resolve("examples/teapot-game.json"), dir.resolve("game.json"));
+		Files.copy(TestData.CONFIG.resolve("challenges.json"), dir.resolve("challenges.json"));
+		Rules rules = EventConfig.rules(dir);
+		// Open space around the shape isn't water.
+		assertThat(rules.board().cells().size()).isLessThan(rules.board().width() * rules.board().height());
+	}
+
+	@Test
+	void aTypoInAConfigKeyFailsAtStartup(@TempDir Path dir) throws IOException {
+		Files.copy(TestData.CONFIG.resolve("challenges.json"), dir.resolve("challenges.json"));
+		Files.writeString(dir.resolve("game.json"), """
+				{"board": ["##"], "fleet": [{"key": "a", "name": "A", "length": 1}], "ends_att": null}""");
+		assertThatThrownBy(() -> EventConfig.rules(dir)).hasMessageContaining("ends_att");
+	}
+
+	@Test
+	void theShippedShopLoads() {
+		Rules rules = EventConfig.rules(TestData.SHIPPED_CONFIG);
+		assertThat(rules.shop().items()).isNotEmpty();
+		assertThat(rules.shop().sinkPayout()).isNotEmpty();
+	}
+
+	@Test
+	void anUnknownShopItemOrShipFails(@TempDir Path dir) throws IOException {
+		Files.copy(TestData.CONFIG.resolve("challenges.json"), dir.resolve("challenges.json"));
+		Files.writeString(dir.resolve("game.json"), """
+				{"board": ["##"], "fleet": [{"key": "a", "name": "A", "length": 1}]}""");
+		Files.writeString(dir.resolve("shop.json"), """
+				{"starting_gold": 0, "salvage": {"miss": {"chance": 0, "min": 0, "max": 0},
+				 "hit": {"chance": 0, "min": 0, "max": 0}}, "sink_payout": {}, "items": {"kraken": {"price": 1,
+				 "stock": 1}}}""");
+		assertThatThrownBy(() -> EventConfig.rules(dir)).hasMessageContaining("kraken");
+		Files.writeString(dir.resolve("shop.json"), """
+				{"starting_gold": 0, "salvage": {"miss": {"chance": 0, "min": 0, "max": 0},
+				 "hit": {"chance": 0, "min": 0, "max": 0}}, "sink_payout": {"Dingy": 5}, "items": {}}""");
+		assertThatThrownBy(() -> EventConfig.rules(dir)).hasMessageContaining("Dingy");
+	}
+
+	@Test
+	void aFleetTooBigForTheBoardFails(@TempDir Path dir) throws IOException {
+		Files.copy(TestData.CONFIG.resolve("challenges.json"), dir.resolve("challenges.json"));
+		Files.writeString(dir.resolve("game.json"), """
+				{"board": ["##"], "fleet": [{"key": "a", "name": "A", "length": 3}]}""");
+		assertThatThrownBy(() -> EventConfig.rules(dir)).hasMessageContaining("does not fit");
+	}
+
+	@Test
+	void challengeProblemsAreReportedById() {
+		ChallengeSet bad = EventConfig.FILES.readValue("""
+				{"challenges": [
+				  {"id": "Bad Id", "name": "x", "description": "x", "est_hours": 1,
+				   "criterion": {"kind": "kill_count", "bosses": []}, "goal": {"kind": "total", "n": 0}},
+				  {"id": "dup", "name": "x", "description": "x", "est_hours": 1,
+				   "criterion": {"kind": "pet", "pets": ["Olmlet"]}, "goal": {"kind": "total", "n": 1}},
+				  {"id": "dup", "name": "x", "description": "x", "est_hours": 1,
+				   "criterion": {"kind": "loot", "filter": {"by": "value", "min_gp": 1, "per": "stack", "sources": "any"}},
+				   "goal": {"kind": "each", "n": 1}}
+				]}""", ChallengeSet.class);
+		List<String> problems = bad.problems();
+		assertThat(problems).anyMatch(p -> p.startsWith("Bad Id: id must be"));
+		assertThat(problems).anyMatch(p -> p.contains("non-empty"));
+		assertThat(problems).anyMatch(p -> p.contains("goal n must be at least 1"));
+		assertThat(problems).contains("dup: duplicate id");
+		assertThat(problems).anyMatch(p -> p.contains("goal `each` needs"));
+	}
+
+	@Test
+	void theSampleChallengesAreSound() {
+		assertThat(TestData.challenges().problems()).isEmpty();
+	}
+}

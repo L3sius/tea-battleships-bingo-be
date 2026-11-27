@@ -1,0 +1,730 @@
+package com.teaclan.battleships.game;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.SplittableRandom;
+import java.util.function.Predicate;
+
+import com.teaclan.battleships.challenge.Challenge;
+import com.teaclan.battleships.dink.Matcher;
+import com.teaclan.battleships.dink.Names;
+import com.teaclan.battleships.game.GameState.Entry;
+import com.teaclan.battleships.game.GameState.Member;
+import com.teaclan.battleships.game.GameState.Phase;
+import com.teaclan.battleships.game.GameState.PlacedShip;
+import com.teaclan.battleships.game.GameState.Shot;
+import com.teaclan.battleships.game.GameState.Team;
+import com.teaclan.battleships.game.GameState.TaskProgress;
+
+/**
+ * The game rules: applies one command to the state and returns what changed. Pure apart from mutating the state it is
+ * given, so replaying the journal rebuilds the same game. Every handler checks before it changes anything, so a
+ * rejected command leaves the state untouched.
+ */
+public final class Game {
+	public static final int TEAMS = 2;
+
+	private final GameState s;
+	private final Rules rules;
+	private final Instant now;
+	private final List<Event> events = new ArrayList<>();
+	/** The purchase being handled is an admin's gift. */
+	private boolean free;
+
+	private Game(GameState s, Rules rules, Instant now) {
+		this.s = s;
+		this.rules = rules;
+		this.now = now;
+	}
+
+	/** Applies {@code cmd}; an empty list means nothing changed and nothing needs journaling. */
+	public static List<Event> handle(GameState s, Rules rules, Command cmd, Instant now) {
+		Game g = new Game(s, rules, now);
+		g.run(cmd);
+		return List.copyOf(g.events);
+	}
+
+	private void run(Command cmd) {
+		switch (cmd) {
+			case Command.CreateTeam c -> createTeam(c);
+			case Command.RenameTeam c -> renameTeam(c);
+			case Command.SetTeamCode c -> setTeamCode(c);
+			case Command.AddMember c -> addMember(c);
+			case Command.RemoveMember c -> removeMember(c);
+			case Command.AddAccount c -> addAccount(c);
+			case Command.RemoveAccount c -> removeAccount(c);
+			case Command.PlaceShip c -> placeShip(c);
+			case Command.RemoveShip c -> removeShip(c);
+			case Command.StartGame c -> startGame();
+			case Command.EndGame c -> endGame();
+			case Command.CompleteTask c -> completeTask(c);
+			case Command.Fire c -> fire(c);
+			case Command.Observe c -> observe(c);
+			case Command.Tick c -> tick();
+			case Command.Buy c -> buy(c);
+			case Command.AdjustGold c -> adjustGold(c);
+			case Command.ResetShop c -> resetShop(c);
+		}
+	}
+
+	// Rosters
+
+	private void createTeam(Command.CreateTeam c) {
+		requirePhase(Phase.SETUP, "teams can only be added before the start");
+		if (s.teams.size() >= TEAMS) {
+			throw new Rejected("the game already has " + TEAMS + " teams");
+		}
+		String name = requireName(c.name(), "team name");
+		if (s.teams.stream().anyMatch(t -> Names.same(t.name, name))) {
+			throw new Rejected("a team called " + name + " exists");
+		}
+		requireFreshCode(c.codeHash());
+		Team t = new Team(s.teams.size(), name, c.codeHash());
+		s.teams.add(t);
+		events.add(new Event.RosterChanged(t.id));
+	}
+
+	private void renameTeam(Command.RenameTeam c) {
+		Team t = team(c.team());
+		String name = requireName(c.name(), "team name");
+		if (s.teams.stream().anyMatch(o -> o != t && Names.same(o.name, name))) {
+			throw new Rejected("a team called " + name + " exists");
+		}
+		t.name = name;
+		events.add(new Event.RosterChanged(t.id));
+	}
+
+	private void setTeamCode(Command.SetTeamCode c) {
+		Team t = team(c.team());
+		requireFreshCode(c.codeHash());
+		t.codeHash = c.codeHash();
+		events.add(new Event.TeamUpdated(t.id));
+	}
+
+	private void addMember(Command.AddMember c) {
+		Team t = team(c.team());
+		String name = requireName(c.name(), "member name");
+		if (s.teams.stream().flatMap(o -> o.members.stream()).anyMatch(m -> Names.same(m.name, name))) {
+			throw new Rejected(name + " is already on a team");
+		}
+		t.members.add(new Member(t.id, name));
+		events.add(new Event.RosterChanged(t.id));
+	}
+
+	private void removeMember(Command.RemoveMember c) {
+		Team t = team(c.team());
+		Member m = member(t, c.name());
+		t.members.remove(m);
+		events.add(new Event.RosterChanged(t.id));
+	}
+
+	private void addAccount(Command.AddAccount c) {
+		Team t = team(c.team());
+		Member m = member(t, c.member());
+		String rsn = requireName(c.rsn(), "RSN");
+		// Checked across every team: Tweetea accepted another team's alt, and the first team got every drop.
+		s.memberOf(rsn).ifPresent(other -> {
+			throw new Rejected(rsn + " already belongs to " + other.name);
+		});
+		m.accounts.add(rsn);
+		events.add(new Event.RosterChanged(t.id));
+	}
+
+	private void removeAccount(Command.RemoveAccount c) {
+		Team t = team(c.team());
+		Member m = t.members.stream()
+				.filter(x -> x.accounts.stream().anyMatch(a -> Names.same(a, c.rsn())))
+				.findFirst()
+				.orElseThrow(() -> new Rejected(c.rsn() + " is not on this team"));
+		m.accounts.removeIf(a -> Names.same(a, c.rsn()));
+		events.add(new Event.RosterChanged(t.id));
+	}
+
+	// Fleets
+
+	private void placeShip(Command.PlaceShip c) {
+		requirePhase(Phase.SETUP, "ships can only be moved before the start");
+		Team t = team(c.team());
+		Rules.ShipSpec spec = rules.ship(c.ship());
+		if (spec == null) {
+			throw new Rejected("unknown ship " + c.ship());
+		}
+		if (c.bow() == null || c.orientation() == null) {
+			throw new Rejected("a ship needs a bow coordinate and an orientation");
+		}
+		List<Coord> cells = new ArrayList<>();
+		for (int i = 0; i < spec.length(); i++) {
+			Coord cell = c.bow().step(c.orientation(), i);
+			if (!rules.board().contains(cell)) {
+				throw new Rejected(spec.name() + " would leave the board at " + cell);
+			}
+			cells.add(cell);
+		}
+		// Ships may touch, but not overlap. The ship being moved does not block itself.
+		for (PlacedShip other : t.ships.values()) {
+			if (!other.key.equals(spec.key()) && other.cells.stream().anyMatch(cells::contains)) {
+				throw new Rejected(spec.name() + " would overlap " + rules.ship(other.key).name());
+			}
+		}
+		t.ships.put(spec.key(), new PlacedShip(spec.key(), c.bow(), c.orientation(), cells));
+		events.add(new Event.TeamUpdated(t.id));
+	}
+
+	private void removeShip(Command.RemoveShip c) {
+		requirePhase(Phase.SETUP, "ships can only be moved before the start");
+		Team t = team(c.team());
+		if (t.ships.remove(c.ship()) == null) {
+			throw new Rejected(c.ship() + " is not placed");
+		}
+		events.add(new Event.TeamUpdated(t.id));
+	}
+
+	// Game flow
+
+	private void startGame() {
+		requirePhase(Phase.SETUP, "the game has already started");
+		if (s.teams.size() != TEAMS) {
+			throw new Rejected("the game needs " + TEAMS + " teams");
+		}
+		for (Team t : s.teams) {
+			List<String> missing = rules.fleet().stream()
+					.map(Rules.ShipSpec::key)
+					.filter(k -> !t.ships.containsKey(k))
+					.toList();
+			if (!missing.isEmpty()) {
+				throw new Rejected(t.name + " has not placed " + String.join(", ", missing));
+			}
+		}
+		s.phase = Phase.RUNNING;
+		s.startedAt = now;
+		for (Team t : s.teams) {
+			t.gold = shop().startingGold();
+		}
+		events.add(new Event.GameStarted(now));
+	}
+
+	private void endGame() {
+		requirePhase(Phase.RUNNING, "the game is not running");
+		finishOnScore("ended_by_admin");
+	}
+
+	private void tick() {
+		if (s.phase != Phase.RUNNING) {
+			return;
+		}
+		Duration delay = Duration.ofHours(decoyHours());
+		revealDecoys(shot -> !now.isBefore(shot.at().plus(delay)));
+		if (rules.endsAt() != null && !now.isBefore(rules.endsAt())) {
+			finishOnScore("time_up");
+		}
+	}
+
+	/** Most ships sunk wins, then most cells hit, then whoever reached that score first. */
+	private void finishOnScore(String reason) {
+		Comparator<Team> score = Comparator.<Team>comparingInt(t -> t.shipsSunk(s))
+				.thenComparingInt(Team::cellsHit)
+				.thenComparing(this::lastScoringShot, Comparator.reverseOrder());
+		Team a = s.teams.get(0);
+		Team b = s.teams.get(1);
+		int order = score.compare(a, b);
+		finish(order == 0 ? null : (order > 0 ? a : b).id, reason);
+	}
+
+	/** When the team's score last went up; a team that never scored counts as latest. */
+	private Instant lastScoringShot(Team t) {
+		return t.shots.stream()
+				.filter(x -> x.result().scores())
+				.map(Shot::at)
+				.max(Comparator.naturalOrder())
+				.orElse(Instant.MAX);
+	}
+
+	private void finish(Integer winner, String reason) {
+		// Nothing is left to bluff about.
+		revealDecoys(shot -> true);
+		s.phase = Phase.FINISHED;
+		s.finishedAt = now;
+		s.winner = winner;
+		s.finishReason = reason;
+		events.add(new Event.GameFinished(winner, reason, now));
+	}
+
+	// Tasks and bullets
+
+	private void observe(Command.Observe c) {
+		requirePhase(Phase.RUNNING, "the game is not running");
+		Member m = s.memberOf(c.rsn()).orElseThrow(() -> new Rejected(c.rsn() + " is not on a team"));
+		Team t = s.teams.get(m.team);
+		boolean changed = false;
+		for (Challenge task : rules.tasks().values()) {
+			TaskProgress p = t.tasks.get(task.id());
+			if (p != null && p.completions > 0) {
+				continue;
+			}
+			List<Matcher.Contribution> found = Matcher.contributions(task.criterion(), c.observation());
+			if (found.isEmpty()) {
+				continue;
+			}
+			p = progress(t, task);
+			Matcher.addInto(p.counts, found);
+			p.done = task.done(p.counts);
+			changed = true;
+			if (p.done >= task.target()) {
+				complete(t, task, p, m.name);
+			}
+		}
+		if (changed) {
+			events.add(new Event.TeamUpdated(t.id));
+		}
+	}
+
+	private void completeTask(Command.CompleteTask c) {
+		requirePhase(Phase.RUNNING, "tasks only count while the game runs");
+		Team t = team(c.team());
+		Challenge task = rules.tasks().get(c.task());
+		if (task == null) {
+			throw new Rejected("unknown task " + c.task());
+		}
+		TaskProgress existing = t.tasks.get(task.id());
+		if (existing != null && existing.completions > 0) {
+			throw new Rejected(t.name + " has already completed " + task.name());
+		}
+		// The roster's spelling, so the credit matches the member however the name was typed.
+		String by = c.member() == null || c.member().isBlank() ? null : member(t, c.member()).name;
+		TaskProgress p = progress(t, task);
+		p.done = task.target();
+		complete(t, task, p, by);
+		events.add(new Event.TeamUpdated(t.id));
+	}
+
+	private void complete(Team t, Challenge task, TaskProgress p, String by) {
+		p.completions++;
+		p.completedAt = now;
+		p.completedBy = by;
+		t.bulletsEarned++;
+		events.add(new Event.TaskCompleted(t.id, task.id(), task.name(), by, now));
+		long seed = task.id().hashCode() & 0x7fffffff;
+		int earned = 1;
+		if (t.doubleDown > 0) {
+			t.doubleDown--;
+			earned++;
+			log(new Entry("double_down", t.id, now, Shop.Item.DOUBLE_DOWN, null, null, null, null, null, null, null,
+					seed));
+		}
+		// A plunder waits for the bullet, so nobody has to race to buy it the moment a task lands. It takes one
+		// bullet per plunder; a doubled task keeps the other.
+		while (t.plundered > 0 && earned > 0) {
+			t.plundered--;
+			earned--;
+			Team thief = s.enemyOf(t);
+			thief.bullets++;
+			log(new Entry("plundered", thief.id, now, Shop.Item.PLUNDER, null, null, null, null, null, null, null,
+					seed));
+			events.add(new Event.TeamUpdated(thief.id));
+		}
+		t.bullets += earned;
+	}
+
+	private static TaskProgress progress(Team t, Challenge task) {
+		return t.tasks.computeIfAbsent(task.id(), id -> {
+			TaskProgress p = new TaskProgress();
+			task.startKeys().forEach(k -> p.counts.put(k, 0));
+			return p;
+		});
+	}
+
+	private void fire(Command.Fire c) {
+		requirePhase(Phase.RUNNING, "the game is not running");
+		Team t = team(c.team());
+		if (t.bullets < 1) {
+			throw new Rejected("no bullets left: complete a task to earn one");
+		}
+		if (c.coord() == null || !rules.board().contains(c.coord())) {
+			throw new Rejected("that cell is not on the board");
+		}
+		if (firedAt(t, c.coord())) {
+			throw new Rejected("already fired at " + c.coord());
+		}
+		Team enemy = s.enemyOf(t);
+		if (enemy.shielded(c.coord(), now)) {
+			throw new Rejected(c.coord() + " is shielded until " + clock(shieldEnd(enemy, c.coord())));
+		}
+		t.bullets--;
+		SplittableRandom rng = new SplittableRandom(c.seed());
+		if (t.frozenShots > 0) {
+			t.frozenShots--;
+			Shop.Stock powder = shop().stock(Shop.Item.FROZEN_POWDER);
+			double chance = powder == null ? 0 : powder.chance();
+			if (rng.nextDouble() < chance) {
+				log(new Entry("misfire", t.id, now, Shop.Item.FROZEN_POWDER, c.coord(), null, null, null, null, null,
+						null, c.seed()));
+				events.add(new Event.TeamUpdated(t.id));
+				return;
+			}
+		}
+		resolveShot(t, enemy, c.coord(), c.seed(), rng);
+	}
+
+	/**
+	 * Lands one shot that is already paid for: marks the hit, pays out finds and sinkings, and ends the game if that
+	 * was the last ship. A decoy hit looks like any other hit to everyone but its owner.
+	 */
+	private void resolveShot(Team t, Team enemy, Coord coord, long seed, SplittableRandom rng) {
+		PlacedShip struck = enemy.ships.values().stream()
+				.filter(x -> x.cells.contains(coord))
+				.findFirst()
+				.orElse(null);
+		Shot.Result result = Shot.Result.MISS;
+		if (struck != null) {
+			struck.hits.add(coord);
+			result = Shot.Result.HIT;
+			if (struck.hits.size() == struck.cells.size()) {
+				struck.sunkAt = now;
+				result = Shot.Result.SUNK;
+			}
+		} else if (enemy.decoys.contains(coord)) {
+			result = Shot.Result.DECOY;
+		}
+		boolean sunk = result == Shot.Result.SUNK;
+		Shot shot = new Shot(coord, result, sunk ? struck.key : null, now, seed);
+		t.shots.add(shot);
+		Shot.Result shown = result == Shot.Result.DECOY ? Shot.Result.HIT : result;
+		events.add(new Event.ShotFired(t.id, enemy.id, coord, shown, shot.ship(),
+				sunk ? struck.cells : null, seed, now));
+		events.add(new Event.TeamUpdated(t.id));
+
+		// Both rolls are always drawn, so whether there was a find never shifts the rolls after it.
+		Shop.Find find = shown == Shot.Result.MISS ? shop().salvage().miss() : shop().salvage().hit();
+		double roll = rng.nextDouble();
+		int amount = rng.nextInt(find.min(), find.max() + 1);
+		if (roll < find.chance() && amount > 0) {
+			t.gold += amount;
+			log(new Entry("salvage", t.id, now, null, coord, null, null, amount, shown != Shot.Result.MISS,
+					null, null, seed));
+		}
+		if (sunk) {
+			int payout = shop().sinkPayout().getOrDefault(rules.ship(struck.key).name(), 0);
+			if (payout > 0) {
+				enemy.gold += payout;
+				log(new Entry("sink_payout", enemy.id, now, null, null, null, null, payout, null, struck.key,
+						null, seed));
+				events.add(new Event.TeamUpdated(enemy.id));
+			}
+			if (enemy.ships.values().stream().allMatch(PlacedShip::sunk)) {
+				finish(t.id, "fleet_sunk");
+			}
+		}
+	}
+
+	// Port Sarim
+
+	private void buy(Command.Buy c) {
+		requirePhase(Phase.RUNNING, "Port Sarim opens when the game starts");
+		Team t = team(c.team());
+		Shop.Item item = Shop.Item.of(c.item());
+		Shop.Stock stock = item == null ? null : shop().stock(item);
+		if (stock == null) {
+			throw new Rejected("Port Sarim doesn't sell " + c.item());
+		}
+		free = c.free();
+		if (!free && Shop.left(stock, t.bought(item).size()) < 1) {
+			throw new Rejected("you've already bought every " + item.key().replace('_', ' ') + " Port Sarim had");
+		}
+		if (!free && t.gold < stock.price()) {
+			throw new Rejected("not enough gold: it costs " + stock.price() + " and you have " + t.gold);
+		}
+		if (item.target() != Shop.Item.Target.NONE
+				&& (c.target() == null || !rules.board().contains(c.target()))) {
+			throw new Rejected("pick a cell on the board");
+		}
+		Team enemy = s.enemyOf(t);
+		SplittableRandom rng = new SplittableRandom(c.seed());
+		// Each case checks before it pays, so a refusal leaves the gold untouched.
+		switch (item) {
+			case SONAR -> {
+				List<Coord> cells = square(c.target(), stock.size(), true);
+				Set<Coord> ships = new HashSet<>();
+				enemy.ships.values().forEach(x -> ships.addAll(x.cells));
+				// An unrevealed decoy reads as a ship: that's what it's for.
+				enemy.decoys.stream().filter(d -> !enemy.revealedDecoys.contains(d)).forEach(ships::add);
+				int count = (int) cells.stream().filter(ships::contains).count();
+				pay(t, item, stock);
+				log(bought(t, item, stock, c.target(), cells, count, null, c.seed()));
+			}
+			case SHIELD -> {
+				List<Coord> cells = square(c.target(), stock.size(), false);
+				if (cells.size() < stock.size() * stock.size()) {
+					throw new Rejected("the shield must fit inside your waters");
+				}
+				Instant until = now.plus(Duration.ofHours(stock.hours()));
+				pay(t, item, stock);
+				t.shields.add(new GameState.Shield(cells, until));
+				log(bought(t, item, stock, null, cells, null, until, c.seed()));
+			}
+			case DECOY -> {
+				Coord at = c.target();
+				if (t.ships.values().stream().anyMatch(x -> x.cells.contains(at))) {
+					throw new Rejected("a decoy can't sit on one of your ships");
+				}
+				if (firedAt(enemy, at)) {
+					throw new Rejected(enemy.name + " has already fired at " + at);
+				}
+				if (t.decoys.contains(at)) {
+					throw new Rejected("there is already a decoy at " + at);
+				}
+				pay(t, item, stock);
+				t.decoys.add(at);
+				// The log says a decoy was bought, never where.
+				log(bought(t, item, stock, null, null, null, null, c.seed()));
+			}
+			case FROZEN_POWDER -> {
+				pay(t, item, stock);
+				enemy.frozenShots += stock.shots();
+				log(bought(t, item, stock, null, null, null, null, c.seed()));
+				events.add(new Event.TeamUpdated(enemy.id));
+			}
+			case PLUNDER -> {
+				pay(t, item, stock);
+				enemy.plundered++;
+				log(bought(t, item, stock, null, null, null, null, c.seed()));
+				events.add(new Event.TeamUpdated(enemy.id));
+			}
+			case DOUBLE_DOWN -> {
+				pay(t, item, stock);
+				t.doubleDown++;
+				log(bought(t, item, stock, null, null, null, null, c.seed()));
+			}
+			case BARRAGE -> {
+				if (t.bullets < 1) {
+					throw new Rejected("a barrage needs a bullet as well as the gold");
+				}
+				List<Coord> cells = plus(c.target()).stream()
+						.filter(x -> !firedAt(t, x) && !enemy.shielded(x, now))
+						.toList();
+				if (cells.isEmpty()) {
+					throw new Rejected("nothing left to hit around " + c.target());
+				}
+				pay(t, item, stock);
+				t.bullets--;
+				log(bought(t, item, stock, c.target(), cells, null, null, c.seed()));
+				// Frozen powder only fouls single shots; a barrage always goes off.
+				for (Coord x : cells) {
+					long seed = rng.nextLong(0, Long.MAX_VALUE);
+					resolveShot(t, enemy, x, seed, new SplittableRandom(seed));
+					if (s.phase != Phase.RUNNING) {
+						break;
+					}
+				}
+			}
+		}
+		events.add(new Event.TeamUpdated(t.id));
+	}
+
+	/** An admin's gift costs neither gold nor stock. */
+	private void pay(Team t, Shop.Item item, Shop.Stock stock) {
+		if (free) {
+			return;
+		}
+		t.gold -= stock.price();
+		t.bought.computeIfAbsent(item, k -> new ArrayList<>()).add(now);
+	}
+
+	/** {@code gold} on the entry is what was paid: 0 for an admin's gift. */
+	private Entry bought(Team t, Shop.Item item, Shop.Stock stock, Coord coord, List<Coord> cells, Integer count,
+			Instant until, long seed) {
+		return new Entry("bought", t.id, now, item, coord, cells, count, free ? 0 : stock.price(), null, null, until,
+				seed);
+	}
+
+	private void adjustGold(Command.AdjustGold c) {
+		requirePhase(Phase.RUNNING, "gold only counts while the game runs");
+		Team t = team(c.team());
+		if (c.amount() == 0) {
+			throw new Rejected("give or take some gold");
+		}
+		if (t.gold + c.amount() < 0) {
+			throw new Rejected(t.name + " only has " + t.gold + " gold");
+		}
+		t.gold += c.amount();
+		log(new Entry("admin_gold", t.id, now, null, null, null, null, c.amount(), null, null, null, 0));
+		events.add(new Event.TeamUpdated(t.id));
+	}
+
+	private void resetShop(Command.ResetShop c) {
+		requirePhase(Phase.RUNNING, "Port Sarim only trades while the game runs");
+		Team t = team(c.team());
+		Team enemy = s.enemyOf(t);
+		Shop.Item item;
+		switch (c.what() == null ? "" : c.what()) {
+			case "shields" -> {
+				if (t.shields(now).isEmpty()) {
+					throw new Rejected(t.name + " has no shields up");
+				}
+				t.shields.clear();
+				item = Shop.Item.SHIELD;
+			}
+			case "decoys" -> {
+				// A hit decoy stays: its shot still has to be revealed.
+				if (t.decoys.stream().allMatch(d -> firedAt(enemy, d))) {
+					throw new Rejected(t.name + " has no unhit decoys");
+				}
+				t.decoys.removeIf(d -> !firedAt(enemy, d));
+				item = Shop.Item.DECOY;
+			}
+			case "frozen_powder" -> {
+				if (t.frozenShots == 0) {
+					throw new Rejected(t.name + "'s powder is dry");
+				}
+				t.frozenShots = 0;
+				item = Shop.Item.FROZEN_POWDER;
+			}
+			case "plunder" -> {
+				if (t.plundered == 0) {
+					throw new Rejected("nobody is waiting to plunder " + t.name);
+				}
+				t.plundered = 0;
+				item = Shop.Item.PLUNDER;
+			}
+			case "double_down" -> {
+				if (t.doubleDown == 0) {
+					throw new Rejected(t.name + " has no double down waiting");
+				}
+				t.doubleDown = 0;
+				item = Shop.Item.DOUBLE_DOWN;
+			}
+			default -> throw new Rejected("can't clear " + c.what());
+		}
+		log(new Entry("admin_cleared", t.id, now, item, null, null, null, null, null, null, null, 0));
+		events.add(new Event.TeamUpdated(t.id));
+	}
+
+	private void log(Entry e) {
+		s.ledger.add(e);
+		events.add(new Event.PortSarim(e));
+	}
+
+	/**
+	 * A {@code size} square of board cells: centred on {@code at} (an even size leans down and right), or with
+	 * {@code at} as its top-left corner. Cells off the board are left out.
+	 */
+	private List<Coord> square(Coord at, int size, boolean centred) {
+		int from = centred ? -(size - 1) / 2 : 0;
+		List<Coord> out = new ArrayList<>();
+		for (int dr = from; dr < from + size; dr++) {
+			for (int dc = from; dc < from + size; dc++) {
+				int col = at.col() + dc;
+				int row = at.row() + dr;
+				if (col >= 0 && row >= 0 && rules.board().contains(new Coord(col, row))) {
+					out.add(new Coord(col, row));
+				}
+			}
+		}
+		return out;
+	}
+
+	/** {@code at} and its four neighbours, those on the board. */
+	private List<Coord> plus(Coord at) {
+		int[][] steps = { { 0, 0 }, { 0, -1 }, { -1, 0 }, { 1, 0 }, { 0, 1 } };
+		List<Coord> out = new ArrayList<>();
+		for (int[] d : steps) {
+			int col = at.col() + d[0];
+			int row = at.row() + d[1];
+			if (col >= 0 && row >= 0 && rules.board().contains(new Coord(col, row))) {
+				out.add(new Coord(col, row));
+			}
+		}
+		return out;
+	}
+
+	/** Reveals every decoy hit that {@code due} accepts and that isn't revealed yet. */
+	private void revealDecoys(Predicate<Shot> due) {
+		if (s.teams.size() < TEAMS) {
+			return;
+		}
+		for (Team owner : s.teams) {
+			for (Shot shot : s.enemyOf(owner).shots) {
+				if (shot.result() == Shot.Result.DECOY && !owner.revealedDecoys.contains(shot.coord())
+						&& due.test(shot)) {
+					owner.revealedDecoys.add(shot.coord());
+					log(new Entry("decoy_revealed", owner.id, now, Shop.Item.DECOY, shot.coord(), null, null, null,
+							null, null, null, shot.seed()));
+					events.add(new Event.TeamUpdated(owner.id));
+				}
+			}
+		}
+	}
+
+	private int decoyHours() {
+		Shop.Stock decoy = shop().stock(Shop.Item.DECOY);
+		return decoy == null || decoy.hours() == null ? 12 : decoy.hours();
+	}
+
+	private Shop shop() {
+		return rules.shop();
+	}
+
+	private static boolean firedAt(Team t, Coord c) {
+		return t.shots.stream().anyMatch(x -> x.coord().equals(c));
+	}
+
+	private Instant shieldEnd(Team t, Coord c) {
+		return t.shields(now).stream()
+				.filter(x -> x.cells().contains(c))
+				.map(GameState.Shield::until)
+				.max(Comparator.naturalOrder())
+				.orElse(now);
+	}
+
+	private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("d MMM HH:mm 'UTC'", Locale.ENGLISH)
+			.withZone(ZoneOffset.UTC);
+
+	private static String clock(Instant at) {
+		return CLOCK.format(at);
+	}
+
+	// Checks
+
+	private void requirePhase(Phase phase, String otherwise) {
+		if (s.phase != phase) {
+			throw new Rejected(otherwise);
+		}
+	}
+
+	private Team team(int id) {
+		if (id < 0 || id >= s.teams.size()) {
+			throw new Rejected("unknown team " + id);
+		}
+		return s.teams.get(id);
+	}
+
+	private static Member member(Team t, String name) {
+		return t.members.stream()
+				.filter(m -> name != null && Names.same(m.name, name))
+				.findFirst()
+				.orElseThrow(() -> new Rejected(name + " is not on " + t.name));
+	}
+
+	private static String requireName(String name, String what) {
+		if (name == null || name.isBlank()) {
+			throw new Rejected(what + " is required");
+		}
+		return name.trim();
+	}
+
+	private void requireFreshCode(String hash) {
+		if (hash == null || hash.isBlank()) {
+			throw new Rejected("a team code is required");
+		}
+		if (s.teams.stream().anyMatch(t -> t.codeHash.equals(hash))) {
+			throw new Rejected("another team already uses that code");
+		}
+	}
+}

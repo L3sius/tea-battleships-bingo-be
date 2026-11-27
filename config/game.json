@@ -1,0 +1,25 @@
+{
+  "board": [
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "##########"
+  ],
+  "fleet": [
+    { "key": "dingy_1", "name": "Dingy", "length": 1, "image": "dingy-1.png" },
+    { "key": "dingy_2", "name": "Dingy", "length": 1, "image": "dingy-2.png" },
+    { "key": "speedboat_1", "name": "Speedboat", "length": 2, "image": "speedboat-1.png" },
+    { "key": "speedboat_2", "name": "Speedboat", "length": 2, "image": "speedboat-2.png" },
+    { "key": "submarine_1", "name": "Submarine", "length": 3, "image": "submarine-1.png" },
+    { "key": "destroyer_1", "name": "Destroyer", "length": 3, "image": "destroyer-1.png" },
+    { "key": "battleship_1", "name": "Battleship", "length": 4, "image": "battleship-1.png" },
+    { "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png" }
+  ],
+  "ends_at": null
+}

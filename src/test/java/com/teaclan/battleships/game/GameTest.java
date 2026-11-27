@@ -1,0 +1,224 @@
+package com.teaclan.battleships.game;
+
+import static com.teaclan.battleships.TestData.drop;
+import static com.teaclan.battleships.TestData.loot;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.time.Instant;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.teaclan.battleships.TestData;
+import com.teaclan.battleships.dink.Observation;
+import com.teaclan.battleships.game.GameState.Phase;
+import com.teaclan.battleships.game.GameState.Shot;
+
+class GameTest {
+	private static final Instant T0 = Instant.parse("2027-01-01T12:00:00Z");
+
+	/** A 6x6 board with two ships per team: a 2-long boat and a 1-long dinghy. */
+	private final Rules rules = new Rules(Board.square(6), List.of(
+			new Rules.ShipSpec("boat", "Boat", 2, null),
+			new Rules.ShipSpec("dinghy", "Dinghy", 1, null)),
+			TestData.challenges().byId(), T0.plusSeconds(3600));
+
+	private GameState s;
+	private Instant now;
+
+	@BeforeEach
+	void setUp() {
+		s = new GameState();
+		now = T0;
+		apply(new Command.CreateTeam("Red", "red-hash"));
+		apply(new Command.CreateTeam("Blue", "blue-hash"));
+		apply(new Command.AddMember(0, "Alice"));
+		apply(new Command.AddAccount(0, "Alice", "Alice"));
+		apply(new Command.AddAccount(0, "alice", "Alice Alt"));
+		apply(new Command.AddMember(1, "Bob"));
+		apply(new Command.AddAccount(1, "Bob", "Bob"));
+	}
+
+	private List<Event> apply(Command c) {
+		return Game.handle(s, rules, c, now);
+	}
+
+	private void placeAll() {
+		for (int team = 0; team < 2; team++) {
+			apply(new Command.PlaceShip(team, "boat", Coord.parse("A1"), Orientation.H));
+			apply(new Command.PlaceShip(team, "dinghy", Coord.parse("A2"), Orientation.H));
+		}
+	}
+
+	private void start() {
+		placeAll();
+		apply(new Command.StartGame());
+	}
+
+	/** Gives a team bullets by having an admin complete tasks. */
+	private void earn(int team, String... tasks) {
+		for (String t : tasks) {
+			apply(new Command.CompleteTask(team, t, null));
+		}
+	}
+
+	@Test
+	void theGameHasExactlyTwoTeams() {
+		assertThatThrownBy(() -> apply(new Command.CreateTeam("Green", "green-hash"))).isInstanceOf(Rejected.class);
+	}
+
+	@Test
+	void codesAndAccountsAreUniqueAcrossTeams() {
+		assertThatThrownBy(() -> apply(new Command.SetTeamCode(1, "red-hash"))).hasMessageContaining("code");
+		assertThatThrownBy(() -> apply(new Command.AddAccount(1, "Bob", "ALICE ALT")))
+				.hasMessageContaining("belongs to Alice");
+	}
+
+	@Test
+	void shipsMustStayOnTheBoardAndNotOverlapButMayTouch() {
+		assertThatThrownBy(() -> apply(new Command.PlaceShip(0, "boat", Coord.parse("F1"), Orientation.H)))
+				.hasMessageContaining("leave the board");
+		apply(new Command.PlaceShip(0, "boat", Coord.parse("A1"), Orientation.H));
+		assertThatThrownBy(() -> apply(new Command.PlaceShip(0, "dinghy", Coord.parse("B1"), Orientation.H)))
+				.hasMessageContaining("overlap");
+		apply(new Command.PlaceShip(0, "dinghy", Coord.parse("C1"), Orientation.H));
+		// Moving a ship onto its own old cells is fine.
+		apply(new Command.PlaceShip(0, "boat", Coord.parse("A1"), Orientation.V));
+		assertThat(s.team(0).ships().get("boat").cells()).containsExactly(Coord.parse("A1"), Coord.parse("A2"));
+	}
+
+	@Test
+	void aShapedBoardOnlyAcceptsItsCells() {
+		Board teapot = new Board(List.of(".##.", "####", ".##."));
+		assertThat(teapot.contains(Coord.parse("A1"))).isFalse();
+		assertThat(teapot.contains(Coord.parse("B1"))).isTrue();
+		assertThat(teapot.contains(Coord.parse("E2"))).isFalse();
+		assertThat(teapot.cells()).hasSize(8);
+	}
+
+	@Test
+	void theGameStartsOnlyWithEveryShipPlaced() {
+		apply(new Command.PlaceShip(0, "boat", Coord.parse("A1"), Orientation.H));
+		assertThatThrownBy(() -> apply(new Command.StartGame())).hasMessageContaining("has not placed");
+		start();
+		assertThat(s.phase()).isEqualTo(Phase.RUNNING);
+		assertThatThrownBy(() -> apply(new Command.PlaceShip(0, "boat", Coord.parse("A3"), Orientation.H)))
+				.as("fleets are fixed once the game runs")
+				.isInstanceOf(Rejected.class);
+	}
+
+	@Test
+	void dinkProgressCountsOnlyWhileRunning() {
+		var pickaxe = new Command.Observe("Alice Alt", loot("Kalphite Queen", drop("Dragon pickaxe", 1, 0)));
+		assertThatThrownBy(() -> apply(pickaxe)).hasMessageContaining("not running");
+		start();
+		List<Event> events = apply(pickaxe);
+		assertThat(events).contains(new Event.TaskCompleted(0, "kq-dragon-pickaxe", "Dragon Pickaxe", "Alice", now));
+		assertThat(s.team(0).bullets()).isEqualTo(1);
+		assertThat(apply(pickaxe)).as("a completed task counts once").isEmpty();
+		assertThat(s.team(0).bullets()).isEqualTo(1);
+	}
+
+	@Test
+	void progressAccumulatesUntilTheGoal() {
+		start();
+		var sire = new Command.Observe("Bob", new Observation.KillCount("Abyssal Sire", null));
+		for (int i = 0; i < 49; i++) {
+			apply(sire);
+		}
+		assertThat(s.team(1).tasks().get("sire-50").done()).isEqualTo(49);
+		assertThat(s.team(1).bullets()).isZero();
+		apply(sire);
+		// The compound "Sire and Slayer" task also took 5 kills, but it still needs its other parts.
+		assertThat(s.team(1).bullets()).isEqualTo(1);
+		assertThat(s.team(1).tasks().get("sire-chest-day").counts()).containsEntry("Abyssal Sire kills", 50);
+	}
+
+	@Test
+	void unknownAccountsAreRejected() {
+		start();
+		assertThatThrownBy(() -> apply(new Command.Observe("Stranger", new Observation.Pet("Olmlet"))))
+				.hasMessageContaining("not on a team");
+	}
+
+	@Test
+	void firingNeedsABulletAndAFreshCell() {
+		start();
+		assertThatThrownBy(() -> apply(new Command.Fire(0, Coord.parse("A1"), 1))).hasMessageContaining("bullets");
+		earn(0, "sire-50", "dagannoth-task");
+		apply(new Command.Fire(0, Coord.parse("F6"), 1));
+		assertThatThrownBy(() -> apply(new Command.Fire(0, Coord.parse("F6"), 2))).hasMessageContaining("already");
+		assertThatThrownBy(() -> apply(new Command.Fire(0, Coord.parse("G1"), 2))).hasMessageContaining("board");
+		assertThat(s.team(0).bullets()).isEqualTo(1);
+	}
+
+	@Test
+	void hitsDoNotNameTheShipUntilItSinks() {
+		start();
+		earn(0, "sire-50", "dagannoth-task", "any-raid-pet");
+		List<Event> hit = apply(new Command.Fire(0, Coord.parse("A1"), 7));
+		assertThat(hit).contains(new Event.ShotFired(0, 1, Coord.parse("A1"), Shot.Result.HIT, null, null, 7, now));
+		List<Event> sunk = apply(new Command.Fire(0, Coord.parse("B1"), 8));
+		assertThat(sunk).contains(new Event.ShotFired(0, 1, Coord.parse("B1"), Shot.Result.SUNK, "boat",
+				List.of(Coord.parse("A1"), Coord.parse("B1")), 8, now));
+		assertThat(apply(new Command.Fire(0, Coord.parse("C3"), 9)).getFirst())
+				.isEqualTo(new Event.ShotFired(0, 1, Coord.parse("C3"), Shot.Result.MISS, null, null, 9, now));
+	}
+
+	@Test
+	void sinkingTheWholeFleetWins() {
+		start();
+		earn(0, "sire-50", "dagannoth-task", "any-raid-pet");
+		apply(new Command.Fire(0, Coord.parse("A1"), 1));
+		apply(new Command.Fire(0, Coord.parse("B1"), 1));
+		List<Event> last = apply(new Command.Fire(0, Coord.parse("A2"), 1));
+		assertThat(last).contains(new Event.GameFinished(0, "fleet_sunk", now));
+		assertThat(s.phase()).isEqualTo(Phase.FINISHED);
+		assertThatThrownBy(() -> apply(new Command.Fire(1, Coord.parse("A1"), 1))).isInstanceOf(Rejected.class);
+	}
+
+	@Test
+	void atTheEndTimeMostShipsSunkWins() {
+		start();
+		earn(0, "sire-50", "dagannoth-task");
+		earn(1, "sire-50", "dagannoth-task", "any-raid-pet");
+		apply(new Command.Fire(0, Coord.parse("A2"), 1)); // Red sinks the dinghy.
+		apply(new Command.Fire(1, Coord.parse("A1"), 1)); // Blue hits a cell too but sinks nothing.
+		apply(new Command.Fire(1, Coord.parse("A3"), 1));
+		assertThat(apply(new Command.Tick())).as("before the end time").isEmpty();
+		now = T0.plusSeconds(3600);
+		assertThat(apply(new Command.Tick())).containsExactly(new Event.GameFinished(0, "time_up", now));
+	}
+
+	@Test
+	void equalScoresGoToWhoeverGotThereFirst() {
+		start();
+		earn(0, "sire-50");
+		earn(1, "sire-50");
+		now = T0.plusSeconds(60);
+		apply(new Command.Fire(1, Coord.parse("A1"), 1));
+		now = T0.plusSeconds(120);
+		apply(new Command.Fire(0, Coord.parse("A1"), 1));
+		List<Event> end = apply(new Command.EndGame());
+		assertThat(end).containsExactly(new Event.GameFinished(1, "ended_by_admin", now));
+	}
+
+	@Test
+	void nobodyScoringIsADraw() {
+		start();
+		assertThat(apply(new Command.EndGame())).containsExactly(new Event.GameFinished(null, "ended_by_admin", now));
+	}
+
+	@Test
+	void adminCompletionCreditsTheRosterSpelling() {
+		start();
+		List<Event> events = apply(new Command.CompleteTask(0, "any-raid-pet", "ALICE"));
+		assertThat(events).contains(new Event.TaskCompleted(0, "any-raid-pet", "Raid Pet", "Alice", now));
+		assertThatThrownBy(() -> apply(new Command.CompleteTask(0, "any-raid-pet", null)))
+				.hasMessageContaining("already");
+		assertThatThrownBy(() -> apply(new Command.CompleteTask(0, "any-raid-pet-typo", null)))
+				.hasMessageContaining("unknown task");
+	}
+}
