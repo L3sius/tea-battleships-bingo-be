@@ -37,6 +37,7 @@ class ShopTest {
 		items.put(Item.SHIELD, new Stock(10, 1, 2, 12, null, null));
 		items.put(Item.DECOY, new Stock(10, 1, null, 12, null, null));
 		items.put(Item.FROZEN_POWDER, new Stock(10, 1, null, null, 2, chance));
+		items.put(Item.SNOW_BLIND, new Stock(10, 1, null, null, null, null));
 		items.put(Item.PLUNDER, new Stock(10, 1, null, null, null, null));
 		items.put(Item.DOUBLE_DOWN, new Stock(10, 1, null, null, null, null));
 		items.put(Item.BARRAGE, new Stock(10, 1, null, null, null, null));
@@ -224,6 +225,68 @@ class ShopTest {
 	}
 
 	@Test
+	void snowBlindSendsTheNextShotToARandomOpenCell() {
+		setUp(0, 100);
+		buy(1, Item.SNOW_BLIND, null);
+		assertThat(s.team(0).snowBlind()).isEqualTo(1);
+		earn(0, "sire-50", "dagannoth-task");
+		List<Event> events = fire(0, "D4");
+
+		Entry blind = s.ledger.stream().filter(e -> e.kind().equals("snow_blind")).findFirst().orElseThrow();
+		assertThat(blind.team()).isZero();
+		assertThat(blind.coord().label()).isEqualTo("D4");
+		assertThat(blind.cells()).hasSize(1);
+		Coord landed = blind.cells().getFirst();
+		assertThat(s.team(0).shots()).extracting(Shot::coord).containsExactly(landed);
+		assertThat(events).filteredOn(e -> e instanceof Event.ShotFired)
+				.extracting(e -> ((Event.ShotFired) e).coord())
+				.containsExactly(landed);
+		assertThat(s.team(0).snowBlind()).isZero();
+
+		// Only the one shot: the next goes where it's aimed.
+		String next = landed.label().equals("F6") ? "F5" : "F6";
+		fire(0, next);
+		assertThat(s.team(0).shots().getLast().coord().label()).isEqualTo(next);
+	}
+
+	@Test
+	void snowBlindNeverLandsOnAFiredOrShieldedCell() {
+		List<String> shielded = List.of("C3", "D3", "C4", "D4");
+		for (long seed = 0; seed < 60; seed++) {
+			setUp(0, 100);
+			earn(0, "sire-50", "dagannoth-task");
+			fire(0, "F6");
+			buy(1, Item.SHIELD, "C3");
+			buy(1, Item.SNOW_BLIND, null);
+			apply(new Command.Fire(0, Coord.parse("F5"), seed));
+			String landed = s.team(0).shots().getLast().coord().label();
+			assertThat(landed).isNotEqualTo("F6").isNotIn(shielded);
+		}
+	}
+
+	@Test
+	void aMisfireDoesNotUseUpSnowBlindness() {
+		setUp(1, 100);
+		buy(1, Item.FROZEN_POWDER, null);
+		buy(1, Item.SNOW_BLIND, null);
+		earn(0, "sire-50");
+		fire(0, "D4");
+		assertThat(lastEntry().kind()).isEqualTo("misfire");
+		assertThat(s.team(0).snowBlind()).isEqualTo(1);
+	}
+
+	@Test
+	void aBarrageIgnoresSnowBlindness() {
+		setUp(0, 100);
+		buy(1, Item.SNOW_BLIND, null);
+		earn(0, "sire-50");
+		buy(0, Item.BARRAGE, "C3");
+		assertThat(s.team(0).shots()).extracting(x -> x.coord().label())
+				.containsExactlyInAnyOrder("C3", "C2", "B3", "D3", "C4");
+		assertThat(s.team(0).snowBlind()).isEqualTo(1);
+	}
+
+	@Test
 	void plunderWaitsForTheEnemysNextBullet() {
 		setUp(0, 100);
 		earn(1, "sire-50");
@@ -358,6 +421,11 @@ class ShopTest {
 		buy(1, Item.FROZEN_POWDER, null);
 		apply(new Command.ResetShop(0, "frozen_powder"));
 		assertThat(s.team(0).frozenShots()).isZero();
+
+		buy(1, Item.SNOW_BLIND, null);
+		apply(new Command.ResetShop(0, "snow_blind"));
+		assertThat(s.team(0).snowBlind()).isZero();
+		assertThatThrownBy(() -> apply(new Command.ResetShop(0, "snow_blind"))).hasMessageContaining("see just fine");
 
 		buy(1, Item.PLUNDER, null);
 		apply(new Command.ResetShop(0, "plunder"));

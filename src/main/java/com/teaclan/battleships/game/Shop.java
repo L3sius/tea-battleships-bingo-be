@@ -31,6 +31,8 @@ public record Shop(int startingGold, Salvage salvage, Map<String, Integer> sinkP
 		@JsonProperty("decoy") DECOY(Target.OWN),
 		/** The enemy's next shots may misfire, losing the bullet. */
 		@JsonProperty("frozen_powder") FROZEN_POWDER(Target.NONE),
+		/** The enemy's next shot that goes off lands on a random open cell instead of the one they aimed at. */
+		@JsonProperty("snow_blind") SNOW_BLIND(Target.NONE),
 		/** The next bullet the enemy earns comes to you instead. */
 		@JsonProperty("plunder") PLUNDER(Target.NONE),
 		/** Your next completed task gives an extra bullet. */

@@ -81,12 +81,13 @@ public final class Views {
 
 	/**
 	 * {@code shotsReceived} are the enemy's shots at this team's board. {@code frozenShots} counts the team's next
-	 * shots that may misfire; {@code plundered} its next earned bullets that go to the enemy; {@code doubleDown} its
-	 * next tasks that give an extra bullet. {@code shields} are the ones still up. {@code stock} is what the team may
-	 * still buy of each item in this game (empty before the start).
+	 * shots that may misfire; {@code snowBlind} its next shots that land on a random cell; {@code plundered} its next
+	 * earned bullets that go to the enemy; {@code doubleDown} its next tasks that give an extra bullet. {@code shields}
+	 * are the ones still up. {@code stock} is what the team may still buy of each item in this game (empty before the
+	 * start).
 	 */
 	public record PublicTeam(int id, String name, List<String> members, int bullets, int bulletsEarned, int gold,
-			int frozenShots, int plundered, int doubleDown, List<GameState.Shield> shields, List<StockView> stock,
+			int frozenShots, int snowBlind, int plundered, int doubleDown, List<GameState.Shield> shields, List<StockView> stock,
 			List<CompletedTask> completedTasks, List<PublicShip> fleet, List<ShotView> shotsReceived) {
 	}
 
@@ -143,7 +144,7 @@ public final class Views {
 		List<ShotView> received = s.teams().size() < 2 ? List.of() : shots(s.enemyOf(t).shots(), t.revealedDecoys());
 		List<GameState.Shield> shields = s.phase() == GameState.Phase.RUNNING ? t.shields(now) : List.of();
 		return new PublicTeam(t.id(), t.name(), members, t.bullets(), t.bulletsEarned(), t.gold(), t.frozenShots(),
-				t.plundered(),
+				t.snowBlind(), t.plundered(),
 				t.doubleDown(), shields, stock(s, r, t), done, fleet, received);
 	}
 

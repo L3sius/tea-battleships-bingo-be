@@ -62,6 +62,7 @@ Fixed for the whole event.
 | `shield` | Closes a `size` square of your own waters (the target is its top-left cell) to enemy fire for `hours`. Public. | `size`, `hours` |
 | `decoy` | A fake one-cell ship on the target in your own waters. A hit on it shows as `hit` to everyone until `hours` after the hit, then as `decoy`. Never scores. | `hours` |
 | `frozen_powder` | The enemy's next `shots` single shots each misfire with `chance`, losing the bullet. A barrage is not affected. | `shots`, `chance` |
+| `snow_blind` | The enemy's next single shot that goes off lands on a random cell they could have aimed at (not fired at, not shielded; possibly the one they picked). A misfire doesn't use it up, and a barrage is not affected. | |
 | `plunder` | The next bullet the enemy earns comes to you instead (logged as `plundered`). Bullets they already hold are safe; a doubled task keeps its other bullet. | |
 | `double_down` | Your next completed task gives an extra bullet. | |
 | `barrage` | For one bullet, fires at the target and the four cells beside it, skipping cells already fired at or shielded. | |
@@ -82,7 +83,7 @@ Both boards as spectators see them.
     "name": "Red",
     "members": ["Alice"],
     "bullets": 1, "bulletsEarned": 3,
-    "gold": 42, "frozenShots": 0, "plundered": 0, "doubleDown": 1,
+    "gold": 42, "frozenShots": 0, "snowBlind": 0, "plundered": 0, "doubleDown": 1,
     "shields": [{ "cells": ["C5", "D5", "C6", "D6"], "until": "..." }],
     "stock": [{ "item": "sonar", "left": 1 }],
     "completedTasks": [{ "task": "kq-dragon-pickaxe", "name": "Dragon Pickaxe", "by": "Alice", "at": "..." }],
@@ -100,12 +101,13 @@ Both boards as spectators see them.
 - `shotsReceived` are the enemy's shots at this team's board. `ship` is set only on `sunk`. `result` is `miss`, `hit`, `sunk` or `decoy`; a decoy hit reads `hit` until it is revealed.
 - `seed` picks the shot animation (`seed % animationCount`), so every viewer sees the same one.
 - `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone.
-- `frozenShots` is how many of the team's next shots may misfire; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet. `shields` are the ones still up. `stock` is what the team may still buy of each item this game (empty before the start).
+- `frozenShots` is how many of the team's next shots may misfire; `snowBlind` how many of its next shots land on a random cell; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet. `shields` are the ones still up. `stock` is what the team may still buy of each item this game (empty before the start).
 - `ledger` is Port Sarim's public log, oldest first. `kind` says which fields are set:
   - `bought`: `item` and `gold` (the price), plus what it did. Sonar sets `coord`, `cells` and `count`; shield `cells` and `until`; barrage `coord` and `cells` (the cells it fired at). A decoy's cell is never logged.
   - `salvage`: `gold` found by `team` on its shot at `coord`; `won` is true when that shot hit.
   - `sink_payout`: `gold` paid to `team` when its `ship` sank.
   - `misfire`: `team`'s shot at `coord` misfired, losing the bullet.
+  - `snow_blind`: `team` aimed at `coord` but fired at the one cell in `cells` instead (it may be the same cell). The shot itself follows as usual.
   - `decoy_revealed`: the hit at `coord` in `team`'s waters was a decoy.
   - `double_down`: a completed task gave `team` an extra bullet.
   - `plundered`: `team` took the bullet the enemy had just earned.
@@ -203,7 +205,7 @@ Setup only.
 { "coord": "C4" }
 ```
 
-Spends one bullet. The result arrives as a `shot_fired` event and in `/state`. Refused without a bullet, off the board, at a cell this team already fired at, or at a shielded cell (no bullet is spent). Under frozen powder the shot may misfire instead: the bullet is gone, no `shot_fired` follows, and the cell stays open. Any shot may find gold (`salvage` in the ledger).
+Spends one bullet. The result arrives as a `shot_fired` event and in `/state`. Refused without a bullet, off the board, at a cell this team already fired at, or at a shielded cell (no bullet is spent). Under frozen powder the shot may misfire instead: the bullet is gone, no `shot_fired` follows, and the cell stays open. Frozen powder is checked first. A snow-blind shot that goes off lands on a random open cell instead of `coord` (`snow_blind` in the ledger, then a `shot_fired` for the cell it hit). Any shot may find gold (`salvage` in the ledger).
 
 ### `POST /team/shop/{item}`
 
@@ -237,7 +239,7 @@ One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`
 | `complete_task` | `team`, `task`, `member` (optional) | Running. The fallback for anything Dink misses. Gives the bullet. |
 | `adjust_gold` | `team`, `amount` | Running. Negative takes gold; a team can't go below 0. Logged as `admin_gold`. |
 | `give_item` | `team`, `item`, `target` (for items that aim) | Running. The team uses the item free: no gold, no stock. Logged as `bought` with `gold` 0. A barrage still needs a bullet. |
-| `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `plunder` (waiting for this team's next bullet) or `double_down`. Logged as `admin_cleared` with the `item`. |
+| `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `snow_blind` (on this team's gunners), `plunder` (waiting for this team's next bullet) or `double_down`. Logged as `admin_cleared` with the `item`. |
 
 ### `POST /admin/revert/{seq}`
 

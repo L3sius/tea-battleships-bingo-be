@@ -17,6 +17,7 @@
     "shield": { "price": 20, "stock": 1, "size": 2, "hours": 12 },
     "decoy": { "price": 25, "stock": 1, "hours": 12 },
     "frozen_powder": { "price": 25, "stock": 1, "shots": 2, "chance": 0.5 },
+    "snow_blind": { "price": 20, "stock": 1 },
     "plunder": { "price": 30, "stock": 1 },
     "double_down": { "price": 30, "stock": 1 },
     "barrage": { "price": 60, "stock": 1 }

@@ -370,7 +370,20 @@ public final class Game {
 				return;
 			}
 		}
-		resolveShot(t, enemy, c.coord(), c.seed(), rng);
+		// Snow blindness waits for a shot that goes off, so a misfire above doesn't use it up. The shot lands on any
+		// cell it could legally have been aimed at, the aimed one included. Decoys aren't left out: that would tell
+		// the shooter where they aren't.
+		Coord target = c.coord();
+		if (t.snowBlind > 0) {
+			t.snowBlind--;
+			List<Coord> open = rules.board().cells().stream()
+					.filter(x -> !firedAt(t, x) && !enemy.shielded(x, now))
+					.toList();
+			target = open.get(rng.nextInt(open.size()));
+			log(new Entry("snow_blind", t.id, now, Shop.Item.SNOW_BLIND, c.coord(), List.of(target), null, null, null,
+					null, null, c.seed()));
+		}
+		resolveShot(t, enemy, target, c.seed(), rng);
 	}
 
 	/**
@@ -491,6 +504,12 @@ public final class Game {
 				log(bought(t, item, stock, null, null, null, null, c.seed()));
 				events.add(new Event.TeamUpdated(enemy.id));
 			}
+			case SNOW_BLIND -> {
+				pay(t, item, stock);
+				enemy.snowBlind++;
+				log(bought(t, item, stock, null, null, null, null, c.seed()));
+				events.add(new Event.TeamUpdated(enemy.id));
+			}
 			case PLUNDER -> {
 				pay(t, item, stock);
 				enemy.plundered++;
@@ -515,7 +534,7 @@ public final class Game {
 				pay(t, item, stock);
 				t.bullets--;
 				log(bought(t, item, stock, c.target(), cells, null, null, c.seed()));
-				// Frozen powder only fouls single shots; a barrage always goes off.
+				// Frozen powder and snow blindness only foul single shots; a barrage always goes off where it's aimed.
 				for (Coord x : cells) {
 					long seed = rng.nextLong(0, Long.MAX_VALUE);
 					resolveShot(t, enemy, x, seed, new SplittableRandom(seed));
@@ -585,6 +604,13 @@ public final class Game {
 				}
 				t.frozenShots = 0;
 				item = Shop.Item.FROZEN_POWDER;
+			}
+			case "snow_blind" -> {
+				if (t.snowBlind == 0) {
+					throw new Rejected(t.name + " can see just fine");
+				}
+				t.snowBlind = 0;
+				item = Shop.Item.SNOW_BLIND;
 			}
 			case "plunder" -> {
 				if (t.plundered == 0) {

@@ -95,6 +95,8 @@ public final class GameState {
 		int gold;
 		/** How many of this team's next shots may misfire (frozen powder). */
 		int frozenShots;
+		/** How many of this team's next shots that go off land on a random cell instead (snow blind). */
+		int snowBlind;
 		/** How many of this team's next earned bullets go to the enemy instead (plunder). */
 		int plundered;
 		/** How many of this team's next completed tasks give an extra bullet. */
@@ -156,6 +158,10 @@ public final class GameState {
 
 		public int frozenShots() {
 			return frozenShots;
+		}
+
+		public int snowBlind() {
+			return snowBlind;
 		}
 
 		public int plundered() {
@@ -330,6 +336,8 @@ public final class GameState {
 	 * <li>{@code salvage}: gold found on a shot at {@code coord}; {@code won} is true when the shot hit.</li>
 	 * <li>{@code sink_payout}: gold paid to {@code team} when its {@code ship} sank.</li>
 	 * <li>{@code misfire}: {@code team}'s shot at {@code coord} misfired, losing the bullet.</li>
+	 * <li>{@code snow_blind}: {@code team} aimed at {@code coord} but, snow-blind, fired at the one cell in
+	 * {@code cells} instead (possibly the same one). The shot itself follows as usual.</li>
 	 * <li>{@code decoy_revealed}: the hit at {@code coord} in {@code team}'s waters was a decoy.</li>
 	 * <li>{@code double_down}: a completed task gave {@code team} an extra bullet.</li>
 	 * <li>{@code plundered}: {@code team} took the bullet the enemy had just earned.</li>

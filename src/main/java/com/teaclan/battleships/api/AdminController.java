@@ -110,7 +110,7 @@ public class AdminController {
 		record GiveItem(int team, String item, Coord target) implements Action {
 		}
 
-		/** {@code what}: shields, decoys, frozen_powder, plunder or double_down. */
+		/** {@code what}: shields, decoys, frozen_powder, snow_blind, plunder or double_down. */
 		record ResetShop(int team, String what) implements Action {
 		}
 	}
