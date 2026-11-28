@@ -67,6 +67,7 @@ Fixed for the whole event.
 | `double_down` | Your next completed task gives an extra bullet. | |
 | `whiteout` | The enemy's tasks in one category (sent as `category` when buying) count for nothing for `hours`. A drop that fits one of them goes to the best task outside the category instead, or to none. Progress already made stays. Public. | `hours` |
 | `sabotage` | `size` of the enemy's open tasks, picked at random by the purchase's seed, need twice as much for the rest of the game: twice the goal, or twice every part of a compound or alternatives task. Progress already made stays and counts towards the new target. Public. | `size` |
+| `lifeboat` | When the buyer's next ship sinks, a one-cell Lifeboat escapes to a random free cell (water nobody has fired at, with no ship, decoy or shield) within `size` cells of the wreck, or anywhere free if none is near. It's a ship like any other from then on, so the enemy has to sink it to win, but it never counts in the ships-sunk tiebreak and pays no gold. Its cell stays secret; that it launched is public. One per team. | `size` |
 | `barrage` | For one bullet, fires at the target and the four cells beside it, skipping cells already fired at or shielded. | |
 
 ### `GET /state`
@@ -85,7 +86,7 @@ Both boards as spectators see them.
     "name": "Red",
     "members": ["Alice"],
     "bullets": 1, "bulletsEarned": 3,
-    "gold": 42, "frozenShots": 0, "snowBlind": 0, "plundered": 0, "doubleDown": 1,
+    "gold": 42, "frozenShots": 0, "snowBlind": 0, "plundered": 0, "doubleDown": 1, "lifeboats": 0,
     "shields": [{ "cells": ["C5", "D5", "C6", "D6"], "until": "..." }],
     "whiteouts": [{ "category": "Bosses", "until": "..." }],
     "sabotaged": ["sire-50", "vorkath-head"],
@@ -105,7 +106,7 @@ Both boards as spectators see them.
 - `shotsReceived` are the enemy's shots at this team's board. `ship` is set only on `sunk`. `result` is `miss`, `hit`, `sunk` or `decoy`; a decoy hit reads `hit` until it is revealed.
 - `seed` picks the shot animation (`seed % animationCount`), so every viewer sees the same one.
 - `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone.
-- `frozenShots` is how many of the team's next shots may misfire; `snowBlind` how many of its next shots land on a random cell; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet. `shields` are the ones still up, and `whiteouts` the enemy's whiteouts on this team's task categories that are still on. `sabotaged` lists the ids of this team's tasks the enemy doubled, in task order; they stay doubled. `stock` is what the team may still buy of each item this game (empty before the start).
+- `frozenShots` is how many of the team's next shots may misfire; `snowBlind` how many of its next shots land on a random cell; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet; `lifeboats` how many lifeboats wait for its next sunk ship (a launched one is in `fleet` with key `lifeboat`). `shields` are the ones still up, and `whiteouts` the enemy's whiteouts on this team's task categories that are still on. `sabotaged` lists the ids of this team's tasks the enemy doubled, in task order; they stay doubled. `stock` is what the team may still buy of each item this game (empty before the start).
 - `ledger` is Port Sarim's public log, oldest first. `kind` says which fields are set:
   - `bought`: `item` and `gold` (the price), plus what it did. Sonar sets `coord`, `cells` and `count`; shield `cells` and `until`; whiteout `category` and `until`; sabotage `count` (how many tasks it doubled); barrage `coord` and `cells` (the cells it fired at). A decoy's cell is never logged.
   - `salvage`: `gold` found by `team` on its shot at `coord`; `won` is true when that shot hit.
@@ -115,6 +116,7 @@ Both boards as spectators see them.
   - `decoy_revealed`: the hit at `coord` in `team`'s waters was a decoy.
   - `double_down`: a completed task gave `team` an extra bullet.
   - `plundered`: `team` took the bullet the enemy had just earned.
+  - `lifeboat`: a lifeboat escaped `team`'s wreck of `ship` (a ship key). Where it went is never logged.
   - `admin_gold`: an admin gave `team` `gold` (negative: took it).
   - `admin_cleared`: an admin cleared `team`'s `item` effect.
 - `seed` on a ledger entry lets every client pick the same flavour text.
@@ -261,7 +263,7 @@ One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`
 | `complete_task` | `team`, `task`, `member` (optional) | Running. The fallback for anything Dink misses. Gives the bullet. |
 | `adjust_gold` | `team`, `amount` | Running. Negative takes gold; a team can't go below 0. Logged as `admin_gold`. |
 | `give_item` | `team`, `item`, `target` (for items that aim), `category` (for a whiteout) | Running. The team uses the item free: no gold, no stock. Logged as `bought` with `gold` 0. A barrage still needs a bullet. |
-| `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `snow_blind` (on this team's gunners), `plunder` (waiting for this team's next bullet), `double_down`, `whiteout` or `sabotage` (on this team's tasks). Lifting a sabotage puts the usual targets back, and a task that already has enough completes at once. Logged as `admin_cleared` with the `item`. |
+| `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `snow_blind` (on this team's gunners), `plunder` (waiting for this team's next bullet), `double_down`, `whiteout`, `sabotage` (on this team's tasks) or `lifeboat` (one still waiting for a wreck). Lifting a sabotage puts the usual targets back, and a task that already has enough completes at once. Logged as `admin_cleared` with the `item`. |
 
 ### `POST /admin/revert/{seq}`
 

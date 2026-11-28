@@ -1,6 +1,7 @@
 package com.teaclan.battleships.api;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -84,13 +85,14 @@ public final class Views {
 	/**
 	 * {@code shotsReceived} are the enemy's shots at this team's board. {@code frozenShots} counts the team's next
 	 * shots that may misfire; {@code snowBlind} its next shots that land on a random cell; {@code plundered} its next
-	 * earned bullets that go to the enemy; {@code doubleDown} its next tasks that give an extra bullet. {@code shields}
+	 * earned bullets that go to the enemy; {@code doubleDown} its next tasks that give an extra bullet; {@code lifeboats}
+	 * the lifeboats waiting for its next sunk ship (a launched one is in {@code fleet}, as "Lifeboat"). {@code shields}
 	 * are the ones still up, and {@code whiteouts} the enemy's blocks on this team's task categories that are still on.
 	 * {@code sabotaged} are the ids of this team's tasks the enemy doubled, for good. {@code stock} is what the team may still buy of each item in this game (empty before the
 	 * start).
 	 */
 	public record PublicTeam(int id, String name, List<String> members, int bullets, int bulletsEarned, int gold,
-			int frozenShots, int snowBlind, int plundered, int doubleDown, List<GameState.Shield> shields,
+			int frozenShots, int snowBlind, int plundered, int doubleDown, int lifeboats, List<GameState.Shield> shields,
 			List<GameState.Whiteout> whiteouts, List<String> sabotaged, List<StockView> stock,
 			List<CompletedTask> completedTasks, List<PublicShip> fleet, List<ShotView> shotsReceived) {
 	}
@@ -139,7 +141,7 @@ public final class Views {
 				.sorted(Comparator.comparing(CompletedTask::at))
 				.toList();
 		Map<String, PlacedShip> placed = t.ships();
-		List<PublicShip> fleet = r.fleet().stream().map(spec -> {
+		List<PublicShip> fleet = fleet(r, t).stream().map(spec -> {
 			PlacedShip p = placed.get(spec.key());
 			boolean sunk = p != null && p.sunk();
 			return new PublicShip(spec.key(), spec.name(), spec.length(), spec.image(), sunk,
@@ -151,7 +153,7 @@ public final class Views {
 		List<GameState.Whiteout> whiteouts = running ? t.whiteouts(now) : List.of();
 		return new PublicTeam(t.id(), t.name(), members, t.bullets(), t.bulletsEarned(), t.gold(), t.frozenShots(),
 				t.snowBlind(), t.plundered(),
-				t.doubleDown(), shields, whiteouts,
+				t.doubleDown(), t.lifeboats(), shields, whiteouts,
 				r.tasks().keySet().stream().filter(t.sabotaged()::contains).toList(), stock(s, r, t), done, fleet,
 				received);
 	}
@@ -210,10 +212,20 @@ public final class Views {
 			List<String> items) {
 	}
 
+	/** The configured fleet, plus the lifeboat once one has launched. */
+	private static List<Rules.ShipSpec> fleet(Rules r, Team t) {
+		if (!t.ships().containsKey(Rules.LIFEBOAT.key())) {
+			return r.fleet();
+		}
+		List<Rules.ShipSpec> out = new ArrayList<>(r.fleet());
+		out.add(Rules.LIFEBOAT);
+		return out;
+	}
+
 	/** The team's whole fleet, placed or not, in fleet order. */
 	public static List<OwnShip> ownShips(Rules r, Team t) {
 		Map<String, PlacedShip> placed = t.ships();
-		return r.fleet().stream().map(spec -> {
+		return fleet(r, t).stream().map(spec -> {
 			PlacedShip p = placed.get(spec.key());
 			return p == null
 					? new OwnShip(spec.key(), spec.name(), spec.length(), spec.image(), null, null, null, List.of(),

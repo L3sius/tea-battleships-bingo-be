@@ -102,6 +102,8 @@ public final class GameState {
 		int plundered;
 		/** How many of this team's next completed tasks give an extra bullet. */
 		int doubleDown;
+		/** How many lifeboats wait to escape this team's next sunk ships. */
+		int lifeboats;
 		/** When this team bought each item, for its stock, which lasts the whole game. */
 		final Map<Shop.Item, List<Instant>> bought = new EnumMap<>(Shop.Item.class);
 		/** Shields over this team's own waters, expired ones included. */
@@ -177,6 +179,10 @@ public final class GameState {
 			return doubleDown;
 		}
 
+		public int lifeboats() {
+			return lifeboats;
+		}
+
 		/** When this team bought {@code item}, oldest first. */
 		public List<Instant> bought(Shop.Item item) {
 			return List.copyOf(bought.getOrDefault(item, List.of()));
@@ -224,7 +230,10 @@ public final class GameState {
 		}
 
 		public int shipsSunk(GameState s) {
-			return (int) s.enemyOf(this).ships.values().stream().filter(PlacedShip::sunk).count();
+			// A lifeboat isn't part of the fleet: sinking it wins the game, but both fleets still compare like for like.
+			return (int) s.enemyOf(this).ships.values().stream()
+					.filter(x -> x.sunk() && !x.key.equals(Rules.LIFEBOAT.key()))
+					.count();
 		}
 
 		/** Real hits only: a decoy never scores, revealed or not. */
@@ -382,6 +391,7 @@ public final class GameState {
 	 * <li>{@code decoy_revealed}: the hit at {@code coord} in {@code team}'s waters was a decoy.</li>
 	 * <li>{@code double_down}: a completed task gave {@code team} an extra bullet.</li>
 	 * <li>{@code plundered}: {@code team} took the bullet the enemy had just earned.</li>
+	 * <li>{@code lifeboat}: a lifeboat escaped {@code team}'s wreck of {@code ship}. Where it went stays secret.</li>
 	 * </ul>
 	 * A whiteout's {@code bought} line sets {@code category} and {@code until}; it's null on every other line.
 	 * {@code seed} lets every client pick the same flavour text.

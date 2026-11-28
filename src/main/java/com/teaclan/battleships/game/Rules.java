@@ -29,6 +29,9 @@ public record Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> ta
 	public record ShipSpec(String key, String name, int length, String image) {
 	}
 
+	/** The one-cell boat Port Sarim's lifeboat launches. Not in any fleet config, so its key is reserved. */
+	public static final ShipSpec LIFEBOAT = new ShipSpec("lifeboat", "Lifeboat", 1, "dingy-1.png");
+
 	public Rules {
 		fleet = List.copyOf(fleet);
 		// Keeps challenges.json order, which is the order players see the list in. Map.copyOf would not.
@@ -38,6 +41,8 @@ public record Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> ta
 		for (ShipSpec s : fleet) {
 			if (s.key() == null || !s.key().matches("[a-z0-9_-]+")) {
 				problems.add("ship key must be a lowercase slug: " + s.key());
+			} else if (s.key().equals(LIFEBOAT.key())) {
+				problems.add("ship key " + s.key() + " is reserved for Port Sarim's lifeboat");
 			} else if (!keys.add(s.key())) {
 				problems.add("duplicate ship key " + s.key());
 			}

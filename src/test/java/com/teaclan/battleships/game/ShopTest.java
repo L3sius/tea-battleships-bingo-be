@@ -43,6 +43,7 @@ class ShopTest {
 		items.put(Item.DOUBLE_DOWN, new Stock(10, 1, null, null, null, null));
 		items.put(Item.WHITEOUT, new Stock(10, 1, null, 24, null, null));
 		items.put(Item.SABOTAGE, new Stock(10, 1, 10, null, null, null));
+		items.put(Item.LIFEBOAT, new Stock(10, 1, 4, null, null, null));
 		items.put(Item.BARRAGE, new Stock(10, 1, null, null, null, null));
 		Shop shop = new Shop(startingGold, new Shop.Salvage(new Find(chance, 3, 3), new Find(chance, 5, 5)),
 				Map.of("Dinghy", 40), items);
@@ -274,6 +275,54 @@ class ShopTest {
 		assertThat(s.team(1).tasks().get("sire-50").completions()).isEqualTo(1);
 		assertThat(s.team(1).bullets()).isEqualTo(bullets + 1);
 		assertThatThrownBy(() -> apply(new Command.ResetShop(1, "sabotage"))).hasMessageContaining("no sabotaged");
+	}
+
+	@Test
+	void aLifeboatEscapesTheNextWreckAndHasToBeSunkToWin() {
+		setUp(0, 100);
+		buy(1, Item.LIFEBOAT, null);
+		assertThat(s.team(1).lifeboats()).isEqualTo(1);
+		earn(0, "sire-50", "kq-dragon-pickaxe", "mole-claws", "mole-parts");
+
+		fire(0, "A2");
+		var boat = s.team(1).ships().get("lifeboat");
+		assertThat(boat).isNotNull();
+		assertThat(s.team(1).lifeboats()).isZero();
+		Coord at = boat.cells().getFirst();
+		// Within four of the wreck, on water nobody has fired at or that holds anything.
+		assertThat(Math.max(Math.abs(at.col() - 0), Math.abs(at.row() - 1))).isLessThanOrEqualTo(4);
+		assertThat(at).isNotIn(Coord.parse("A1"), Coord.parse("B1"), Coord.parse("A2"));
+		assertThat(lastEntry().kind()).isEqualTo("lifeboat");
+		assertThat(lastEntry().ship()).isEqualTo("dinghy");
+		assertThat(lastEntry().coord()).isNull();
+
+		fire(0, "A1");
+		fire(0, "B1");
+		assertThat(s.phase()).isEqualTo(GameState.Phase.RUNNING);
+		fire(0, at.label());
+		assertThat(s.phase()).isEqualTo(GameState.Phase.FINISHED);
+		assertThat(s.winner()).isZero();
+		// It isn't part of the fleet, so the tiebreak still counts two ships.
+		assertThat(s.team(0).shipsSunk(s)).isEqualTo(2);
+	}
+
+	@Test
+	void aTeamGetsOneLifeboat() {
+		setUp(0, 100);
+		buy(1, Item.LIFEBOAT, null);
+		assertThatThrownBy(() -> apply(new Command.Buy(1, "lifeboat", null, 7, true)))
+				.hasMessageContaining("already has a lifeboat");
+	}
+
+	@Test
+	void anAdminCanCallOffAWaitingLifeboat() {
+		setUp(0, 100);
+		buy(1, Item.LIFEBOAT, null);
+		apply(new Command.ResetShop(1, "lifeboat"));
+		earn(0, "sire-50");
+		fire(0, "A2");
+		assertThat(s.team(1).ships()).doesNotContainKey("lifeboat");
+		assertThatThrownBy(() -> apply(new Command.ResetShop(1, "lifeboat"))).hasMessageContaining("no lifeboat");
 	}
 
 	@Test

@@ -102,7 +102,7 @@ public sealed interface Command {
 	 * An admin clears part of a team's Port Sarim state: {@code shields}, {@code decoys} (those not yet hit),
 	 * {@code frozen_powder} (on its cannon), {@code snow_blind}, {@code plunder} (waiting for its next bullet),
 	 * {@code double_down}, {@code whiteout} (the blocks on its tasks) or {@code sabotage} (the doubling on its
-	 * tasks).
+	 * tasks) or {@code lifeboat} (one still waiting for a wreck).
 	 */
 	record ResetShop(int team, String what) implements Command {
 	}

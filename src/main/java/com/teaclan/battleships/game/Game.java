@@ -469,17 +469,49 @@ public final class Game {
 					null, null, seed));
 		}
 		if (sunk) {
-			int payout = shop().sinkPayout().getOrDefault(rules.ship(struck.key).name(), 0);
+			boolean lifeboat = struck.key.equals(Rules.LIFEBOAT.key());
+			int payout = lifeboat ? 0 : shop().sinkPayout().getOrDefault(rules.ship(struck.key).name(), 0);
 			if (payout > 0) {
 				enemy.gold += payout;
 				log(new Entry("sink_payout", enemy.id, now, null, null, null, null, payout, null, struck.key,
 						null, seed));
 				events.add(new Event.TeamUpdated(enemy.id));
 			}
+			if (!lifeboat && enemy.lifeboats > 0) {
+				launchLifeboat(t, enemy, struck, seed, rng);
+			}
 			if (enemy.ships.values().stream().allMatch(PlacedShip::sunk)) {
 				finish(t.id, "fleet_sunk");
 			}
 		}
+	}
+
+	/**
+	 * Puts {@code owner}'s waiting lifeboat on a random free cell within the shop's {@code size} of the wreck, or
+	 * anywhere free when the wreck is boxed in. Free means water nobody has fired at, with no ship, decoy or shield.
+	 */
+	private void launchLifeboat(Team shooter, Team owner, PlacedShip wreck, long seed, SplittableRandom rng) {
+		int reach = shop().stock(Shop.Item.LIFEBOAT) == null ? 0 : shop().stock(Shop.Item.LIFEBOAT).size();
+		List<Coord> free = rules.board().cells().stream()
+				.filter(x -> !firedAt(shooter, x) && !owner.decoys.contains(x) && !owner.shielded(x, now)
+						&& owner.ships.values().stream().noneMatch(p -> p.cells.contains(x)))
+				.toList();
+		List<Coord> near = free.stream()
+				.filter(x -> wreck.cells.stream().anyMatch(w -> Math.max(Math.abs(w.col() - x.col()),
+						Math.abs(w.row() - x.row())) <= reach))
+				.toList();
+		List<Coord> pick = near.isEmpty() ? free : near;
+		if (pick.isEmpty()) {
+			// Nowhere left to row to: it waits for the next sinking.
+			return;
+		}
+		Coord at = pick.get(rng.nextInt(pick.size()));
+		owner.lifeboats--;
+		owner.ships.put(Rules.LIFEBOAT.key(),
+				new PlacedShip(Rules.LIFEBOAT.key(), at, Orientation.H, List.of(at)));
+		log(new Entry("lifeboat", owner.id, now, Shop.Item.LIFEBOAT, null, null, null, null, null, wreck.key, null,
+				seed));
+		events.add(new Event.TeamUpdated(owner.id));
 	}
 
 	// Port Sarim
@@ -560,6 +592,18 @@ public final class Game {
 				enemy.plundered++;
 				log(bought(t, item, stock, null, null, null, null, c.seed()));
 				events.add(new Event.TeamUpdated(enemy.id));
+			}
+			case LIFEBOAT -> {
+				// One lifeboat per team: there's only one lifeboat key on the board.
+				if (t.lifeboats > 0 || t.ships.containsKey(Rules.LIFEBOAT.key())) {
+					throw new Rejected(t.name + " already has a lifeboat");
+				}
+				if (t.ships.values().stream().allMatch(PlacedShip::sunk)) {
+					throw new Rejected("there's no ship left to escape from");
+				}
+				pay(t, item, stock);
+				t.lifeboats++;
+				log(bought(t, item, stock, null, null, null, null, c.seed()));
 			}
 			case DOUBLE_DOWN -> {
 				pay(t, item, stock);
@@ -716,6 +760,14 @@ public final class Game {
 				}
 				t.doubleDown = 0;
 				item = Shop.Item.DOUBLE_DOWN;
+			}
+			case "lifeboat" -> {
+				// A launched lifeboat is a ship like any other now; only a waiting one can be called off.
+				if (t.lifeboats == 0) {
+					throw new Rejected(t.name + " has no lifeboat waiting");
+				}
+				t.lifeboats = 0;
+				item = Shop.Item.LIFEBOAT;
 			}
 			case "whiteout" -> {
 				if (t.whiteouts(now).isEmpty()) {
