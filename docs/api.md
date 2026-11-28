@@ -130,7 +130,7 @@ Every team's Dink activity, newest first (at most 500 per call): every accepted 
 
 - `team` narrows it to one team; `counted=true` to events that moved a task; `before` (an `id`) pages back.
 - `counted` is true when the event moved one of the team's tasks.
-- `observation.kind` is `loot` (`source`, `items`), `clue` (`tier`, `items`), `kill_count` (`boss`, `seconds` or null), `slayer` (`task`), `pet` (`name`), `combat_achievement` (`task`) or `death` (`killer` or null, `pvp`).
+- `observation.kind` is `loot` (`source`, `items`), `clue` (`tier`, `items`), `kill_count` (`boss`, `seconds` or null, `lap`: true for an agility lap, where `boss` is the course), `slayer` (`task`), `pet` (`name`), `combat_achievement` (`task`) or `death` (`killer` or null, `pvp`).
 - A clue's region is never sent: where a casket was opened answers a cryptic clue.
 - Nothing on the stream announces new activity; poll this.
 
@@ -275,4 +275,4 @@ The webhook. Takes Dink's multipart body (`payload_json`) or plain JSON. The pos
 
 ### `GET /dink/config`
 
-The settings players paste into Dink's "Dynamic Config URL", with the webhook (and token) pointing back at this server. The metadata webhook (LOGIN and LOGOUT, for `/crew`) points there too.
+The settings players paste into Dink's "Dynamic Config URL", with the webhook (and token) pointing back at this server. The metadata webhook (LOGIN and LOGOUT, for `/crew`) points there too. It sends every agility lap (`killCountIntervalLaps` 1) for the lap tasks.

@@ -3269,6 +3269,58 @@
       }
     },
     {
+      "id": "rooftop-laps",
+      "name": "Rooftop laps",
+      "category": "Skilling",
+      "description": "Run 1,000 laps on any rooftop courses",
+      "est_hours": 13.0,
+      "tags": [
+        "boss",
+        "tier-7"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Graceful_hood.png",
+      "criterion": {
+        "kind": "kill_count",
+        "bosses": [
+          "Draynor Village Rooftop",
+          "Al Kharid Rooftop",
+          "Varrock Rooftop",
+          "Canifis Rooftop",
+          "Falador Rooftop",
+          "Seers' Village Rooftop",
+          "Pollnivneach Rooftop",
+          "Rellekka Rooftop",
+          "Ardougne Rooftop"
+        ]
+      },
+      "goal": {
+        "kind": "total",
+        "n": 1000
+      }
+    },
+    {
+      "id": "ape-atoll-laps",
+      "name": "Ape Atoll laps",
+      "category": "Skilling",
+      "description": "Run 500 laps of the Ape Atoll course",
+      "est_hours": 6.0,
+      "tags": [
+        "boss",
+        "tier-3"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Ninja_monkey_greegree_%28medium%29.png",
+      "criterion": {
+        "kind": "kill_count",
+        "bosses": [
+          "Ape Atoll Agility"
+        ]
+      },
+      "goal": {
+        "kind": "total",
+        "n": 500
+      }
+    },
+    {
       "id": "aranea-boots",
       "name": "Aranea boots and venom sacs",
       "category": "Slayer",

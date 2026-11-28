@@ -65,6 +65,12 @@ class IngestTest {
 		assertThat(observed(payload("KILL_COUNT", """
 				{"boss": "TzTok-Jad", "count": 3, "time": "PT25M59.4S", "isPersonalBest": true}""")))
 				.isEqualTo(new Observation.KillCount("TzTok-Jad", 1560));
+		assertThat(observed(payload("KILL_COUNT", """
+				{"boss": "Ardougne Rooftop", "count": 200, "gameMessage": "Your Ardougne Rooftop lap count is: 200."}""")))
+				.isEqualTo(new Observation.KillCount("Ardougne Rooftop", null, true));
+		assertThat(observed(payload("KILL_COUNT", """
+				{"boss": "Vorkath", "count": 9, "gameMessage": "Your Vorkath kill count is: 9."}""")))
+				.isEqualTo(new Observation.KillCount("Vorkath", null, false));
 		assertThat(observed(payload("SLAYER", """
 				{"slayerTask": "82 Dust Devils", "slayerCompleted": "30", "slayerPoints": "15"}""")))
 				.isEqualTo(new Observation.Slayer("Dust Devils"));

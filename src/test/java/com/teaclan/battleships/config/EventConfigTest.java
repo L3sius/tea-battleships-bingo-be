@@ -32,6 +32,13 @@ class EventConfigTest {
 	}
 
 	@Test
+	void theShippedDinkConfigSendsEveryLap() {
+		// Dink sends one lap in 1000 by default; the lap tasks need each one.
+		assertThat(com.teaclan.battleships.engine.Journal.JSON.readTree(EventConfig.dinkConfig(TestData.SHIPPED_CONFIG))
+				.get("killCountIntervalLaps").asInt()).isEqualTo(1);
+	}
+
+	@Test
 	void onlyPetTasksMayCountAPet() {
 		ChallengeSet set = EventConfig.FILES.readValue("""
 				{ "challenges": [

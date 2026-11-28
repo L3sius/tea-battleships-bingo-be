@@ -143,6 +143,25 @@ class MatcherTest {
 		assertThat(contributions(gg, loot("Mad Angel", drop("Granite dust", 500, 0)))).isEmpty();
 	}
 
+	@Test
+	void agilityLapsCountPerCourse() {
+		var tasks = EventConfig.rules(TestData.SHIPPED_CONFIG).tasks();
+		var rooftops = tasks.get("rooftop-laps").criterion();
+		assertThat(contributions(rooftops, new Observation.KillCount("Seers' Village Rooftop", null, true)))
+				.containsExactly(new Contribution("Seers' Village Rooftop", 1));
+		assertThat(contributions(rooftops, new Observation.KillCount("Ape Atoll Agility", null, true))).isEmpty();
+		assertThat(contributions(tasks.get("ape-atoll-laps").criterion(),
+				new Observation.KillCount("Ape Atoll Agility", null, true)))
+				.containsExactly(new Contribution("Ape Atoll Agility", 1));
+	}
+
+	@Test
+	void journaledKillsFromBeforeTheLapFlagStillRead() {
+		assertThat(com.teaclan.battleships.engine.Journal.read("""
+				{"kind": "kill_count", "boss": "Vorkath", "seconds": null}""", Observation.class))
+				.isEqualTo(new Observation.KillCount("Vorkath", null));
+	}
+
 	private static Observation elite(Drop... items) {
 		return new Observation.Clue(ClueTier.ELITE, List.of(items), null);
 	}

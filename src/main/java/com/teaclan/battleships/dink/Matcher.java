@@ -56,10 +56,10 @@ public final class Matcher {
 			case Criterion.Clue(var tier, var filter)
 					when obs instanceof Observation.Clue(var t, var items, var region) && tier.accepts(t) ->
 					clue(filter, items, region);
-			case Criterion.KillCount(var bosses) when obs instanceof Observation.KillCount(var boss, var s) ->
+			case Criterion.KillCount(var bosses) when obs instanceof Observation.KillCount(var boss, var s, var lap) ->
 					listed(bosses, boss);
 			case Criterion.TimedKill(var boss, var max)
-					when obs instanceof Observation.KillCount(var b, var s) && s != null && Names.same(boss, b) ->
+					when obs instanceof Observation.KillCount(var b, var s, var lap) && s != null && Names.same(boss, b) ->
 					s <= max ? whole(0, 1, boss) : List.of();
 			case Criterion.Slayer(var tasks) when obs instanceof Observation.Slayer(var task) -> listed(tasks, task);
 			case Criterion.Pet(var pets) when obs instanceof Observation.Pet(var name) -> listed(pets, name);

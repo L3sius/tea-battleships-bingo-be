@@ -3,6 +3,7 @@ package com.teaclan.battleships.dink;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -16,6 +17,7 @@ import com.teaclan.battleships.challenge.ClueTier;
  */
 public record Payload(String type, String playerName, boolean seasonalWorld, Integer regionId, JsonNode extra) {
 	private static final ObjectMapper JSON = JsonMapper.builder().build();
+	private static final Pattern LAP = Pattern.compile("\\s(?:lap|Total Ticket) count is", Pattern.CASE_INSENSITIVE);
 
 	public static Payload parse(String body) {
 		JsonNode root;
@@ -46,7 +48,10 @@ public record Payload(String type, String playerName, boolean seasonalWorld, Int
 			case "CLUE" -> new Observation.Clue(clueTier(need("clueType")), items(), regionId);
 			case "KILL_COUNT" -> {
 				String time = text(extra, "time");
-				yield new Observation.KillCount(need("boss"), time == null ? null : seconds(time));
+				// The payload has no lap field, only the game message: "Your Ardougne Rooftop lap count is: 200."
+				String message = text(extra, "gameMessage");
+				boolean lap = message != null && LAP.matcher(message).find();
+				yield new Observation.KillCount(need("boss"), time == null ? null : seconds(time), lap);
 			}
 			case "SLAYER" -> {
 				String monster = text(extra, "monster");

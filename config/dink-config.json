@@ -71,6 +71,8 @@
   "killCountEnabled": true,
   "killCountInitial": false,
   "killCountInterval": 1,
+  "killCountIntervalLaps": 1,
+  "killCountLapMessage": "%USERNAME% has completed %COUNT% laps at %BOSS%",
   "killCountMessage": "%USERNAME% has defeated %BOSS% with a completion count of %COUNT%",
   "killCountPB": true,
   "killCountPenanceQueen": false,

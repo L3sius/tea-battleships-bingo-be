@@ -27,8 +27,19 @@ public sealed interface Observation {
 	record Clue(ClueTier tier, List<Drop> items, Integer region) implements Observation {
 	}
 
-	/** {@code seconds} is the kill time when Dink reports one, rounded up. */
-	record KillCount(String boss, Integer seconds) implements Observation {
+	/**
+	 * {@code seconds} is the kill time when Dink reports one, rounded up. Dink sends agility laps as kill counts with
+	 * the course as the boss; {@code lap} marks them so the feed can say "ran a lap" rather than "killed". Kills
+	 * journaled before the flag existed have none, so a missing one reads as false.
+	 */
+	record KillCount(String boss, Integer seconds, Boolean lap) implements Observation {
+		public KillCount {
+			lap = lap != null && lap;
+		}
+
+		public KillCount(String boss, Integer seconds) {
+			this(boss, seconds, false);
+		}
 	}
 
 	record Slayer(String task) implements Observation {

@@ -32,7 +32,7 @@ public record Activity(String kind, String label, int count, Instant since, Inst
 		for (Seen s : recent) {
 			switch (s.observation()) {
 				case Observation.Loot(var source, var items) -> tally(tallies, "source", source, s.at()).drops++;
-				case Observation.KillCount(var boss, var seconds) -> tally(tallies, "source", boss, s.at()).kills++;
+				case Observation.KillCount(var boss, var seconds, var lap) -> tally(tallies, "source", boss, s.at()).kills++;
 				case Observation.Clue(var tier, var items, var region) ->
 					tally(tallies, "clue", tier.name().toLowerCase(Locale.ROOT), s.at()).drops++;
 				// Slayer task ends, pets, combat achievements and deaths happen alongside an activity, not as one.
