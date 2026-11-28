@@ -153,6 +153,10 @@ class MatcherTest {
 		assertThat(contributions(tasks.get("ape-atoll-laps").criterion(),
 				new Observation.KillCount("Ape Atoll Agility", null, true)))
 				.containsExactly(new Contribution("Ape Atoll Agility", 1));
+		var wyrm = tasks.get("colossal-wyrm-laps").criterion();
+		for (String course : List.of("Colossal Wyrm Agility Course (Basic)", "Colossal Wyrm Agility Course (Advanced)"))
+			assertThat(contributions(wyrm, new Observation.KillCount(course, null, true)))
+					.containsExactly(new Contribution(course, 1));
 	}
 
 	@Test
@@ -160,6 +164,28 @@ class MatcherTest {
 		assertThat(com.teaclan.battleships.engine.Journal.read("""
 				{"kind": "kill_count", "boss": "Vorkath", "seconds": null}""", Observation.class))
 				.isEqualTo(new Observation.KillCount("Vorkath", null));
+	}
+
+	@Test
+	void theShippedSkillingTasksCountTheirMinigameLoot() {
+		var tasks = EventConfig.rules(TestData.SHIPPED_CONFIG).tasks();
+		var gotr = tasks.get("gotr-uniques").criterion();
+		assertThat(contributions(gotr, loot("Guardians of the Rift", drop("Abyssal needle", 1, 0))))
+				.containsExactly(new Contribution("Abyssal needle", 1));
+		assertThat(contributions(gotr, new Observation.Pet("Abyssal protector"))).hasSize(1);
+
+		// Either part finishes it: the pickaxe, or enough packs opened.
+		var pick = tasks.get("broken-dragon-pickaxe").criterion();
+		assertThat(contributions(pick, loot("Ore Pack (Volcanic Mine)", drop("Dragon pickaxe (broken)", 1, 0))))
+				.contains(new Contribution("Broken dragon pickaxe", 1));
+		assertThat(contributions(pick, loot("Ore Pack (Volcanic Mine)", drop("Runite ore", 3, 0))))
+				.containsExactly(new Contribution("Ore packs", 1));
+		assertThat(contributions(pick, loot("Kalphite Queen", drop("Dragon pickaxe (broken)", 1, 0)))).isEmpty();
+
+		assertThat(contributions(tasks.get("trophy-fish").criterion(),
+				loot("Deep sea trawling", drop("Swift marlin", 1, 0)))).hasSize(1);
+		assertThat(contributions(tasks.get("any-skilling-pet").criterion(), new Observation.Pet("Giant Squirrel")))
+				.hasSize(1);
 	}
 
 	private static Observation elite(Drop... items) {

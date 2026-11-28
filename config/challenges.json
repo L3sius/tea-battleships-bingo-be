@@ -3321,6 +3321,182 @@
       }
     },
     {
+      "id": "colossal-wyrm-laps",
+      "name": "Colossal Wyrm laps",
+      "category": "Skilling",
+      "description": "Run 500 laps of the Colossal Wyrm course, basic or advanced",
+      "est_hours": 12.0,
+      "tags": [
+        "boss",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Termites.png",
+      "criterion": {
+        "kind": "kill_count",
+        "bosses": [
+          "Colossal Wyrm Agility Course (Basic)",
+          "Colossal Wyrm Agility Course (Advanced)"
+        ]
+      },
+      "goal": {
+        "kind": "total",
+        "n": 500
+      }
+    },
+    {
+      "id": "gotr-uniques",
+      "name": "Guardians of the Rift uniques",
+      "category": "Skilling",
+      "description": "Get 5 Guardians of the Rift uniques",
+      "est_hours": 8.0,
+      "tags": [
+        "loot",
+        "tier-4"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Catalytic_talisman.png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "items",
+          "items": [
+            {
+              "name": "Catalytic talisman",
+              "sources": [
+                "Guardians of the Rift"
+              ]
+            },
+            {
+              "name": "Abyssal needle",
+              "sources": [
+                "Guardians of the Rift"
+              ]
+            },
+            {
+              "name": "Abyssal lantern",
+              "sources": [
+                "Guardians of the Rift"
+              ]
+            },
+            {
+              "name": "Abyssal green dye",
+              "sources": [
+                "Guardians of the Rift"
+              ]
+            },
+            {
+              "name": "Abyssal red dye",
+              "sources": [
+                "Guardians of the Rift"
+              ]
+            },
+            {
+              "name": "Abyssal blue dye",
+              "sources": [
+                "Guardians of the Rift"
+              ]
+            }
+          ]
+        },
+        "pets": [
+          "Abyssal protector"
+        ]
+      },
+      "goal": {
+        "kind": "total",
+        "n": 5
+      }
+    },
+    {
+      "id": "broken-dragon-pickaxe",
+      "name": "Broken dragon pickaxe or ore packs",
+      "category": "Skilling",
+      "description": "Get a broken dragon pickaxe, or open 150 Volcanic Mine ore packs",
+      "est_hours": 26.0,
+      "tags": [
+        "loot",
+        "tier-9"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Dragon_pickaxe_%28broken%29.png",
+      "criterion": {
+        "kind": "any",
+        "parts": [
+          {
+            "name": "Broken dragon pickaxe",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Dragon_pickaxe_%28broken%29.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Dragon pickaxe (broken)",
+                    "sources": [
+                      "Ore Pack (Volcanic Mine)"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Ore packs",
+            "n": 150,
+            "icon": "https://oldschool.runescape.wiki/images/Ore_pack_%28Volcanic_Mine%29.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Ore Pack (Volcanic Mine)"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "any-skilling-pet",
+      "name": "Any skilling pet",
+      "category": "Skilling",
+      "description": "Get any skilling pet. Pick your grind",
+      "est_hours": 30.0,
+      "tags": [
+        "pet",
+        "tier-9"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Heron.png",
+      "criterion": {
+        "kind": "pet",
+        "pets": [
+          "Abyssal protector",
+          "Baby chinchompa",
+          "Beaver",
+          "Giant squirrel",
+          "Herbi",
+          "Heron",
+          "Mr McGroot",
+          "Quetzin",
+          "Rift guardian",
+          "Rock golem",
+          "Rocky",
+          "Soup",
+          "Tangleroot"
+        ]
+      },
+      "goal": {
+        "kind": "total",
+        "n": 1
+      }
+    },
+    {
       "id": "aranea-boots",
       "name": "Aranea boots and venom sacs",
       "category": "Slayer",
@@ -4568,6 +4744,66 @@
       "goal": {
         "kind": "total",
         "n": 3
+      }
+    },
+    {
+      "id": "trophy-fish",
+      "name": "Trophy fish",
+      "category": "Sailing",
+      "description": "Catch any trophy fish while deep sea trawling",
+      "est_hours": 5.0,
+      "tags": [
+        "loot",
+        "tier-3"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Giant_blue_krill.png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "items",
+          "items": [
+            {
+              "name": "Giant blue krill",
+              "sources": [
+                "Deep sea trawling"
+              ]
+            },
+            {
+              "name": "Golden haddock",
+              "sources": [
+                "Deep sea trawling"
+              ]
+            },
+            {
+              "name": "Orangefin",
+              "sources": [
+                "Deep sea trawling"
+              ]
+            },
+            {
+              "name": "Huge halibut",
+              "sources": [
+                "Deep sea trawling"
+              ]
+            },
+            {
+              "name": "Purplefin",
+              "sources": [
+                "Deep sea trawling"
+              ]
+            },
+            {
+              "name": "Swift marlin",
+              "sources": [
+                "Deep sea trawling"
+              ]
+            }
+          ]
+        }
+      },
+      "goal": {
+        "kind": "total",
+        "n": 1
       }
     },
     {
