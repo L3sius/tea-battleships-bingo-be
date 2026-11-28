@@ -21,6 +21,7 @@
     "plunder": { "price": 30, "stock": 1 },
     "double_down": { "price": 30, "stock": 1 },
     "whiteout": { "price": 40, "stock": 1, "hours": 24 },
+    "sabotage": { "price": 50, "stock": 1, "size": 10 },
     "barrage": { "price": 60, "stock": 1 }
   }
 }

@@ -25,7 +25,7 @@ class EventConfigTest {
 		assertThat(rules.tasks()).isNotEmpty();
 		assertThat(rules.tasks().values()).allMatch(t -> t.icon() != null, "every shipped task has an icon");
 		assertThat(rules.tasks().values()).extracting(Challenge::category).as("every shipped task is in a group the site knows")
-				.isSubsetOf("Bosses", "Raids", "Slayer", "Wilderness", "Skilling", "Sailing", "Clues", "Misc");
+				.isSubsetOf("Bosses", "Raids", "Slayer", "Wilderness", "Skilling", "Clues", "Misc");
 		assertThat(rules.tasks().get("cow-slippers").riddles()).containsExactly("That's no place for a cow!");
 		assertThat(rules.tasks().values()).filteredOn(t -> t.description().startsWith("Cryptic"))
 				.as("riddles live in their own field").isEmpty();

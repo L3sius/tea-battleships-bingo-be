@@ -188,6 +188,19 @@ class MatcherTest {
 				.hasSize(1);
 	}
 
+	@Test
+	void theBisCapesTaskTakesAKillOfEachBossAndAnyFollowerComponent() {
+		var capes = EventConfig.rules(TestData.SHIPPED_CONFIG).tasks().get("bis-capes").criterion();
+		assertThat(contributions(capes, new Observation.KillCount("TzKal-Zuk", null)))
+				.containsExactly(new Contribution("TzKal-Zuk", 1));
+		assertThat(contributions(capes, new Observation.KillCount("Sol Heredit", null)))
+				.containsExactly(new Contribution("Sol Heredit", 1));
+		// The followers have no kill count, so the component they always drop stands in for the kill.
+		assertThat(contributions(capes, loot("Porazdir", drop("Demon's heart", 1, 0))))
+				.containsExactly(new Contribution("Mage Arena II component", 1));
+		assertThat(contributions(capes, loot("Derwen", drop("Justiciar's hand", 1, 0)))).isEmpty();
+	}
+
 	private static Observation elite(Drop... items) {
 		return new Observation.Clue(ClueTier.ELITE, List.of(items), null);
 	}

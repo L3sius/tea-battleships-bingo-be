@@ -12,6 +12,7 @@ import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import com.teaclan.battleships.challenge.Challenge;
 import com.teaclan.battleships.dink.Names;
 
 /**
@@ -107,6 +108,8 @@ public final class GameState {
 		final List<Shield> shields = new ArrayList<>();
 		/** Enemy whiteouts on this team's task categories, expired ones included. */
 		final List<Whiteout> whiteouts = new ArrayList<>();
+		/** Ids of this team's tasks the enemy sabotaged: each needs twice as much for the rest of the game. Public. */
+		final Set<String> sabotaged = new LinkedHashSet<>();
 		/** Decoys in this team's own waters. Private: nobody else learns where they are until one is revealed. */
 		final Set<Coord> decoys = new LinkedHashSet<>();
 		/** Decoys the enemy hit and that have since been revealed. */
@@ -193,6 +196,15 @@ public final class GameState {
 		public boolean whitedOut(String category, Instant now) {
 			return category != null && whiteouts.stream()
 					.anyMatch(x -> x.category().equals(category) && x.until().isAfter(now));
+		}
+
+		public Set<String> sabotaged() {
+			return Set.copyOf(sabotaged);
+		}
+
+		/** {@code task} as this team has to do it: doubled if the enemy sabotaged it. */
+		public Challenge task(Challenge task) {
+			return sabotaged.contains(task.id()) ? task.doubled() : task;
 		}
 
 		public boolean shielded(Coord c, Instant now) {

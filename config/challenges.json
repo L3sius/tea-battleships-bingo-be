@@ -3157,7 +3157,7 @@
     {
       "id": "dragon-metal-sheets",
       "name": "Dragon metal sheets",
-      "category": "Sailing",
+      "category": "Skilling",
       "description": "Get 10 Dragon Metal Sheets",
       "est_hours": 6.0,
       "tags": [
@@ -3820,6 +3820,81 @@
       }
     },
     {
+      "id": "bis-capes",
+      "name": "Best-in-slot capes",
+      "category": "Misc",
+      "description": "Kill TzKal-Zuk and Sol Heredit, and get a Mage Arena II cape component",
+      "est_hours": 12.0,
+      "tags": [
+        "boss",
+        "loot",
+        "tier-7"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Infernal_cape.png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "TzKal-Zuk",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Infernal_cape.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "TzKal-Zuk"
+              ]
+            }
+          },
+          {
+            "name": "Sol Heredit",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Dizana%27s_quiver_%28uncharged%29.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Sol Heredit"
+              ]
+            }
+          },
+          {
+            "name": "Mage Arena II component",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Imbued_saradomin_cape.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Justiciar's hand",
+                    "sources": [
+                      "Justiciar Zachariah"
+                    ]
+                  },
+                  {
+                    "name": "Demon's heart",
+                    "sources": [
+                      "Porazdir"
+                    ]
+                  },
+                  {
+                    "name": "Ent's roots",
+                    "sources": [
+                      "Derwen"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
       "id": "broken-zombie-gear",
       "name": "Broken zombie gear",
       "category": "Misc",
@@ -3990,7 +4065,7 @@
     {
       "id": "dragon-cannon-barrels",
       "name": "Dragon cannon barrels",
-      "category": "Sailing",
+      "category": "Skilling",
       "description": "Get 2 Dragon Cannon Barrels",
       "est_hours": 8.0,
       "tags": [
@@ -4595,7 +4670,7 @@
     {
       "id": "bottled-storm",
       "name": "Bottled storm",
-      "category": "Sailing",
+      "category": "Skilling",
       "description": "Get a Bottled Storm",
       "est_hours": 6.0,
       "tags": [
@@ -4623,7 +4698,7 @@
     {
       "id": "fremennik-salvage-helms",
       "name": "Fremennik salvage helms",
-      "category": "Sailing",
+      "category": "Skilling",
       "description": "Get all five Fremennik Isles helms from Fremennik salvage",
       "est_hours": 6.0,
       "tags": [
@@ -4677,7 +4752,7 @@
     {
       "id": "shipwreck-curios",
       "name": "Shipwreck curios",
-      "category": "Sailing",
+      "category": "Skilling",
       "description": "Get 3 shipwreck curios. Every kind of salvage has one, so any wreck will do",
       "est_hours": 60.0,
       "tags": [
@@ -4749,7 +4824,7 @@
     {
       "id": "trophy-fish",
       "name": "Trophy fish",
-      "category": "Sailing",
+      "category": "Skilling",
       "description": "Catch any trophy fish while deep sea trawling",
       "est_hours": 5.0,
       "tags": [

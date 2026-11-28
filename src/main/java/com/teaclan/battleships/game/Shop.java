@@ -39,6 +39,8 @@ public record Shop(int startingGold, Salvage salvage, Map<String, Integer> sinkP
 		@JsonProperty("double_down") DOUBLE_DOWN(Target.NONE),
 		/** For a while, the enemy's tasks in one category stop counting. Public. */
 		@JsonProperty("whiteout") WHITEOUT(Target.NONE),
+		/** {@code size} of the enemy's open tasks, picked at random, need twice as much for the rest of the game. */
+		@JsonProperty("sabotage") SABOTAGE(Target.NONE),
 		/** One bullet fires a plus shape: the target and the four cells around it. */
 		@JsonProperty("barrage") BARRAGE(Target.ENEMY);
 
@@ -82,7 +84,7 @@ public record Shop(int startingGold, Salvage salvage, Map<String, Integer> sinkP
 	}
 
 	/**
-	 * Price and stock for one item, plus the knobs it uses: {@code size} (sonar and shield square), {@code hours}
+	 * Price and stock for one item, plus the knobs it uses: {@code size} (sonar and shield square, tasks a sabotage doubles), {@code hours}
 	 * (shield duration, decoy reveal delay, whiteout length), {@code shots} and {@code chance} (frozen powder).
 	 *
 	 * @param stock how many a team may buy in the whole game
@@ -135,7 +137,7 @@ public record Shop(int startingGold, Salvage salvage, Map<String, Integer> sinkP
 				out.add(k + " needs a price of 0 or more and a stock of 1 or more");
 			}
 			switch (item) {
-				case SONAR -> requireAtLeast(out, k, "size", s.size(), 1);
+				case SONAR, SABOTAGE -> requireAtLeast(out, k, "size", s.size(), 1);
 				case SHIELD -> {
 					requireAtLeast(out, k, "size", s.size(), 1);
 					requireAtLeast(out, k, "hours", s.hours(), 1);

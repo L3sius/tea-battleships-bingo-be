@@ -85,12 +85,13 @@ public final class Views {
 	 * {@code shotsReceived} are the enemy's shots at this team's board. {@code frozenShots} counts the team's next
 	 * shots that may misfire; {@code snowBlind} its next shots that land on a random cell; {@code plundered} its next
 	 * earned bullets that go to the enemy; {@code doubleDown} its next tasks that give an extra bullet. {@code shields}
-	 * are the ones still up, and {@code whiteouts} the enemy's blocks on this team's task categories that are still on. {@code stock} is what the team may still buy of each item in this game (empty before the
+	 * are the ones still up, and {@code whiteouts} the enemy's blocks on this team's task categories that are still on.
+	 * {@code sabotaged} are the ids of this team's tasks the enemy doubled, for good. {@code stock} is what the team may still buy of each item in this game (empty before the
 	 * start).
 	 */
 	public record PublicTeam(int id, String name, List<String> members, int bullets, int bulletsEarned, int gold,
 			int frozenShots, int snowBlind, int plundered, int doubleDown, List<GameState.Shield> shields,
-			List<GameState.Whiteout> whiteouts, List<StockView> stock,
+			List<GameState.Whiteout> whiteouts, List<String> sabotaged, List<StockView> stock,
 			List<CompletedTask> completedTasks, List<PublicShip> fleet, List<ShotView> shotsReceived) {
 	}
 
@@ -150,7 +151,9 @@ public final class Views {
 		List<GameState.Whiteout> whiteouts = running ? t.whiteouts(now) : List.of();
 		return new PublicTeam(t.id(), t.name(), members, t.bullets(), t.bulletsEarned(), t.gold(), t.frozenShots(),
 				t.snowBlind(), t.plundered(),
-				t.doubleDown(), shields, whiteouts, stock(s, r, t), done, fleet, received);
+				t.doubleDown(), shields, whiteouts,
+				r.tasks().keySet().stream().filter(t.sabotaged()::contains).toList(), stock(s, r, t), done, fleet,
+				received);
 	}
 
 	/**
@@ -187,11 +190,12 @@ public final class Views {
 	 * One task with the team's progress. {@code counts} is progress per key (item, boss, or part of a compound
 	 * task), so the site can show what is still missing. {@code riddles} are a cryptic clue task's riddles, apart from
 	 * the description's steps; empty for other tasks. {@code category} groups the list on the site, or
-	 * is null.
+	 * is null. {@code sabotaged} says the enemy doubled it: {@code target} and the parts' {@code need} are already
+	 * doubled, while the description still names the usual counts.
 	 */
 	public record TaskView(String id, String name, String description, List<String> riddles, String icon,
 			String category, List<String> tags, int target, int done, Map<String, Integer> counts, List<TaskPart> parts,
-			boolean completed, String completedBy, Instant completedAt) {
+			boolean completed, String completedBy, Instant completedAt, boolean sabotaged) {
 	}
 
 	/**
@@ -222,7 +226,9 @@ public final class Views {
 	/** Every task with the team's progress, in config order. */
 	public static List<TaskView> tasks(Rules r, Team t) {
 		Map<String, TaskProgress> progress = t.tasks();
-		return r.tasks().values().stream().map(c -> task(c.forPlayers(), progress.get(c.id()))).toList();
+		return r.tasks().values().stream()
+				.map(c -> task(t.task(c).forPlayers(), progress.get(c.id()), t.sabotaged().contains(c.id())))
+				.toList();
 	}
 
 	public static MeView me(GameState s, Rules r, Team t, long seq) {
@@ -248,12 +254,12 @@ public final class Views {
 				.toList();
 	}
 
-	private static TaskView task(Challenge c, TaskProgress p) {
+	private static TaskView task(Challenge c, TaskProgress p, boolean sabotaged) {
 		Map<String, Integer> counts = p != null ? p.counts() : blankCounts(c);
 		return new TaskView(c.id(), c.name(), c.description(), c.riddles(), c.icon(), c.category(), c.tags(),
 				c.target(), p == null ? 0 : p.done(),
 				counts, parts(c.criterion(), c.goal(), counts), p != null && p.completions() > 0, p == null ? null : p.completedBy(),
-				p == null ? null : p.completedAt());
+				p == null ? null : p.completedAt(), sabotaged);
 	}
 
 	static List<TaskPart> parts(Criterion criterion, Goal goal, Map<String, Integer> counts) {

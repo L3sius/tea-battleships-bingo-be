@@ -42,6 +42,7 @@ class ShopTest {
 		items.put(Item.PLUNDER, new Stock(10, 1, null, null, null, null));
 		items.put(Item.DOUBLE_DOWN, new Stock(10, 1, null, null, null, null));
 		items.put(Item.WHITEOUT, new Stock(10, 1, null, 24, null, null));
+		items.put(Item.SABOTAGE, new Stock(10, 1, 10, null, null, null));
 		items.put(Item.BARRAGE, new Stock(10, 1, null, null, null, null));
 		Shop shop = new Shop(startingGold, new Shop.Salvage(new Find(chance, 3, 3), new Find(chance, 5, 5)),
 				Map.of("Dinghy", 40), items);
@@ -182,6 +183,97 @@ class ShopTest {
 		assertThat(s.team(1).whiteouts(now)).isEmpty();
 		bobGets(new Observation.KillCount("Abyssal Sire", null));
 		assertThat(s.team(1).tasks().keySet()).containsAnyOf("sire-50", "sire-chest-day");
+	}
+
+	/** Completes every task but {@code open} for {@code team}. */
+	private void earnAllBut(int team, String... open) {
+		rules.tasks().keySet().stream().filter(id -> !List.of(open).contains(id)).forEach(id -> earn(team, id));
+	}
+
+	@Test
+	void aSabotageDoublesTenOfTheEnemysOpenTasks() {
+		setUp(0, 100);
+		earn(1, "kq-dragon-pickaxe");
+		buy(0, Item.SABOTAGE, null);
+		assertThat(s.team(1).sabotaged()).hasSize(10).doesNotContain("kq-dragon-pickaxe");
+		assertThat(s.team(0).sabotaged()).isEmpty();
+		assertThat(lastEntry().count()).isEqualTo(10);
+		assertThat(s.team(0).gold()).isEqualTo(90);
+		for (String id : s.team(1).sabotaged()) {
+			var task = rules.tasks().get(id);
+			if (task.criterion().parts() == null) {
+				assertThat(s.team(1).task(task).target()).isEqualTo(task.target() * 2);
+			}
+		}
+	}
+
+	@Test
+	void aSabotagedTaskNeedsTwiceAsMuchAndKeepsItsProgress() {
+		setUp(0, 100);
+		earnAllBut(1, "kq-dragon-pickaxe", "sire-50");
+		for (int i = 0; i < 30; i++) {
+			bobGets(new Observation.KillCount("Abyssal Sire", null));
+		}
+		buy(0, Item.SABOTAGE, null);
+		// Fewer than ten were open, so it took them all.
+		assertThat(s.team(1).sabotaged()).containsExactlyInAnyOrder("kq-dragon-pickaxe", "sire-50");
+		assertThat(lastEntry().count()).isEqualTo(2);
+		assertThat(s.team(1).tasks().get("sire-50").done()).isEqualTo(30);
+		for (int i = 0; i < 20; i++) {
+			bobGets(new Observation.KillCount("Abyssal Sire", null));
+		}
+		assertThat(s.team(1).tasks().get("sire-50").completions()).isZero();
+
+		var pickaxe = TestData.loot("Kalphite Queen", TestData.drop("Dragon pickaxe", 1, 0));
+		bobGets(pickaxe);
+		assertThat(s.team(1).tasks().get("kq-dragon-pickaxe").completions()).isZero();
+		bobGets(pickaxe);
+		assertThat(s.team(1).tasks().get("kq-dragon-pickaxe").completions()).isEqualTo(1);
+	}
+
+	@Test
+	void sabotageDoublesEveryPartOfACompoundTask() {
+		var chest = TestData.challenge("sire-chest-day").doubled();
+		assertThat(chest.criterion().parts()).extracting(p -> p.n()).containsExactly(10, 2, 2);
+		assertThat(chest.target()).isEqualTo(14);
+		// Alternatives stay one finish, each path twice as long.
+		var ring = TestData.challenge("ring-or-coffins").doubled();
+		assertThat(ring.criterion().parts()).extracting(p -> p.n()).containsExactly(2, 6);
+		assertThat(ring.target()).isEqualTo(1);
+	}
+
+	@Test
+	void theSameSeedSabotagesTheSameTasks() {
+		setUp(0, 100);
+		buy(0, Item.SABOTAGE, null);
+		var first = s.team(1).sabotaged();
+		setUp(0, 100);
+		buy(0, Item.SABOTAGE, null);
+		assertThat(s.team(1).sabotaged()).isEqualTo(first);
+	}
+
+	@Test
+	void aSabotageNeedsAnOpenTask() {
+		setUp(0, 100);
+		earnAllBut(1);
+		assertThatThrownBy(() -> buy(0, Item.SABOTAGE, null)).hasMessageContaining("no open tasks left");
+		assertThat(s.team(0).gold()).isEqualTo(100);
+	}
+
+	@Test
+	void anAdminCanLiftASabotageAndATaskThatHasEnoughCompletes() {
+		setUp(0, 100);
+		earnAllBut(1, "sire-50");
+		buy(0, Item.SABOTAGE, null);
+		for (int i = 0; i < 60; i++) {
+			bobGets(new Observation.KillCount("Abyssal Sire", null));
+		}
+		int bullets = s.team(1).bullets();
+		apply(new Command.ResetShop(1, "sabotage"));
+		assertThat(s.team(1).sabotaged()).isEmpty();
+		assertThat(s.team(1).tasks().get("sire-50").completions()).isEqualTo(1);
+		assertThat(s.team(1).bullets()).isEqualTo(bullets + 1);
+		assertThatThrownBy(() -> apply(new Command.ResetShop(1, "sabotage"))).hasMessageContaining("no sabotaged");
 	}
 
 	@Test

@@ -107,8 +107,9 @@ public final class Crew {
 		List<Ranked> helps = new ArrayList<>();
 		int order = 0;
 		Map<String, TaskProgress> progress = team.tasks();
-		for (Challenge task : rules.tasks().values()) {
+		for (Challenge config : rules.tasks().values()) {
 			order++;
+			Challenge task = team.task(config);
 			Places at = places.get(task.id());
 			TaskProgress p = progress.get(task.id());
 			// A whited-out task takes nothing right now, so it helps nothing either.

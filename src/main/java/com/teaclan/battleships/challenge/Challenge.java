@@ -96,6 +96,23 @@ public record Challenge(
 		return goal instanceof Goal.Each && keys != null ? keys : List.of();
 	}
 
+	/**
+	 * The same task needing twice as much of everything: twice each part, or twice the goal. Port Sarim's sabotage
+	 * puts this on the enemy's tasks; the description still names the usual counts.
+	 */
+	public Challenge doubled() {
+		List<Criterion.Part> parts = criterion.parts();
+		if (parts != null) {
+			List<Criterion.Part> twice = parts.stream()
+					.map(p -> new Criterion.Part(p.name(), p.criterion(), p.n() * 2, p.icon()))
+					.toList();
+			Criterion c = criterion instanceof Criterion.All ? new Criterion.All(twice) : new Criterion.Any(twice);
+			return new Challenge(id, name, description, estHours, tags, c, goal, effort, icon, riddles, category);
+		}
+		Goal g = goal instanceof Goal.Each ? new Goal.Each(goal.n() * 2) : new Goal.Total(goal.n() * 2);
+		return new Challenge(id, name, description, estHours, tags, criterion, g, effort, icon, riddles, category);
+	}
+
 	/** What players may see. */
 	public Challenge forPlayers() {
 		return new Challenge(id, name, description, estHours, tags, criterion.withoutRegions(), goal, effort, icon,

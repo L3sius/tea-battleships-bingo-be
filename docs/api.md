@@ -66,6 +66,7 @@ Fixed for the whole event.
 | `plunder` | The next bullet the enemy earns comes to you instead (logged as `plundered`). Bullets they already hold are safe; a doubled task keeps its other bullet. | |
 | `double_down` | Your next completed task gives an extra bullet. | |
 | `whiteout` | The enemy's tasks in one category (sent as `category` when buying) count for nothing for `hours`. A drop that fits one of them goes to the best task outside the category instead, or to none. Progress already made stays. Public. | `hours` |
+| `sabotage` | `size` of the enemy's open tasks, picked at random by the purchase's seed, need twice as much for the rest of the game: twice the goal, or twice every part of a compound or alternatives task. Progress already made stays and counts towards the new target. Public. | `size` |
 | `barrage` | For one bullet, fires at the target and the four cells beside it, skipping cells already fired at or shielded. | |
 
 ### `GET /state`
@@ -87,6 +88,7 @@ Both boards as spectators see them.
     "gold": 42, "frozenShots": 0, "snowBlind": 0, "plundered": 0, "doubleDown": 1,
     "shields": [{ "cells": ["C5", "D5", "C6", "D6"], "until": "..." }],
     "whiteouts": [{ "category": "Bosses", "until": "..." }],
+    "sabotaged": ["sire-50", "vorkath-head"],
     "stock": [{ "item": "sonar", "left": 1 }],
     "completedTasks": [{ "task": "kq-dragon-pickaxe", "name": "Dragon Pickaxe", "by": "Alice", "at": "..." }],
     "fleet": [{ "key": "dingy_1", "name": "Dingy", "length": 1, "image": "dingy-1.png", "sunk": true, "cells": ["A1"], "sunkAt": "..." }],
@@ -103,9 +105,9 @@ Both boards as spectators see them.
 - `shotsReceived` are the enemy's shots at this team's board. `ship` is set only on `sunk`. `result` is `miss`, `hit`, `sunk` or `decoy`; a decoy hit reads `hit` until it is revealed.
 - `seed` picks the shot animation (`seed % animationCount`), so every viewer sees the same one.
 - `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone.
-- `frozenShots` is how many of the team's next shots may misfire; `snowBlind` how many of its next shots land on a random cell; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet. `shields` are the ones still up, and `whiteouts` the enemy's whiteouts on this team's task categories that are still on. `stock` is what the team may still buy of each item this game (empty before the start).
+- `frozenShots` is how many of the team's next shots may misfire; `snowBlind` how many of its next shots land on a random cell; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet. `shields` are the ones still up, and `whiteouts` the enemy's whiteouts on this team's task categories that are still on. `sabotaged` lists the ids of this team's tasks the enemy doubled, in task order; they stay doubled. `stock` is what the team may still buy of each item this game (empty before the start).
 - `ledger` is Port Sarim's public log, oldest first. `kind` says which fields are set:
-  - `bought`: `item` and `gold` (the price), plus what it did. Sonar sets `coord`, `cells` and `count`; shield `cells` and `until`; whiteout `category` and `until`; barrage `coord` and `cells` (the cells it fired at). A decoy's cell is never logged.
+  - `bought`: `item` and `gold` (the price), plus what it did. Sonar sets `coord`, `cells` and `count`; shield `cells` and `until`; whiteout `category` and `until`; sabotage `count` (how many tasks it doubled); barrage `coord` and `cells` (the cells it fired at). A decoy's cell is never logged.
   - `salvage`: `gold` found by `team` on its shot at `coord`; `won` is true when that shot hit.
   - `sink_payout`: `gold` paid to `team` when its `ship` sank.
   - `misfire`: `team`'s shot at `coord` misfired, losing the bullet.
@@ -199,13 +201,13 @@ The login check, and everything only this team may see.
               "icon": "https://oldschool.runescape.wiki/images/Malediction_shard_2.png", "tags": [],
               "target": 3, "done": 1, "counts": { "Malediction shard 1": 1, "Malediction shard 2": 0, "Malediction shard 3": 0 },
               "parts": [{ "name": "Malediction shard 1", "kind": "item", "sources": ["Chaos Fanatic"], "count": 1 }, "..."],
-              "completed": false, "completedBy": null, "completedAt": null }]
+              "completed": false, "completedBy": null, "completedAt": null, "sabotaged": false }]
 }
 ```
 
 - An unplaced ship has `bow`, `orientation` and `cells` null.
 - `decoys` are private to the team: `hit` once the enemy fired at one, `revealed` once everyone can see it was a decoy.
-- `tasks` lists every task, completed or not. `riddles` are a cryptic clue task's riddles, one per casket, kept apart from `description` (the steps); empty for other tasks. `category` groups the task list ("Bosses", "Raids", "Slayer" and so on), or is null. `icon` is an image URL (the OSRS wiki's) or null. `counts` is progress per key (item, boss, or part of a compound task), so the site can show what is still missing. `parts` lists everything that would move the task, including what hasn't dropped yet: `kind` is `item`, `boss`, `monster` (slayer task), `pet` (on a pet task, or a boss's pet that counts as one of its uniques), `combat_achievement`, `part` (of a compound task, which needs every part) or `option` (of an alternatives task, which any one option finishes; its `target` is 1 and `done` stays 0 until then); `sources` is null when any source counts. `need` is how many of that part the task wants on its own ("each of the three shards"), or null when any mix counts towards `target` ("any 5 uniques", repeats included). `icon` is an image URL on the parts and options of compound tasks, else null, and `items` lists the items (and pets) such a part takes, when it takes items: the site finds item and pet images by name. It's empty for open-ended tasks, such as any drop worth X.
+- `tasks` lists every task, completed or not. `riddles` are a cryptic clue task's riddles, one per casket, kept apart from `description` (the steps); empty for other tasks. `category` groups the task list ("Bosses", "Raids", "Slayer" and so on), or is null. `icon` is an image URL (the OSRS wiki's) or null. `counts` is progress per key (item, boss, or part of a compound task), so the site can show what is still missing. `parts` lists everything that would move the task, including what hasn't dropped yet: `kind` is `item`, `boss`, `monster` (slayer task), `pet` (on a pet task, or a boss's pet that counts as one of its uniques), `combat_achievement`, `part` (of a compound task, which needs every part) or `option` (of an alternatives task, which any one option finishes; its `target` is 1 and `done` stays 0 until then); `sources` is null when any source counts. `need` is how many of that part the task wants on its own ("each of the three shards"), or null when any mix counts towards `target` ("any 5 uniques", repeats included). `icon` is an image URL on the parts and options of compound tasks, else null, and `items` lists the items (and pets) such a part takes, when it takes items: the site finds item and pet images by name. It's empty for open-ended tasks, such as any drop worth X. `sabotaged` is true when the enemy doubled the task: `target` and every `need` are already doubled, while `description` still names the usual counts.
 
 ### `PUT /team/ships/{key}`
 
@@ -259,7 +261,7 @@ One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`
 | `complete_task` | `team`, `task`, `member` (optional) | Running. The fallback for anything Dink misses. Gives the bullet. |
 | `adjust_gold` | `team`, `amount` | Running. Negative takes gold; a team can't go below 0. Logged as `admin_gold`. |
 | `give_item` | `team`, `item`, `target` (for items that aim), `category` (for a whiteout) | Running. The team uses the item free: no gold, no stock. Logged as `bought` with `gold` 0. A barrage still needs a bullet. |
-| `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `snow_blind` (on this team's gunners), `plunder` (waiting for this team's next bullet), `double_down` or `whiteout` (on this team's tasks). Logged as `admin_cleared` with the `item`. |
+| `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `snow_blind` (on this team's gunners), `plunder` (waiting for this team's next bullet), `double_down`, `whiteout` or `sabotage` (on this team's tasks). Lifting a sabotage puts the usual targets back, and a task that already has enough completes at once. Logged as `admin_cleared` with the `item`. |
 
 ### `POST /admin/revert/{seq}`
 

@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import com.teaclan.battleships.challenge.Challenge;
 import com.teaclan.battleships.dink.Matcher;
@@ -269,9 +271,11 @@ public final class Game {
 		// one, then the one closest to done, then the first in the pool. A Twisted bow goes to "Dex, buckler, Dinh's,
 		// maul or tbow" before "CoX unique", so the broad task waits for the next purple. A whited-out task isn't
 		// open: the unit goes to the best task outside the whiteout, or to none.
+		// The team's own versions of the tasks, sabotaged ones doubled. Built once: candidates compare by identity.
+		List<Challenge> pool = rules.tasks().values().stream().map(t::task).toList();
 		Map<Integer, Candidate> winners = new HashMap<>();
 		int order = 0;
-		for (Challenge task : rules.tasks().values()) {
+		for (Challenge task : pool) {
 			order++;
 			TaskProgress p = t.tasks.get(task.id());
 			if ((p != null && p.completions > 0) || t.whitedOut(task.category(), now)) {
@@ -292,7 +296,7 @@ public final class Game {
 			return;
 		}
 		// Each winning task takes everything it claimed from the units it won, in pool order.
-		for (Challenge task : rules.tasks().values()) {
+		for (Challenge task : pool) {
 			List<Matcher.Contribution> found = Matcher.claims(task.criterion(), c.observation()).stream()
 					.filter(cl -> winners.containsKey(cl.unit()) && winners.get(cl.unit()).task() == task)
 					.map(Matcher.Claim::contribution)
@@ -341,7 +345,7 @@ public final class Game {
 		// The roster's spelling, so the credit matches the member however the name was typed.
 		String by = c.member() == null || c.member().isBlank() ? null : member(t, c.member()).name;
 		TaskProgress p = progress(t, task);
-		p.done = task.target();
+		p.done = t.task(task).target();
 		complete(t, task, p, by);
 		events.add(new Event.TeamUpdated(t.id));
 	}
@@ -583,6 +587,31 @@ public final class Game {
 						c.seed(), category));
 				events.add(new Event.TeamUpdated(enemy.id));
 			}
+			case SABOTAGE -> {
+				List<Challenge> open = rules.tasks().values().stream()
+						.filter(x -> !enemy.sabotaged.contains(x.id())
+								&& (enemy.tasks.get(x.id()) == null || enemy.tasks.get(x.id()).completions == 0))
+						.collect(Collectors.toCollection(ArrayList::new));
+				if (open.isEmpty()) {
+					throw new Rejected(enemy.name + " has no open tasks left to sabotage");
+				}
+				// Shuffled with the purchase's seed, so a replay picks the same tasks.
+				for (int i = open.size() - 1; i > 0; i--) {
+					Collections.swap(open, i, rng.nextInt(i + 1));
+				}
+				List<Challenge> picked = open.subList(0, Math.min(stock.size(), open.size()));
+				pay(t, item, stock);
+				for (Challenge x : picked) {
+					enemy.sabotaged.add(x.id());
+					TaskProgress p = enemy.tasks.get(x.id());
+					// Progress so far stays; it just counts towards the bigger target.
+					if (p != null) {
+						p.done = enemy.task(x).done(p.counts);
+					}
+				}
+				log(bought(t, item, stock, null, null, picked.size(), null, c.seed()));
+				events.add(new Event.TeamUpdated(enemy.id));
+			}
 			case BARRAGE -> {
 				if (t.bullets < 1) {
 					throw new Rejected("a barrage needs a bullet as well as the gold");
@@ -694,6 +723,26 @@ public final class Game {
 				}
 				t.whiteouts.clear();
 				item = Shop.Item.WHITEOUT;
+			}
+			case "sabotage" -> {
+				if (t.sabotaged.isEmpty()) {
+					throw new Rejected(t.name + " has no sabotaged tasks");
+				}
+				List<String> undone = List.copyOf(t.sabotaged);
+				t.sabotaged.clear();
+				// Back to the usual targets. A task that already has enough under them completes now.
+				for (String id : undone) {
+					Challenge task = rules.tasks().get(id);
+					TaskProgress p = t.tasks.get(id);
+					if (task == null || p == null || p.completions > 0) {
+						continue;
+					}
+					p.done = task.done(p.counts);
+					if (p.done >= task.target()) {
+						complete(t, task, p, null);
+					}
+				}
+				item = Shop.Item.SABOTAGE;
 			}
 			default -> throw new Rejected("can't clear " + c.what());
 		}
