@@ -78,9 +78,9 @@ public final class Crew {
 				}
 				seen.sort(Comparator.comparing(Activity.Seen::at));
 				List<Doing> doing = Activity.of(seen, ACTIVITIES).stream()
-						.map(a -> doing(a, t, rules, places)).toList();
+						.map(a -> doing(a, t, rules, places, now)).toList();
 				Doing last = doing.isEmpty() && newest != null
-						? Activity.of(List.of(newest), 1).stream().findFirst().map(a -> doing(a, t, rules, places))
+						? Activity.of(List.of(newest), 1).stream().findFirst().map(a -> doing(a, t, rules, places, now))
 								.orElse(null)
 						: null;
 				Presence p = Presence.best(accounts, now);
@@ -101,7 +101,7 @@ public final class Crew {
 	 * the most about this activity), then the one closest to done, then pool order. So "Awakener's orbs" leads and
 	 * "Any boss pet", which every boss helps, trails.
 	 */
-	private static Doing doing(Activity a, GameState.Team team, Rules rules, Map<String, Places> places) {
+	private static Doing doing(Activity a, GameState.Team team, Rules rules, Map<String, Places> places, Instant now) {
 		record Ranked(Help help, int breadth, double along, int order) {
 		}
 		List<Ranked> helps = new ArrayList<>();
@@ -111,7 +111,9 @@ public final class Crew {
 			order++;
 			Places at = places.get(task.id());
 			TaskProgress p = progress.get(task.id());
-			if (at == null || (p != null && p.completions() > 0) || !a.helps(at)) {
+			// A whited-out task takes nothing right now, so it helps nothing either.
+			if (at == null || (p != null && p.completions() > 0) || team.whitedOut(task.category(), now)
+					|| !a.helps(at)) {
 				continue;
 			}
 			Map<String, Integer> counts = p == null ? Map.of() : p.counts();

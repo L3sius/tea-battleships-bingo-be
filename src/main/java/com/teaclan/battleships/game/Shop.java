@@ -37,6 +37,8 @@ public record Shop(int startingGold, Salvage salvage, Map<String, Integer> sinkP
 		@JsonProperty("plunder") PLUNDER(Target.NONE),
 		/** Your next completed task gives an extra bullet. */
 		@JsonProperty("double_down") DOUBLE_DOWN(Target.NONE),
+		/** For a while, the enemy's tasks in one category stop counting. Public. */
+		@JsonProperty("whiteout") WHITEOUT(Target.NONE),
 		/** One bullet fires a plus shape: the target and the four cells around it. */
 		@JsonProperty("barrage") BARRAGE(Target.ENEMY);
 
@@ -81,7 +83,7 @@ public record Shop(int startingGold, Salvage salvage, Map<String, Integer> sinkP
 
 	/**
 	 * Price and stock for one item, plus the knobs it uses: {@code size} (sonar and shield square), {@code hours}
-	 * (shield duration, decoy reveal delay), {@code shots} and {@code chance} (frozen powder).
+	 * (shield duration, decoy reveal delay, whiteout length), {@code shots} and {@code chance} (frozen powder).
 	 *
 	 * @param stock how many a team may buy in the whole game
 	 */
@@ -138,7 +140,7 @@ public record Shop(int startingGold, Salvage salvage, Map<String, Integer> sinkP
 					requireAtLeast(out, k, "size", s.size(), 1);
 					requireAtLeast(out, k, "hours", s.hours(), 1);
 				}
-				case DECOY -> requireAtLeast(out, k, "hours", s.hours(), 1);
+				case DECOY, WHITEOUT -> requireAtLeast(out, k, "hours", s.hours(), 1);
 				case FROZEN_POWDER -> {
 					requireAtLeast(out, k, "shots", s.shots(), 1);
 					requireChance(out, k, s.chance());

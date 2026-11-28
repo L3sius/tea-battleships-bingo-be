@@ -65,6 +65,7 @@ Fixed for the whole event.
 | `snow_blind` | The enemy's next single shot that goes off lands on a random cell they could have aimed at (not fired at, not shielded; possibly the one they picked). A misfire doesn't use it up, and a barrage is not affected. | |
 | `plunder` | The next bullet the enemy earns comes to you instead (logged as `plundered`). Bullets they already hold are safe; a doubled task keeps its other bullet. | |
 | `double_down` | Your next completed task gives an extra bullet. | |
+| `whiteout` | The enemy's tasks in one category (sent as `category` when buying) count for nothing for `hours`. A drop that fits one of them goes to the best task outside the category instead, or to none. Progress already made stays. Public. | `hours` |
 | `barrage` | For one bullet, fires at the target and the four cells beside it, skipping cells already fired at or shielded. | |
 
 ### `GET /state`
@@ -85,6 +86,7 @@ Both boards as spectators see them.
     "bullets": 1, "bulletsEarned": 3,
     "gold": 42, "frozenShots": 0, "snowBlind": 0, "plundered": 0, "doubleDown": 1,
     "shields": [{ "cells": ["C5", "D5", "C6", "D6"], "until": "..." }],
+    "whiteouts": [{ "category": "Bosses", "until": "..." }],
     "stock": [{ "item": "sonar", "left": 1 }],
     "completedTasks": [{ "task": "kq-dragon-pickaxe", "name": "Dragon Pickaxe", "by": "Alice", "at": "..." }],
     "fleet": [{ "key": "dingy_1", "name": "Dingy", "length": 1, "image": "dingy-1.png", "sunk": true, "cells": ["A1"], "sunkAt": "..." }],
@@ -101,9 +103,9 @@ Both boards as spectators see them.
 - `shotsReceived` are the enemy's shots at this team's board. `ship` is set only on `sunk`. `result` is `miss`, `hit`, `sunk` or `decoy`; a decoy hit reads `hit` until it is revealed.
 - `seed` picks the shot animation (`seed % animationCount`), so every viewer sees the same one.
 - `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone.
-- `frozenShots` is how many of the team's next shots may misfire; `snowBlind` how many of its next shots land on a random cell; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet. `shields` are the ones still up. `stock` is what the team may still buy of each item this game (empty before the start).
+- `frozenShots` is how many of the team's next shots may misfire; `snowBlind` how many of its next shots land on a random cell; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet. `shields` are the ones still up, and `whiteouts` the enemy's whiteouts on this team's task categories that are still on. `stock` is what the team may still buy of each item this game (empty before the start).
 - `ledger` is Port Sarim's public log, oldest first. `kind` says which fields are set:
-  - `bought`: `item` and `gold` (the price), plus what it did. Sonar sets `coord`, `cells` and `count`; shield `cells` and `until`; barrage `coord` and `cells` (the cells it fired at). A decoy's cell is never logged.
+  - `bought`: `item` and `gold` (the price), plus what it did. Sonar sets `coord`, `cells` and `count`; shield `cells` and `until`; whiteout `category` and `until`; barrage `coord` and `cells` (the cells it fired at). A decoy's cell is never logged.
   - `salvage`: `gold` found by `team` on its shot at `coord`; `won` is true when that shot hit.
   - `sink_payout`: `gold` paid to `team` when its `ship` sank.
   - `misfire`: `team`'s shot at `coord` misfired, losing the bullet.
@@ -231,7 +233,7 @@ Spends one bullet. The result arrives as a `shot_fired` event and in `/state`. R
 { "target": "C4" }
 ```
 
-Buys `item` at Port Sarim and uses it at once. `target` is needed only by items whose `target` isn't `none` (send no body, or `{}`, for the rest). Running only. Refused when the item isn't sold, the team has bought all its stock, the team lacks the gold (or, for a barrage, a bullet), or the target doesn't suit the item. A refusal costs nothing. The outcome arrives as a `port_sarim` event and in `/state`'s `ledger`; a barrage's shots also arrive as `shot_fired`.
+Buys `item` at Port Sarim and uses it at once. `target` is needed only by items whose `target` isn't `none`, and `category` (a task category, any case) only by a whiteout; send no body, or `{}`, for the rest. A whiteout is refused when the enemy has no open task in the category or it's already whited out. Running only. Refused when the item isn't sold, the team has bought all its stock, the team lacks the gold (or, for a barrage, a bullet), or the target doesn't suit the item. A refusal costs nothing. The outcome arrives as a `port_sarim` event and in `/state`'s `ledger`; a barrage's shots also arrive as `shot_fired`.
 
 ## Admin
 
@@ -256,8 +258,8 @@ One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`
 | `end_game` | | Running. Scores the game as if the end time had passed. |
 | `complete_task` | `team`, `task`, `member` (optional) | Running. The fallback for anything Dink misses. Gives the bullet. |
 | `adjust_gold` | `team`, `amount` | Running. Negative takes gold; a team can't go below 0. Logged as `admin_gold`. |
-| `give_item` | `team`, `item`, `target` (for items that aim) | Running. The team uses the item free: no gold, no stock. Logged as `bought` with `gold` 0. A barrage still needs a bullet. |
-| `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `snow_blind` (on this team's gunners), `plunder` (waiting for this team's next bullet) or `double_down`. Logged as `admin_cleared` with the `item`. |
+| `give_item` | `team`, `item`, `target` (for items that aim), `category` (for a whiteout) | Running. The team uses the item free: no gold, no stock. Logged as `bought` with `gold` 0. A barrage still needs a bullet. |
+| `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `snow_blind` (on this team's gunners), `plunder` (waiting for this team's next bullet), `double_down` or `whiteout` (on this team's tasks). Logged as `admin_cleared` with the `item`. |
 
 ### `POST /admin/revert/{seq}`
 

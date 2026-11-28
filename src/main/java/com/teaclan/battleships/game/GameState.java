@@ -105,6 +105,8 @@ public final class GameState {
 		final Map<Shop.Item, List<Instant>> bought = new EnumMap<>(Shop.Item.class);
 		/** Shields over this team's own waters, expired ones included. */
 		final List<Shield> shields = new ArrayList<>();
+		/** Enemy whiteouts on this team's task categories, expired ones included. */
+		final List<Whiteout> whiteouts = new ArrayList<>();
 		/** Decoys in this team's own waters. Private: nobody else learns where they are until one is revealed. */
 		final Set<Coord> decoys = new LinkedHashSet<>();
 		/** Decoys the enemy hit and that have since been revealed. */
@@ -180,6 +182,17 @@ public final class GameState {
 		/** Shields still up at {@code now}. */
 		public List<Shield> shields(Instant now) {
 			return shields.stream().filter(x -> x.until().isAfter(now)).toList();
+		}
+
+		/** The whiteouts on this team's tasks that are still on. */
+		public List<Whiteout> whiteouts(Instant now) {
+			return whiteouts.stream().filter(x -> x.until().isAfter(now)).toList();
+		}
+
+		/** Whether this team's tasks in {@code category} are whited out at {@code now}. */
+		public boolean whitedOut(String category, Instant now) {
+			return category != null && whiteouts.stream()
+					.anyMatch(x -> x.category().equals(category) && x.until().isAfter(now));
 		}
 
 		public boolean shielded(Coord c, Instant now) {
@@ -339,6 +352,10 @@ public final class GameState {
 	public record Shield(List<Coord> cells, Instant until) {
 	}
 
+	/** Its team's tasks in {@code category} count for nothing until {@code until}. Public. */
+	public record Whiteout(String category, Instant until) {
+	}
+
 	/**
 	 * One line of Port Sarim's public log. {@code kind} says which fields are set:
 	 * <ul>
@@ -354,10 +371,15 @@ public final class GameState {
 	 * <li>{@code double_down}: a completed task gave {@code team} an extra bullet.</li>
 	 * <li>{@code plundered}: {@code team} took the bullet the enemy had just earned.</li>
 	 * </ul>
+	 * A whiteout's {@code bought} line sets {@code category} and {@code until}; it's null on every other line.
 	 * {@code seed} lets every client pick the same flavour text.
 	 */
 	public record Entry(String kind, int team, Instant at, Shop.Item item, Coord coord, List<Coord> cells,
-			Integer count, Integer gold, Boolean won, String ship, Instant until, long seed) {
+			Integer count, Integer gold, Boolean won, String ship, Instant until, long seed, String category) {
+		public Entry(String kind, int team, Instant at, Shop.Item item, Coord coord, List<Coord> cells,
+				Integer count, Integer gold, Boolean won, String ship, Instant until, long seed) {
+			this(kind, team, at, item, coord, cells, count, gold, won, ship, until, seed, null);
+		}
 	}
 
 	/** The other team. The game has exactly two once it starts. */

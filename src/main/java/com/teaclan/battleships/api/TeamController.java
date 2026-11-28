@@ -40,7 +40,7 @@ public class TeamController {
 	public record FireRequest(Coord coord) {
 	}
 
-	public record BuyRequest(Coord target) {
+	public record BuyRequest(Coord target, String category) {
 	}
 
 	/** The login check, and everything only this team may see. */
@@ -69,13 +69,17 @@ public class TeamController {
 		return Map.of("seq", game.apply(new Command.Fire(teamId(code), req.coord(), seed)));
 	}
 
-	/** Buys an item at Port Sarim and uses it at once. {@code target} is only for the items that aim. */
+	/**
+	 * Buys an item at Port Sarim and uses it at once. {@code target} is only for the items that aim, {@code category}
+	 * only for a whiteout.
+	 */
 	@PostMapping("/shop/{item}")
 	public Map<String, Long> buy(@RequestHeader(name = CODE, required = false) String code,
 			@PathVariable String item, @RequestBody(required = false) BuyRequest req) {
 		long seed = ThreadLocalRandom.current().nextLong(0, Long.MAX_VALUE);
 		Coord target = req == null ? null : req.target();
-		return Map.of("seq", game.apply(new Command.Buy(teamId(code), item, target, seed)));
+		String category = req == null ? null : req.category();
+		return Map.of("seq", game.apply(new Command.Buy(teamId(code), item, target, seed, false, category)));
 	}
 
 	private int teamId(String code) {

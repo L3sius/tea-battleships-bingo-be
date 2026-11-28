@@ -1,8 +1,8 @@
 {
   "starting_gold": 20,
   "salvage": {
-    "miss": { "chance": 0.1, "min": 3, "max": 6 },
-    "hit": { "chance": 0.25, "min": 4, "max": 8 }
+    "miss": { "chance": 0.12, "min": 3, "max": 6 },
+    "hit": { "chance": 0.3, "min": 4, "max": 8 }
   },
   "sink_payout": {
     "Dingy": 15,
@@ -20,6 +20,7 @@
     "snow_blind": { "price": 20, "stock": 1 },
     "plunder": { "price": 30, "stock": 1 },
     "double_down": { "price": 30, "stock": 1 },
+    "whiteout": { "price": 40, "stock": 1, "hours": 24 },
     "barrage": { "price": 60, "stock": 1 }
   }
 }

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import com.teaclan.battleships.TestData;
 import com.teaclan.battleships.api.Views;
+import com.teaclan.battleships.dink.Observation;
 import com.teaclan.battleships.engine.Journal;
 import com.teaclan.battleships.game.GameState.Entry;
 import com.teaclan.battleships.game.GameState.Shot;
@@ -40,6 +41,7 @@ class ShopTest {
 		items.put(Item.SNOW_BLIND, new Stock(10, 1, null, null, null, null));
 		items.put(Item.PLUNDER, new Stock(10, 1, null, null, null, null));
 		items.put(Item.DOUBLE_DOWN, new Stock(10, 1, null, null, null, null));
+		items.put(Item.WHITEOUT, new Stock(10, 1, null, 24, null, null));
 		items.put(Item.BARRAGE, new Stock(10, 1, null, null, null, null));
 		Shop shop = new Shop(startingGold, new Shop.Salvage(new Find(chance, 3, 3), new Find(chance, 5, 5)),
 				Map.of("Dinghy", 40), items);
@@ -55,6 +57,8 @@ class ShopTest {
 			apply(new Command.PlaceShip(team, "boat", Coord.parse("A1"), Orientation.H));
 			apply(new Command.PlaceShip(team, "dinghy", Coord.parse("A2"), Orientation.H));
 		}
+		apply(new Command.AddMember(1, "Bob"));
+		apply(new Command.AddAccount(1, "Bob", "Bob"));
 		apply(new Command.StartGame());
 	}
 
@@ -74,6 +78,14 @@ class ShopTest {
 
 	private List<Event> fire(int team, String coord) {
 		return apply(new Command.Fire(team, Coord.parse(coord), 7));
+	}
+
+	private List<Event> whiteout(int team, String category) {
+		return apply(new Command.Buy(team, Item.WHITEOUT.key(), null, 7, false, category));
+	}
+
+	private void bobGets(Observation o) {
+		apply(new Command.Observe("Bob", o));
 	}
 
 	private Entry lastEntry() {
@@ -109,6 +121,67 @@ class ShopTest {
 		assertThat(s.team(0).gold()).isEqualTo(5);
 		apply(new Command.EndGame());
 		assertThatThrownBy(() -> buy(0, Item.DOUBLE_DOWN, null)).hasMessageContaining("game starts");
+	}
+
+	@Test
+	void portSarimIsShutUntilTheGameStarts() {
+		setUp(0, 100);
+		s = new GameState();
+		apply(new Command.CreateTeam("Red", "red-hash"));
+		apply(new Command.CreateTeam("Blue", "blue-hash"));
+		assertThatThrownBy(() -> buy(0, Item.DOUBLE_DOWN, null)).hasMessageContaining("game starts");
+		assertThatThrownBy(() -> whiteout(0, "Bosses")).hasMessageContaining("game starts");
+	}
+
+	@Test
+	void aWhiteoutStopsTheEnemysTasksInOneCategoryCounting() {
+		setUp(0, 100);
+		whiteout(0, "slayer");
+		assertThat(lastEntry().category()).isEqualTo("Slayer");
+		assertThat(lastEntry().until()).isEqualTo(T0.plus(Duration.ofHours(24)));
+		assertThat(s.team(1).whiteouts(now)).extracting(GameState.Whiteout::category).containsExactly("Slayer");
+
+		bobGets(new Observation.KillCount("Abyssal Sire", null));
+		assertThat(s.team(1).tasks()).doesNotContainKeys("sire-50", "sire-chest-day");
+		// Other categories count as usual.
+		bobGets(TestData.loot("Kalphite Queen", TestData.drop("Dragon pickaxe", 1, 0)));
+		assertThat(s.team(1).tasks().get("kq-dragon-pickaxe").completions()).isEqualTo(1);
+		// The buyer's own tasks are untouched.
+		assertThat(s.team(0).whiteouts(now)).isEmpty();
+
+		now = T0.plus(Duration.ofHours(24));
+		bobGets(new Observation.KillCount("Abyssal Sire", null));
+		assertThat(s.team(1).tasks().keySet()).containsAnyOf("sire-50", "sire-chest-day");
+	}
+
+	@Test
+	void aWhitedOutDropGoesToTheBestTaskOutsideTheWhiteout() {
+		setUp(0, 100);
+		whiteout(0, "Raids");
+		// "CoX uniques" would take it, but Raids are whited out, so the 1m drop task does.
+		bobGets(TestData.loot("Chambers of Xeric", TestData.drop("Twisted bow", 1, 1_500_000_000)));
+		assertThat(s.team(1).tasks()).doesNotContainKey("cox-uniques");
+		assertThat(s.team(1).tasks().get("any-drop-1m").completions()).isEqualTo(1);
+	}
+
+	@Test
+	void aWhiteoutNeedsACategoryWithTasksLeft() {
+		setUp(0, 100);
+		assertThatThrownBy(() -> whiteout(0, null)).hasMessageContaining("pick a task category");
+		assertThatThrownBy(() -> whiteout(0, "Fishing")).hasMessageContaining("pick a task category");
+		earn(1, "kq-dragon-pickaxe", "mole-claws", "mole-parts");
+		assertThatThrownBy(() -> whiteout(0, "Bosses")).hasMessageContaining("no Bosses tasks left");
+		assertThat(s.team(0).gold()).isEqualTo(100);
+	}
+
+	@Test
+	void anAdminCanLiftAWhiteout() {
+		setUp(0, 100);
+		whiteout(0, "Slayer");
+		apply(new Command.ResetShop(1, "whiteout"));
+		assertThat(s.team(1).whiteouts(now)).isEmpty();
+		bobGets(new Observation.KillCount("Abyssal Sire", null));
+		assertThat(s.team(1).tasks().keySet()).containsAnyOf("sire-50", "sire-chest-day");
 	}
 
 	@Test

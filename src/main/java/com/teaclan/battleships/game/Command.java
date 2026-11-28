@@ -81,12 +81,16 @@ public sealed interface Command {
 
 	/**
 	 * Buys {@code item} at Port Sarim and uses it at once. {@code target} is a cell for the items that aim (null for
-	 * the rest); {@code seed} decides every roll the item makes, so a replay gives the same result. {@code free} is an
-	 * admin's gift: no gold, no stock.
+	 * the rest); {@code category} is the task category a whiteout blocks (null for the rest); {@code seed} decides
+	 * every roll the item makes, so a replay gives the same result. {@code free} is an admin's gift: no gold, no stock.
 	 */
-	record Buy(int team, String item, Coord target, long seed, boolean free) implements Command {
+	record Buy(int team, String item, Coord target, long seed, boolean free, String category) implements Command {
 		public Buy(int team, String item, Coord target, long seed) {
-			this(team, item, target, seed, false);
+			this(team, item, target, seed, false, null);
+		}
+
+		public Buy(int team, String item, Coord target, long seed, boolean free) {
+			this(team, item, target, seed, free, null);
 		}
 	}
 
@@ -96,7 +100,8 @@ public sealed interface Command {
 
 	/**
 	 * An admin clears part of a team's Port Sarim state: {@code shields}, {@code decoys} (those not yet hit),
-	 * {@code frozen_powder} (on its cannon), {@code snow_blind}, {@code plunder} (waiting for its next bullet) or {@code double_down}.
+	 * {@code frozen_powder} (on its cannon), {@code snow_blind}, {@code plunder} (waiting for its next bullet),
+	 * {@code double_down} or {@code whiteout} (the blocks on its tasks).
 	 */
 	record ResetShop(int team, String what) implements Command {
 	}

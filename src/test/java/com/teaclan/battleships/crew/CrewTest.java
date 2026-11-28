@@ -25,6 +25,7 @@ import com.teaclan.battleships.game.Game;
 import com.teaclan.battleships.game.GameState;
 import com.teaclan.battleships.game.Orientation;
 import com.teaclan.battleships.game.Rules;
+import com.teaclan.battleships.game.Shop;
 
 class CrewTest {
 	private static final Instant NOW = Instant.parse("2027-01-01T12:00:00Z");
@@ -151,5 +152,32 @@ class CrewTest {
 		assertThat(bob.activities()).isEmpty();
 		assertThat(bob.last().label()).isEqualTo("Abyssal Sire");
 		assertThat(bob.last().helps()).extracting(Crew.Help::id).containsExactly("sire-50", "sire-chest-day");
+	}
+
+	@Test
+	void aWhitedOutTaskHelpsNothingUntilTheWhiteoutEnds() {
+		var shop = new Shop(0, null, Map.of(),
+				Map.of(Shop.Item.WHITEOUT, new Shop.Stock(10, 1, null, 24, null, null)));
+		Rules rules = new Rules(Board.square(6), List.of(new Rules.ShipSpec("boat", "Boat", 1, null)),
+				TestData.challenges().byId(), null, shop);
+		GameState s = new GameState();
+		List<Command> setup = List.of(
+				new Command.CreateTeam("Red", "red-hash"), new Command.CreateTeam("Blue", "blue-hash"),
+				new Command.AddMember(1, "Bob"), new Command.AddAccount(1, "Bob", "Bob"),
+				new Command.PlaceShip(0, "boat", Coord.parse("A1"), Orientation.H),
+				new Command.PlaceShip(1, "boat", Coord.parse("A1"), Orientation.H),
+				new Command.StartGame(),
+				new Command.Buy(0, "whiteout", null, 1, true, "Slayer"));
+		setup.forEach(c -> Game.handle(s, rules, c, NOW));
+		Map<String, List<Activity.Seen>> recent = Map.of(
+				"bob", List.of(at(5, new Observation.KillCount("Abyssal Sire", null))));
+
+		Crew.View during = Crew.build(s, rules, Crew.places(rules, WIKI), recent, Map.of(), rsn -> Presence.NEVER, NOW);
+		assertThat(during.teams().get(1).players().getFirst().activities().getFirst().helps()).isEmpty();
+
+		Crew.View after = Crew.build(s, rules, Crew.places(rules, WIKI), recent, Map.of(), rsn -> Presence.NEVER,
+				NOW.plus(Duration.ofHours(24)));
+		assertThat(after.teams().get(1).players().getFirst().activities().getFirst().helps())
+				.extracting(Crew.Help::id).containsExactly("sire-50", "sire-chest-day");
 	}
 }

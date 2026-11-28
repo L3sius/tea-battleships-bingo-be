@@ -267,13 +267,14 @@ public final class Game {
 		Team t = s.teams.get(m.team);
 		// Each kill, casket and item stack counts towards one open task, as in Battleships v1: the most specific
 		// one, then the one closest to done, then the first in the pool. A Twisted bow goes to "Dex, buckler, Dinh's,
-		// maul or tbow" before "CoX unique", so the broad task waits for the next purple.
+		// maul or tbow" before "CoX unique", so the broad task waits for the next purple. A whited-out task isn't
+		// open: the unit goes to the best task outside the whiteout, or to none.
 		Map<Integer, Candidate> winners = new HashMap<>();
 		int order = 0;
 		for (Challenge task : rules.tasks().values()) {
 			order++;
 			TaskProgress p = t.tasks.get(task.id());
-			if (p != null && p.completions > 0) {
+			if ((p != null && p.completions > 0) || t.whitedOut(task.category(), now)) {
 				continue;
 			}
 			Map<String, Integer> counts = p == null ? Map.of() : p.counts;
@@ -561,6 +562,27 @@ public final class Game {
 				t.doubleDown++;
 				log(bought(t, item, stock, null, null, null, null, c.seed()));
 			}
+			case WHITEOUT -> {
+				String category = rules.tasks().values().stream()
+						.map(Challenge::category)
+						.filter(x -> x != null && c.category() != null && x.equalsIgnoreCase(c.category().trim()))
+						.findFirst()
+						.orElseThrow(() -> new Rejected("pick a task category to white out"));
+				if (enemy.whitedOut(category, now)) {
+					throw new Rejected(enemy.name + "'s " + category + " tasks are already whited out");
+				}
+				boolean open = rules.tasks().values().stream().anyMatch(x -> category.equals(x.category())
+						&& (enemy.tasks.get(x.id()) == null || enemy.tasks.get(x.id()).completions == 0));
+				if (!open) {
+					throw new Rejected(enemy.name + " has no " + category + " tasks left to white out");
+				}
+				Instant until = now.plus(Duration.ofHours(stock.hours()));
+				pay(t, item, stock);
+				enemy.whiteouts.add(new GameState.Whiteout(category, until));
+				log(new Entry("bought", t.id, now, item, null, null, null, free ? 0 : stock.price(), null, null, until,
+						c.seed(), category));
+				events.add(new Event.TeamUpdated(enemy.id));
+			}
 			case BARRAGE -> {
 				if (t.bullets < 1) {
 					throw new Rejected("a barrage needs a bullet as well as the gold");
@@ -665,6 +687,13 @@ public final class Game {
 				}
 				t.doubleDown = 0;
 				item = Shop.Item.DOUBLE_DOWN;
+			}
+			case "whiteout" -> {
+				if (t.whiteouts(now).isEmpty()) {
+					throw new Rejected(t.name + " has no tasks whited out");
+				}
+				t.whiteouts.clear();
+				item = Shop.Item.WHITEOUT;
 			}
 			default -> throw new Rejected("can't clear " + c.what());
 		}

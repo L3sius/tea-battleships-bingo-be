@@ -106,11 +106,11 @@ public class AdminController {
 		record AdjustGold(int team, int amount) implements Action {
 		}
 
-		/** The team uses {@code item} for free, without using up its stock. */
-		record GiveItem(int team, String item, Coord target) implements Action {
+		/** The team uses {@code item} for free, without using up its stock. {@code category} is for a whiteout. */
+		record GiveItem(int team, String item, Coord target, String category) implements Action {
 		}
 
-		/** {@code what}: shields, decoys, frozen_powder, snow_blind, plunder or double_down. */
+		/** {@code what}: shields, decoys, frozen_powder, snow_blind, plunder, double_down or whiteout. */
 		record ResetShop(int team, String what) implements Action {
 		}
 	}
@@ -140,7 +140,7 @@ public class AdminController {
 			case Action.CompleteTask a -> new Command.CompleteTask(a.team(), a.task(), a.member());
 			case Action.AdjustGold a -> new Command.AdjustGold(a.team(), a.amount());
 			case Action.GiveItem a -> new Command.Buy(a.team(), a.item(), a.target(),
-					ThreadLocalRandom.current().nextLong(0, Long.MAX_VALUE), true);
+					ThreadLocalRandom.current().nextLong(0, Long.MAX_VALUE), true, a.category());
 			case Action.ResetShop a -> new Command.ResetShop(a.team(), a.what());
 		};
 		return new ActionResult(game.apply(cmd), newCode);

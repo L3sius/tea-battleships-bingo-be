@@ -2,7 +2,7 @@
   "challenges": [
     {
       "id": "kq-dragon-pickaxe",
-      "name": "Dragon Pickaxe",
+      "name": "Dragon Pickaxe", "category": "Bosses",
       "description": "Obtain a Dragon pickaxe from the Kalphite Queen",
       "est_hours": 6.4,
       "tags": ["desert", "boss"],
@@ -35,7 +35,7 @@
     },
     {
       "id": "any-drop-1m",
-      "name": "Big Drop",
+      "name": "Big Drop", "category": "Misc",
       "description": "Receive any single item worth at least 1,000,000 gp",
       "est_hours": 3.0,
       "criterion": {
@@ -70,7 +70,7 @@
     },
     {
       "id": "sire-50",
-      "name": "Abyssal Sire",
+      "name": "Abyssal Sire", "category": "Slayer",
       "description": "Kill the Abyssal Sire 50 times",
       "est_hours": 2.0,
       "criterion": { "kind": "kill_count", "bosses": ["Abyssal Sire"] },
@@ -94,7 +94,7 @@
     },
     {
       "id": "any-raid-pet",
-      "name": "Raid Pet",
+      "name": "Raid Pet", "category": "Raids",
       "description": "Obtain any raid pet",
       "est_hours": 400.0,
       "criterion": { "kind": "pet", "pets": ["Olmlet", "Lil' zik", "Tumeken's guardian"] },
@@ -117,7 +117,7 @@
     },
     {
       "id": "sire-chest-day",
-      "name": "Sire and Slayer",
+      "name": "Sire and Slayer", "category": "Slayer",
       "description": "Kill the Abyssal Sire 5 times, complete a dagannoth slayer task and open a hard clue casket",
       "est_hours": 3.0,
       "criterion": {
@@ -146,7 +146,7 @@
     },
     {
       "id": "mole-claws",
-      "name": "Mole claws",
+      "name": "Mole claws", "category": "Bosses",
       "description": "Get 777 Mole claws. Not every claw weighs the same",
       "est_hours": 8.0,
       "criterion": { "kind": "loot", "filter": { "by": "items", "items": [{ "name": "Mole claw", "sources": "any", "weights": { "Molanisk": 100 } }] } },
@@ -154,7 +154,7 @@
     },
     {
       "id": "mole-parts",
-      "name": "Mole parts",
+      "name": "Mole parts", "category": "Bosses",
       "description": "Get 2 Mole claws or Mole skins",
       "est_hours": 1.0,
       "criterion": { "kind": "loot", "filter": { "by": "items", "items": [{ "name": "Mole claw", "sources": "any" }, { "name": "Mole skin", "sources": "any" }] } },
@@ -162,7 +162,7 @@
     },
     {
       "id": "cox-uniques",
-      "name": "CoX uniques",
+      "name": "CoX uniques", "category": "Raids",
       "description": "Get 2 CoX uniques. Olmlet counts too",
       "est_hours": 20.0,
       "criterion": { "kind": "loot", "filter": { "by": "items", "items": [{ "name": "Twisted bow", "sources": "any" }] }, "pets": ["Olmlet"] },
