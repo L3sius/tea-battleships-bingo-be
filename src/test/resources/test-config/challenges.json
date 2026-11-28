@@ -129,6 +129,44 @@
         ]
       },
       "goal": { "kind": "each", "n": 1 }
+    },
+    {
+      "id": "ring-or-coffins",
+      "name": "Ring or coffins",
+      "description": "Get a Ring of endurance, or open 3 Grand Hallowed Coffins",
+      "est_hours": 12.0,
+      "criterion": {
+        "kind": "any",
+        "parts": [
+          { "name": "Ring of endurance", "n": 1, "criterion": { "kind": "loot", "filter": { "by": "items", "items": [{ "name": "Ring of endurance", "sources": "any" }] } } },
+          { "name": "Grand coffins", "n": 3, "criterion": { "kind": "loot", "filter": { "by": "value", "min_gp": 0, "per": "drop", "sources": ["Hallowed Sepulchre Grand Coffin"] } } }
+        ]
+      },
+      "goal": { "kind": "each", "n": 1 }
+    },
+    {
+      "id": "mole-claws",
+      "name": "Mole claws",
+      "description": "Get 777 Mole claws. Not every claw weighs the same",
+      "est_hours": 8.0,
+      "criterion": { "kind": "loot", "filter": { "by": "items", "items": [{ "name": "Mole claw", "sources": "any", "weights": { "Molanisk": 100 } }] } },
+      "goal": { "kind": "total", "n": 777 }
+    },
+    {
+      "id": "mole-parts",
+      "name": "Mole parts",
+      "description": "Get 2 Mole claws or Mole skins",
+      "est_hours": 1.0,
+      "criterion": { "kind": "loot", "filter": { "by": "items", "items": [{ "name": "Mole claw", "sources": "any" }, { "name": "Mole skin", "sources": "any" }] } },
+      "goal": { "kind": "total", "n": 2 }
+    },
+    {
+      "id": "cox-uniques",
+      "name": "CoX uniques",
+      "description": "Get 2 CoX uniques. Olmlet counts too",
+      "est_hours": 20.0,
+      "criterion": { "kind": "loot", "filter": { "by": "items", "items": [{ "name": "Twisted bow", "sources": "any" }] }, "pets": ["Olmlet"] },
+      "goal": { "kind": "total", "n": 2 }
     }
   ]
 }

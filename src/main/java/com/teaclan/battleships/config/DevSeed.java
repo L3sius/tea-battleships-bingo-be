@@ -74,6 +74,7 @@ public class DevSeed implements ApplicationRunner {
 				loot(55, "Zezima", "Corporeal Beast", "Spirit shield", 1),
 				loot(70, "Lynx Titan", "Chaos Fanatic", "Odium shard 1", 1),
 				loot(100, "Red Captain", "General Graardor", "Bandos tassets", 1),
+				loot(102, "Red Captain", "General Graardor", "Bandos boots", 1),
 				loot(120, "Lynx Titan", "Callisto", "Tyrannical ring", 1),
 				dink(140, "Zezima", "CLUE", Map.of("clueType", "Elite", "numberCompleted", 88,
 						"items", List.of(Map.of("name", "Coins", "quantity", 41250, "priceEach", 1)))),
@@ -82,15 +83,17 @@ public class DevSeed implements ApplicationRunner {
 				loot(190, "Lynx Titan", "Abyssal demon", "Abyssal whip", 1),
 				new Step(200, () -> at(start.plus(Duration.ofMinutes(200)),
 						new Command.CompleteTask(0, "dragon-limbs-lump-or-metal-slice", "Zezima"))),
-				// Blue: one Theatre of Blood drop counts for two tasks.
+				// Blue: the Theatre of Blood drop counts once, for "Avernic or rapier" before the broader "ToB unique".
 				loot(15, "Woox", "Theatre of Blood", "Avernic defender hilt", 1),
 				loot(35, "B0aty", "Kree'arra", "Armadyl helmet", 1),
+				loot(38, "B0aty", "Kree'arra", "Armadyl chestplate", 1),
 				dink(60, "Blue Captain", "SLAYER", Map.of("slayerTask", "Abyssal demons", "slayerCompleted", "212")),
 				loot(80, "Woox", "Barrows", "Dharok's helm", 1),
 				loot(110, "B0aty", "Scorpia", "Malediction shard 3", 1),
 				dink(130, "Blue Captain", "PET", Map.of("petName", "Pet Chaos Elemental", "duplicate", false)),
 				dink(160, "Woox", "COMBAT_ACHIEVEMENT", Map.of("tier", "GRANDMASTER", "task", "Perfect Olm (Solo)")),
 				loot(180, "B0aty", "Demonic gorilla", "Zenyte shard", 1),
+				loot(190, "Woox", "Demonic gorilla", "Zenyte shard", 1),
 				// Shots
 				fire(20, 1, "E5"),
 				fire(40, 1, "F5"),
@@ -101,7 +104,7 @@ public class DevSeed implements ApplicationRunner {
 				// Port Sarim: each side has lost a dingy by now, and the payout pays for these.
 				buy(150, 0, "sonar", "H8"),
 				buy(185, 1, "shield", "C5"),
-				buy(195, 0, "plunder", null)));
+				buy(195, 0, "snow_blind", null)));
 		steps.sort(Comparator.comparingInt(Step::minute));
 		steps.forEach(s -> s.action().run());
 	}

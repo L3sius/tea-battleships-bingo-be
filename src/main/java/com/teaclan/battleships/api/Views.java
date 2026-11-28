@@ -8,11 +8,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.teaclan.battleships.challenge.Challenge;
 import com.teaclan.battleships.challenge.ClueFilter;
 import com.teaclan.battleships.challenge.Criterion;
 import com.teaclan.battleships.challenge.Goal;
+import com.teaclan.battleships.challenge.ItemReq;
 import com.teaclan.battleships.challenge.LootFilter;
 import com.teaclan.battleships.dink.Names;
 import com.teaclan.battleships.dink.Observation;
@@ -180,20 +182,25 @@ public final class Views {
 
 	/**
 	 * One task with the team's progress. {@code counts} is progress per key (item, boss, or part of a compound
-	 * task), so the site can show what is still missing.
+	 * task), so the site can show what is still missing. {@code riddles} are a cryptic clue task's riddles, apart from
+	 * the description's steps; empty for other tasks. {@code category} groups the list on the site, or
+	 * is null.
 	 */
-	public record TaskView(String id, String name, String description, String icon, List<String> tags, int target,
-			int done, Map<String, Integer> counts, List<TaskPart> parts, boolean completed, String completedBy,
-			Instant completedAt) {
+	public record TaskView(String id, String name, String description, List<String> riddles, String icon,
+			String category, List<String> tags, int target, int done, Map<String, Integer> counts, List<TaskPart> parts,
+			boolean completed, String completedBy, Instant completedAt) {
 	}
 
 	/**
 	 * One thing that moves a task: an item, a boss, a pet and so on. {@code sources} is null when any source counts.
 	 * Lets the site show everything that would count, not just what has dropped so far. {@code need} is how many of
 	 * this part the task wants on its own (each of the three shards), or null when any mix counts towards the
-	 * task's target (any five Demonic gorilla uniques, repeats included).
+	 * task's target (any five Demonic gorilla uniques, repeats included). {@code icon} and {@code items} are set only on
+	 * the parts of compound and alternatives tasks: a picture for the part, and the items (and pets) it takes, when it
+	 * takes items. The site finds item and pet images by name.
 	 */
-	public record TaskPart(String name, String kind, List<String> sources, int count, Integer need) {
+	public record TaskPart(String name, String kind, List<String> sources, int count, Integer need, String icon,
+			List<String> items) {
 	}
 
 	/** The team's whole fleet, placed or not, in fleet order. */
@@ -240,8 +247,8 @@ public final class Views {
 
 	private static TaskView task(Challenge c, TaskProgress p) {
 		Map<String, Integer> counts = p != null ? p.counts() : blankCounts(c);
-		return new TaskView(c.id(), c.name(), c.description(), c.icon(), c.tags(), c.target(),
-				p == null ? 0 : p.done(),
+		return new TaskView(c.id(), c.name(), c.description(), c.riddles(), c.icon(), c.category(), c.tags(),
+				c.target(), p == null ? 0 : p.done(),
 				counts, parts(c.criterion(), c.goal(), counts), p != null && p.completions() > 0, p == null ? null : p.completedBy(),
 				p == null ? null : p.completedAt());
 	}
@@ -249,9 +256,10 @@ public final class Views {
 	static List<TaskPart> parts(Criterion criterion, Goal goal, Map<String, Integer> counts) {
 		Integer need = goal instanceof Goal.Each(var n) ? n : null;
 		return switch (criterion) {
-			case Criterion.Loot(LootFilter.Items(var items)) -> items.stream()
-					.map(i -> new TaskPart(i.name(), "item", i.sources().names(), counts.getOrDefault(i.name(), 0),
-							need))
+			case Criterion.Loot(LootFilter.Items(var items), var pets) -> Stream.concat(
+					items.stream().map(i -> new TaskPart(i.name(), "item", i.sources().names(),
+							counts.getOrDefault(i.name(), 0), need, null, null)),
+					named(pets, "pet", counts, need).stream())
 					.toList();
 			case Criterion.Clue(var tier, ClueFilter.Items(var items)) -> named(items, "item", counts, need);
 			case Criterion.KillCount(var bosses) -> named(bosses, "boss", counts, need);
@@ -261,16 +269,30 @@ public final class Views {
 				named(tasks.stream().map(Criterion.CaTask::name).toList(), "combat_achievement", counts, need);
 			// A compound task's parts each carry their own count.
 			case Criterion.All(var parts) -> parts.stream()
-					.map(p -> new TaskPart(p.name(), "part", null, counts.getOrDefault(p.name(), 0), p.n()))
+					.map(p -> new TaskPart(p.name(), "part", null, counts.getOrDefault(p.name(), 0), p.n(), p.icon(),
+							partItems(p.criterion())))
+					.toList();
+			// Alternatives: any one of these finishes the task.
+			case Criterion.Any(var parts) -> parts.stream()
+					.map(p -> new TaskPart(p.name(), "option", null, counts.getOrDefault(p.name(), 0), p.n(), p.icon(),
+							partItems(p.criterion())))
 					.toList();
 			// Open-ended (any drop worth X, a timed kill): nothing to list.
 			default -> List.of();
 		};
 	}
 
+	// What a compound part takes, when it's a list of items (and pets) the site can picture.
+	private static List<String> partItems(Criterion criterion) {
+		return criterion instanceof Criterion.Loot(LootFilter.Items(var items), var pets)
+				? Stream.concat(items.stream().map(ItemReq::name), pets.stream()).toList()
+				: null;
+	}
+
 	private static List<TaskPart> named(List<String> names, String kind, Map<String, Integer> counts,
 			Integer need) {
-		return names.stream().map(n -> new TaskPart(n, kind, null, counts.getOrDefault(n, 0), need)).toList();
+		return names.stream().map(n -> new TaskPart(n, kind, null, counts.getOrDefault(n, 0), need, null, null))
+				.toList();
 	}
 
 	private static Map<String, Integer> blankCounts(Challenge c) {

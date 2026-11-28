@@ -7,11 +7,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.teaclan.battleships.TestData;
+import com.teaclan.battleships.challenge.ClueTier;
 import com.teaclan.battleships.dink.Observation;
 import com.teaclan.battleships.game.GameState.Phase;
 import com.teaclan.battleships.game.GameState.Shot;
@@ -131,9 +133,81 @@ class GameTest {
 		assertThat(s.team(1).tasks().get("sire-50").done()).isEqualTo(49);
 		assertThat(s.team(1).bullets()).isZero();
 		apply(sire);
-		// The compound "Sire and Slayer" task also took 5 kills, but it still needs its other parts.
 		assertThat(s.team(1).bullets()).isEqualTo(1);
-		assertThat(s.team(1).tasks().get("sire-chest-day").counts()).containsEntry("Abyssal Sire kills", 50);
+		// Each kill counted once: the compound task's Sire part got none of them, and gets the next.
+		assertThat(s.team(1).tasks()).doesNotContainKey("sire-chest-day");
+		apply(sire);
+		assertThat(s.team(1).tasks().get("sire-chest-day").counts()).containsEntry("Abyssal Sire kills", 1);
+	}
+
+	@Test
+	void aDropGoesToTheMostSpecificTaskFirst() {
+		start();
+		// Worth over 1m, but "a Dragon pickaxe from the Kalphite Queen" names it, so it takes the drop.
+		var pickaxe = new Command.Observe("Bob", loot("Kalphite Queen", drop("Dragon pickaxe", 1, 2_000_000)));
+		apply(pickaxe);
+		assertThat(s.team(1).tasks().get("kq-dragon-pickaxe").completions()).isEqualTo(1);
+		assertThat(s.team(1).tasks()).doesNotContainKey("any-drop-1m");
+		// The pickaxe task is done, so the next one falls through to the broad task.
+		apply(pickaxe);
+		assertThat(s.team(1).tasks().get("any-drop-1m").completions()).isEqualTo(1);
+		assertThat(s.team(1).bullets()).isEqualTo(2);
+	}
+
+	@Test
+	void eachStackOfADropFindsItsOwnTask() {
+		start();
+		apply(new Command.Observe("Bob", loot("Giant Mole", drop("Mole claw", 1, 0), drop("Mole skin", 1, 0))));
+		// The claw goes to the narrower list; the skin only fits the other.
+		assertThat(s.team(1).tasks().get("mole-claws").counts()).containsEntry("Mole claw", 1);
+		assertThat(s.team(1).tasks().get("mole-parts").counts()).containsOnly(Map.entry("Mole skin", 1));
+	}
+
+	@Test
+	void aTieGoesToTheTaskClosestToDone() {
+		start();
+		// A hard casket puts the compound task 1 of 7 along, while "50 Sire kills" is at 0. Both name the Sire alone.
+		apply(new Command.Observe("Bob", new Observation.Clue(ClueTier.HARD, List.of(), null)));
+		apply(new Command.Observe("Bob", new Observation.KillCount("Abyssal Sire", null)));
+		assertThat(s.team(1).tasks().get("sire-chest-day").counts()).containsEntry("Abyssal Sire kills", 1);
+		assertThat(s.team(1).tasks()).doesNotContainKey("sire-50");
+	}
+
+	@Test
+	void aBossPetCountsAsAUniqueOnceThePetTaskIsDone() {
+		start();
+		var olmlet = new Command.Observe("Bob", new Observation.Pet("Olmlet"));
+		apply(olmlet);
+		assertThat(s.team(1).tasks().get("any-raid-pet").completions()).isEqualTo(1);
+		assertThat(s.team(1).tasks()).doesNotContainKey("cox-uniques");
+		apply(olmlet);
+		apply(new Command.Observe("Bob", loot("Chambers of Xeric", drop("Twisted bow", 1, 0))));
+		assertThat(s.team(1).tasks().get("cox-uniques").counts()).containsEntry("Olmlet", 1).containsEntry("Twisted bow", 1);
+		assertThat(s.team(1).tasks().get("cox-uniques").completions()).isEqualTo(1);
+	}
+
+	@Test
+	void aWeightedSourceCountsSeveralTimesOver() {
+		start();
+		apply(new Command.Observe("Bob", loot("Molanisk", drop("Mole claw", 1, 0))));
+		apply(new Command.Observe("Bob", loot("Giant Mole", drop("Mole claw", 1, 0))));
+		assertThat(s.team(1).tasks().get("mole-claws").counts()).containsEntry("Mole claw", 101);
+	}
+
+	@Test
+	void anyOnePartFinishesAnAlternativesTask() {
+		start();
+		var coffin = new Command.Observe("Bob",
+				TestData.loot("Hallowed Sepulchre Grand Coffin", TestData.drop("Coins", 500, 1)));
+		apply(coffin);
+		apply(coffin);
+		assertThat(s.team(1).tasks().get("ring-or-coffins").done()).isZero();
+		assertThat(s.team(1).bullets()).isZero();
+		apply(coffin);
+		assertThat(s.team(1).bullets()).isEqualTo(1);
+		assertThat(s.team(1).tasks().get("ring-or-coffins").counts())
+				.containsEntry("Grand coffins", 3)
+				.doesNotContainEntry("Ring of endurance", 1);
 	}
 
 	@Test

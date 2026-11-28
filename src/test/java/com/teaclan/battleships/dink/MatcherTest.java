@@ -5,12 +5,15 @@ import static com.teaclan.battleships.TestData.drop;
 import static com.teaclan.battleships.TestData.loot;
 import static com.teaclan.battleships.dink.Matcher.contributions;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.groups.Tuple.tuple;
 
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.teaclan.battleships.TestData;
 import com.teaclan.battleships.challenge.ClueTier;
+import com.teaclan.battleships.config.EventConfig;
 import com.teaclan.battleships.dink.Matcher.Contribution;
 
 /** Ported from Tweetea's {@code tests/matcher.rs}, against the same example challenges. */
@@ -73,6 +76,71 @@ class MatcherTest {
 				.containsExactly(new Contribution("Abyssal Sire kills", 1));
 		assertThat(contributions(c, new Observation.Clue(ClueTier.HARD, List.of(), null)))
 				.containsExactly(new Contribution("Hard casket", 1));
+	}
+
+	@Test
+	void alternativesCountUnderThePartName() {
+		var c = criterion("ring-or-coffins");
+		assertThat(contributions(c, loot("Hallowed Sepulchre Grand Coffin", drop("Coins", 500, 1))))
+				.containsExactly(new Contribution("Grand coffins", 1));
+		assertThat(contributions(c, loot("Hallowed Sepulchre Coffin", drop("Coins", 500, 1))))
+				.as("the small coffins are not the grand one").isEmpty();
+	}
+
+	@Test
+	void claimsSayWhichStackAndHowNarrowly() {
+		var drop = loot("Kalphite Queen", drop("Coins", 5_000_000, 1), drop("Dragon pickaxe", 1, 2_000_000));
+		// The pickaxe is the second stack, asked for by item and source.
+		assertThat(Matcher.claims(criterion("kq-dragon-pickaxe"), drop))
+				.containsExactly(new Matcher.Claim(1, 0, 1, new Contribution("Dragon pickaxe", 1)));
+		// "Anything worth 1m" claims both stacks, as broadly as can be.
+		assertThat(Matcher.claims(criterion("any-drop-1m"), drop))
+				.extracting(Matcher.Claim::unit, Matcher.Claim::tier)
+				.containsExactly(tuple(0, 2), tuple(1, 2));
+		// A kill is the whole event.
+		assertThat(Matcher.claims(criterion("sire-50"), new Observation.KillCount("Abyssal Sire", null)))
+				.extracting(Matcher.Claim::unit).containsExactly(Matcher.WHOLE);
+	}
+
+	@Test
+	void aWeightMultipliesOnlyItsSource() {
+		var c = criterion("mole-claws");
+		assertThat(contributions(c, loot("Molanisk", drop("Mole claw", 1, 0))))
+				.containsExactly(new Contribution("Mole claw", 100));
+		assertThat(contributions(c, loot("Giant Mole", drop("Mole claw", 1, 0))))
+				.containsExactly(new Contribution("Mole claw", 1));
+	}
+
+	@Test
+	void theShippedCompoundTasksCountEveryItemInAPart() {
+		var tasks = EventConfig.rules(TestData.SHIPPED_CONFIG).tasks();
+		var rev = tasks.get("revenant-loot").criterion();
+		for (String weapon : List.of("Craw's bow (u)", "Thammaron's sceptre (u)", "Viggora's chainmace (u)"))
+			assertThat(contributions(rev, loot("Revenant knight", drop(weapon, 1, 0))))
+					.containsExactly(new Contribution("Revenant weapon", 1));
+		for (String artefact : List.of("Ancient emblem", "Ancient totem", "Ancient statuette", "Ancient medallion",
+				"Ancient effigy", "Ancient relic"))
+			assertThat(contributions(rev, loot("Revenant imp", drop(artefact, 1, 0))))
+					.containsExactly(new Contribution("Ancient artefacts", 1));
+
+		var limbs = tasks.get("dragon-limbs-lump-or-metal-slice").criterion();
+		for (String part : List.of("Dragon limbs", "Dragon metal lump", "Dragon metal slice"))
+			assertThat(contributions(limbs, loot("Rune dragon", drop(part, 1, 0))))
+					.as("the kill counts towards the 400 too")
+					.contains(new Contribution("Dragon limbs, lump or slice", 1));
+		assertThat(contributions(limbs, loot("Adamant dragon", drop("Dragon bones", 1, 0))))
+				.containsExactly(new Contribution("Adamant or rune dragon kills", 1));
+
+		var gg = tasks.get("grotesque-guardians-unique").criterion();
+		for (String unique : List.of("Granite hammer", "Granite gloves", "Granite ring", "Black tourmaline core",
+				"Jar of stone"))
+			assertThat(contributions(gg, loot("Dusk", drop(unique, 1, 0))))
+					.containsExactly(new Contribution("Grotesque Guardians unique", 1));
+		assertThat(contributions(gg, new Observation.Pet("Noon")))
+				.containsExactly(new Contribution("Grotesque Guardians unique", 1));
+		assertThat(contributions(gg, loot("Dusk", drop("Granite dust", 500, 0))))
+				.containsExactly(new Contribution("Granite dust", 500));
+		assertThat(contributions(gg, loot("Mad Angel", drop("Granite dust", 500, 0)))).isEmpty();
 	}
 
 	private static Observation elite(Drop... items) {

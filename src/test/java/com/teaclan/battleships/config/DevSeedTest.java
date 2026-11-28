@@ -39,7 +39,7 @@ class DevSeedTest {
 	@Test
 	void theSeededGameIsMidway() {
 		assertThat(game.read(GameState::phase)).isEqualTo(GameState.Phase.RUNNING);
-		// Red: 5 tasks done (one by an admin), 3 shots. Blue: 4 done (one drop counted twice), 3 shots.
+		// Red: 5 tasks done (one by an admin), 3 shots. Blue: 4 done, 3 shots.
 		assertThat(count(s -> s.team(0).bulletsEarned())).isEqualTo(5);
 		assertThat(count(s -> s.team(0).bullets())).isEqualTo(2);
 		assertThat(count(s -> s.team(1).bulletsEarned())).isEqualTo(4);
@@ -49,12 +49,12 @@ class DevSeedTest {
 		assertThat(count(s -> s.team(1).shipsSunk(s))).isEqualTo(1);
 		// Some tasks are part done.
 		assertThat(count(s -> s.team(0).tasks().get("zulrah-uniques").completions())).isEqualTo(1);
-		assertThat(count(s -> s.team(0).tasks().get("odium-ward").done())).isEqualTo(1);
-		// The shipped shop affords every sample purchase: a sonar, a shield and a plunder.
+		assertThat(count(s -> s.team(0).tasks().get("ward-shards").done())).isEqualTo(1);
+		// The shipped shop affords every sample purchase: a sonar, a shield and a snow blind.
 		List<String> bought = game.read(s -> s.ledger().stream()
 				.filter(e -> e.kind().equals("bought"))
 				.map(e -> e.item().key())
 				.toList());
-		assertThat(bought).containsExactly("sonar", "shield", "plunder");
+		assertThat(bought).containsExactly("sonar", "shield", "snow_blind");
 	}
 }

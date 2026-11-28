@@ -3,11 +3,12 @@
     {
       "id": "unsired",
       "name": "Unsired",
-      "description": "Get 2 Unsired",
-      "est_hours": 10.0,
+      "category": "Slayer",
+      "description": "Get 4 Unsired",
+      "est_hours": 32.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Unsired.png",
       "criterion": {
@@ -24,17 +25,18 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 4
       }
     },
     {
       "id": "tormented-synapse",
-      "name": "Tormented synapse",
-      "description": "Get a Synapse",
-      "est_hours": 10.0,
+      "name": "Tormented Demon uniques",
+      "category": "Slayer",
+      "description": "Get 3 Tormented Demon uniques",
+      "est_hours": 25.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Tormented_synapse.png",
       "criterion": {
@@ -44,20 +46,29 @@
           "items": [
             {
               "name": "Tormented synapse",
-              "sources": "any"
+              "sources": [
+                "Tormented Demon"
+              ]
+            },
+            {
+              "name": "Burning claw",
+              "sources": [
+                "Tormented Demon"
+              ]
             }
           ]
         }
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 3
       }
     },
     {
       "id": "sunfire-armour",
       "name": "Sunfire armour",
-      "description": "Get any Sunfire piece",
+      "category": "Bosses",
+      "description": "Get any Sunfire armour piece",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -92,7 +103,8 @@
     {
       "id": "ralos-or-echo-crystal",
       "name": "Ralos or echo crystal",
-      "description": "Get a Tonalztics of Ralos or an Echo Crystal",
+      "category": "Bosses",
+      "description": "Get one of these",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -123,11 +135,12 @@
     {
       "id": "yama-uniques",
       "name": "Yama uniques",
-      "description": "Get 4 Yama uniques or Forgotten Lockboxes",
-      "est_hours": 10.0,
+      "category": "Bosses",
+      "description": "Get 6 Yama uniques",
+      "est_hours": 15.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-8"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Soulflame_horn.png",
       "criterion": {
@@ -156,17 +169,21 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Yami"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 4
+        "n": 6
       }
     },
     {
       "id": "oathplate-shards",
       "name": "Oathplate shards",
-      "description": "Get 70 Oathplate Shards from Yama",
+      "category": "Bosses",
+      "description": "Get 70 Oathplate shards",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -193,6 +210,7 @@
     {
       "id": "zulrah-uniques",
       "name": "Zulrah uniques",
+      "category": "Bosses",
       "description": "Get 2 Zulrah uniques",
       "est_hours": 10.0,
       "tags": [
@@ -236,7 +254,10 @@
               ]
             }
           ]
-        }
+        },
+        "pets": [
+          "Pet Snakeling"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -246,6 +267,7 @@
     {
       "id": "doom-unique",
       "name": "Doom unique",
+      "category": "Bosses",
       "description": "Get 1 Doom unique",
       "est_hours": 10.0,
       "tags": [
@@ -271,7 +293,10 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Dom"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -280,34 +305,67 @@
     },
     {
       "id": "hallowfell",
-      "name": "Hallowfell",
-      "description": "Get 2 Hallowfell",
-      "est_hours": 6.0,
+      "name": "Hallowfell and granite dust",
+      "category": "Bosses",
+      "description": "Get 2 Hallowfell and 7,500 Granite dust from the Mad Angel",
+      "est_hours": 12.0,
       "tags": [
         "loot",
-        "tier-3"
+        "tier-6"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Hallowfell.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Hallowfell",
-              "sources": "any"
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Hallowfell",
+            "n": 2,
+            "icon": "https://oldschool.runescape.wiki/images/Hallowfell.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Hallowfell",
+                    "sources": [
+                      "Mad Angel"
+                    ]
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Granite dust",
+            "n": 7500,
+            "icon": "https://oldschool.runescape.wiki/images/Granite_dust.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Granite dust",
+                    "sources": [
+                      "Mad Angel"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
-        "n": 2
+        "kind": "each",
+        "n": 1
       }
     },
     {
       "id": "toa-unique",
       "name": "ToA unique",
+      "category": "Raids",
       "description": "Get 1 ToA unique",
       "est_hours": 12.0,
       "tags": [
@@ -349,7 +407,10 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Tumeken's guardian"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -359,6 +420,7 @@
     {
       "id": "demonic-gorilla-uniques",
       "name": "Demonic gorilla uniques",
+      "category": "Slayer",
       "description": "Get 5 Demonic Gorilla uniques",
       "est_hours": 10.0,
       "tags": [
@@ -406,6 +468,7 @@
     {
       "id": "zenyte-shards",
       "name": "Zenyte shards",
+      "category": "Slayer",
       "description": "Get 2 Zenyte Shards",
       "est_hours": 10.0,
       "tags": [
@@ -433,6 +496,7 @@
     {
       "id": "pharaoh-s-sceptre",
       "name": "Pharaoh's sceptre",
+      "category": "Skilling",
       "description": "Get a Pharaoh's Sceptre",
       "est_hours": 4.0,
       "tags": [
@@ -464,6 +528,7 @@
     {
       "id": "dagannoth-rings",
       "name": "Dagannoth rings",
+      "category": "Bosses",
       "description": "Get 5 DKS Rings",
       "est_hours": 6.0,
       "tags": [
@@ -503,6 +568,7 @@
     {
       "id": "tob-unique",
       "name": "ToB unique",
+      "category": "Raids",
       "description": "Get 1 ToB unique",
       "est_hours": 10.0,
       "tags": [
@@ -544,7 +610,10 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Lil' Zik"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -554,6 +623,7 @@
     {
       "id": "cox-unique",
       "name": "CoX unique",
+      "category": "Raids",
       "description": "Get 1 CoX unique",
       "est_hours": 10.0,
       "tags": [
@@ -615,7 +685,10 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Olmlet"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -624,12 +697,13 @@
     },
     {
       "id": "hueycoatl-unique",
-      "name": "Hueycoatl unique",
-      "description": "Get 1 Huey unique",
-      "est_hours": 6.0,
+      "name": "Hueycoatl uniques",
+      "category": "Bosses",
+      "description": "Get 5 Hueycoatl uniques",
+      "est_hours": 4.0,
       "tags": [
         "loot",
-        "tier-3"
+        "tier-2"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Dragon_hunter_wand.png",
       "criterion": {
@@ -650,21 +724,25 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Huberte"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 5
       }
     },
     {
       "id": "gauntlet-seeds",
       "name": "Gauntlet seeds",
-      "description": "Get 2 Gauntlet Seeds",
-      "est_hours": 8.0,
+      "category": "Bosses",
+      "description": "Get 4 Gauntlet seeds",
+      "est_hours": 13.0,
       "tags": [
         "loot",
-        "tier-4"
+        "tier-7"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Crystal_armour_seed.png",
       "criterion": {
@@ -689,64 +767,218 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 4
       }
     },
     {
-      "id": "revenant-artefacts",
-      "name": "Revenant artefacts",
-      "description": "Get 2 Revenant Ancient Artefacts",
+      "id": "revenant-loot",
+      "name": "Revenant weapon or artefacts",
+      "category": "Wilderness",
+      "description": "Get a revenant weapon, or 2 ancient artefacts",
       "est_hours": 10.0,
       "tags": [
         "loot",
         "tier-5"
       ],
-      "icon": "https://oldschool.runescape.wiki/images/Ancient_relic.png",
+      "icon": "https://oldschool.runescape.wiki/images/Viggora%27s_chainmace_%28u%29.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Ancient emblem",
-              "sources": "any"
-            },
-            {
-              "name": "Ancient totem",
-              "sources": "any"
-            },
-            {
-              "name": "Ancient statuette",
-              "sources": "any"
-            },
-            {
-              "name": "Ancient medallion",
-              "sources": "any"
-            },
-            {
-              "name": "Ancient effigy",
-              "sources": "any"
-            },
-            {
-              "name": "Ancient relic",
-              "sources": "any"
+        "kind": "any",
+        "parts": [
+          {
+            "name": "Revenant weapon",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Craw%27s_bow_%28u%29.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Craw's bow (u)",
+                    "sources": [
+                      "Revenant imp",
+                      "Revenant goblin",
+                      "Revenant pyrefiend",
+                      "Revenant hobgoblin",
+                      "Revenant cyclops",
+                      "Revenant hellhound",
+                      "Revenant demon",
+                      "Revenant ork",
+                      "Revenant dark beast",
+                      "Revenant knight",
+                      "Revenant dragon",
+                      "Revenant maledictus"
+                    ]
+                  },
+                  {
+                    "name": "Thammaron's sceptre (u)",
+                    "sources": [
+                      "Revenant imp",
+                      "Revenant goblin",
+                      "Revenant pyrefiend",
+                      "Revenant hobgoblin",
+                      "Revenant cyclops",
+                      "Revenant hellhound",
+                      "Revenant demon",
+                      "Revenant ork",
+                      "Revenant dark beast",
+                      "Revenant knight",
+                      "Revenant dragon",
+                      "Revenant maledictus"
+                    ]
+                  },
+                  {
+                    "name": "Viggora's chainmace (u)",
+                    "sources": [
+                      "Revenant imp",
+                      "Revenant goblin",
+                      "Revenant pyrefiend",
+                      "Revenant hobgoblin",
+                      "Revenant cyclops",
+                      "Revenant hellhound",
+                      "Revenant demon",
+                      "Revenant ork",
+                      "Revenant dark beast",
+                      "Revenant knight",
+                      "Revenant dragon",
+                      "Revenant maledictus"
+                    ]
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Ancient artefacts",
+            "n": 2,
+            "icon": "https://oldschool.runescape.wiki/images/Ancient_relic.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Ancient emblem",
+                    "sources": [
+                      "Revenant imp",
+                      "Revenant goblin",
+                      "Revenant pyrefiend",
+                      "Revenant hobgoblin",
+                      "Revenant cyclops",
+                      "Revenant hellhound",
+                      "Revenant demon",
+                      "Revenant ork",
+                      "Revenant dark beast",
+                      "Revenant knight",
+                      "Revenant dragon",
+                      "Revenant maledictus"
+                    ]
+                  },
+                  {
+                    "name": "Ancient totem",
+                    "sources": [
+                      "Revenant imp",
+                      "Revenant goblin",
+                      "Revenant pyrefiend",
+                      "Revenant hobgoblin",
+                      "Revenant cyclops",
+                      "Revenant hellhound",
+                      "Revenant demon",
+                      "Revenant ork",
+                      "Revenant dark beast",
+                      "Revenant knight",
+                      "Revenant dragon",
+                      "Revenant maledictus"
+                    ]
+                  },
+                  {
+                    "name": "Ancient statuette",
+                    "sources": [
+                      "Revenant imp",
+                      "Revenant goblin",
+                      "Revenant pyrefiend",
+                      "Revenant hobgoblin",
+                      "Revenant cyclops",
+                      "Revenant hellhound",
+                      "Revenant demon",
+                      "Revenant ork",
+                      "Revenant dark beast",
+                      "Revenant knight",
+                      "Revenant dragon",
+                      "Revenant maledictus"
+                    ]
+                  },
+                  {
+                    "name": "Ancient medallion",
+                    "sources": [
+                      "Revenant imp",
+                      "Revenant goblin",
+                      "Revenant pyrefiend",
+                      "Revenant hobgoblin",
+                      "Revenant cyclops",
+                      "Revenant hellhound",
+                      "Revenant demon",
+                      "Revenant ork",
+                      "Revenant dark beast",
+                      "Revenant knight",
+                      "Revenant dragon",
+                      "Revenant maledictus"
+                    ]
+                  },
+                  {
+                    "name": "Ancient effigy",
+                    "sources": [
+                      "Revenant imp",
+                      "Revenant goblin",
+                      "Revenant pyrefiend",
+                      "Revenant hobgoblin",
+                      "Revenant cyclops",
+                      "Revenant hellhound",
+                      "Revenant demon",
+                      "Revenant ork",
+                      "Revenant dark beast",
+                      "Revenant knight",
+                      "Revenant dragon",
+                      "Revenant maledictus"
+                    ]
+                  },
+                  {
+                    "name": "Ancient relic",
+                    "sources": [
+                      "Revenant imp",
+                      "Revenant goblin",
+                      "Revenant pyrefiend",
+                      "Revenant hobgoblin",
+                      "Revenant cyclops",
+                      "Revenant hellhound",
+                      "Revenant demon",
+                      "Revenant ork",
+                      "Revenant dark beast",
+                      "Revenant knight",
+                      "Revenant dragon",
+                      "Revenant maledictus"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
-        "n": 2
+        "kind": "each",
+        "n": 1
       }
     },
     {
       "id": "nightmare-unique",
-      "name": "Nightmare unique",
-      "description": "Get 1 Nightmare unique",
-      "est_hours": 10.0,
+      "name": "Nightmare uniques",
+      "category": "Bosses",
+      "description": "Get 2 Nightmare uniques",
+      "est_hours": 20.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Inquisitor%27s_great_helm.png",
       "criterion": {
@@ -787,17 +1019,21 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Little Nightmare"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "mole-claws",
       "name": "Mole claws",
-      "description": "Get 777 Mole Claws",
+      "category": "Bosses",
+      "description": "Get 777 Mole claws. Not every claw weighs the same",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -811,7 +1047,10 @@
           "items": [
             {
               "name": "Mole claw",
-              "sources": "any"
+              "sources": "any",
+              "weights": {
+                "Molanisk": 100
+              }
             }
           ]
         }
@@ -824,11 +1063,12 @@
     {
       "id": "moons-of-peril-uniques",
       "name": "Moons of Peril uniques",
-      "description": "Get 4 Moons of Peril uniques",
-      "est_hours": 8.0,
+      "category": "Bosses",
+      "description": "Get 10 Moons of Peril uniques",
+      "est_hours": 20.0,
       "tags": [
         "loot",
-        "tier-4"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Blood_moon_chestplate.png",
       "criterion": {
@@ -889,95 +1129,167 @@
       },
       "goal": {
         "kind": "total",
-        "n": 4
+        "n": 10
       }
     },
     {
       "id": "dragon-limbs-lump-or-metal-slice",
-      "name": "Dragon limbs, lump, or metal slice",
-      "description": "Get a Dragon Limb, Metal Lump or Dragon Metal Slice",
-      "est_hours": 14.0,
+      "name": "Dragon limbs, lump, slice or 400 dragons",
+      "category": "Misc",
+      "description": "Get Dragon limbs, a lump or a slice, or kill 400 adamant or rune dragons",
+      "est_hours": 16.0,
       "tags": [
         "loot",
         "tier-7"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Dragon_limbs.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Dragon limbs",
-              "sources": "any"
-            },
-            {
-              "name": "Dragon metal lump",
-              "sources": "any"
-            },
-            {
-              "name": "Dragon metal slice",
-              "sources": "any"
+        "kind": "any",
+        "parts": [
+          {
+            "name": "Dragon limbs, lump or slice",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Dragon_limbs.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Dragon limbs",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Dragon metal lump",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Dragon metal slice",
+                    "sources": "any"
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Adamant or rune dragon kills",
+            "n": 400,
+            "icon": "https://oldschool.runescape.wiki/images/Dragon_metal_slice.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Adamant dragon",
+                  "Rune dragon"
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
+        "kind": "each",
         "n": 1
       }
     },
     {
       "id": "grotesque-guardians-unique",
-      "name": "Grotesque Guardians unique",
-      "description": "Get any Grotesque Guardians unique",
-      "est_hours": 4.0,
+      "name": "Grotesque Guardians unique and granite dust",
+      "category": "Slayer",
+      "description": "Get a Grotesque Guardians unique and 15,000 Granite dust",
+      "est_hours": 12.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-6"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Granite_hammer.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Granite hammer",
-              "sources": "any"
-            },
-            {
-              "name": "Granite gloves",
-              "sources": "any"
-            },
-            {
-              "name": "Granite ring",
-              "sources": "any"
-            },
-            {
-              "name": "Black tourmaline core",
-              "sources": "any"
-            },
-            {
-              "name": "Jar of Stone",
-              "sources": "any"
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Grotesque Guardians unique",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Noon.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Granite hammer",
+                    "sources": [
+                      "Dusk"
+                    ]
+                  },
+                  {
+                    "name": "Granite gloves",
+                    "sources": [
+                      "Dusk"
+                    ]
+                  },
+                  {
+                    "name": "Granite ring",
+                    "sources": [
+                      "Dusk"
+                    ]
+                  },
+                  {
+                    "name": "Black tourmaline core",
+                    "sources": [
+                      "Dusk"
+                    ]
+                  },
+                  {
+                    "name": "Jar of Stone",
+                    "sources": [
+                      "Dusk"
+                    ]
+                  }
+                ]
+              },
+              "pets": [
+                "Noon"
+              ]
             }
-          ]
-        }
+          },
+          {
+            "name": "Granite dust",
+            "n": 15000,
+            "icon": "https://oldschool.runescape.wiki/images/Granite_dust.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Granite dust",
+                    "sources": [
+                      "Dusk"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
+        "kind": "each",
         "n": 1
       }
     },
     {
-      "id": "odium-ward",
-      "name": "Odium ward",
-      "description": "Get all 3 Odium Shards",
-      "est_hours": 10.0,
+      "id": "ward-shards",
+      "name": "Ward shards",
+      "category": "Wilderness",
+      "description": "Get any 3 Odium or Malediction shards",
+      "est_hours": 5.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-3"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Odium_shard_1.png",
       "criterion": {
@@ -987,81 +1299,51 @@
           "items": [
             {
               "name": "Odium shard 1",
-              "sources": "any"
+              "sources": [
+                "Chaos Fanatic",
+                "Crazy archaeologist",
+                "Scorpia"
+              ]
             },
             {
               "name": "Odium shard 2",
-              "sources": "any"
+              "sources": [
+                "Chaos Fanatic",
+                "Crazy archaeologist",
+                "Scorpia"
+              ]
             },
             {
               "name": "Odium shard 3",
-              "sources": "any"
-            }
-          ]
-        }
-      },
-      "goal": {
-        "kind": "each",
-        "n": 1
-      }
-    },
-    {
-      "id": "malediction-ward",
-      "name": "Malediction ward",
-      "description": "Get all 3 Malediction Shards",
-      "est_hours": 10.0,
-      "tags": [
-        "loot",
-        "tier-5"
-      ],
-      "icon": "https://oldschool.runescape.wiki/images/Malediction_shard_2.png",
-      "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
+              "sources": [
+                "Chaos Fanatic",
+                "Crazy archaeologist",
+                "Scorpia"
+              ]
+            },
             {
               "name": "Malediction shard 1",
-              "sources": "any"
+              "sources": [
+                "Chaos Fanatic",
+                "Crazy archaeologist",
+                "Scorpia"
+              ]
             },
             {
               "name": "Malediction shard 2",
-              "sources": "any"
+              "sources": [
+                "Chaos Fanatic",
+                "Crazy archaeologist",
+                "Scorpia"
+              ]
             },
             {
               "name": "Malediction shard 3",
-              "sources": "any"
-            }
-          ]
-        }
-      },
-      "goal": {
-        "kind": "each",
-        "n": 1
-      }
-    },
-    {
-      "id": "black-masks",
-      "name": "Black masks",
-      "description": "Get 3 Black Masks",
-      "est_hours": 4.0,
-      "tags": [
-        "loot",
-        "tier-2"
-      ],
-      "icon": "https://oldschool.runescape.wiki/images/Black_mask_%2810%29.png",
-      "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Black mask (10)",
-              "sources": "any"
-            },
-            {
-              "name": "Black mask",
-              "sources": "any"
+              "sources": [
+                "Chaos Fanatic",
+                "Crazy archaeologist",
+                "Scorpia"
+              ]
             }
           ]
         }
@@ -1072,35 +1354,126 @@
       }
     },
     {
-      "id": "cursed-amulets",
-      "name": "Cursed amulets",
-      "description": "Get 100 Cursed Amulets of Magic",
-      "est_hours": 4.0,
+      "id": "slayer-uniques",
+      "name": "Slayer uniques",
+      "category": "Slayer",
+      "description": "Get 3 slayer uniques",
+      "est_hours": 10.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-5"
       ],
-      "icon": "https://oldschool.runescape.wiki/images/Cursed_amulet_of_magic.png",
+      "icon": "https://oldschool.runescape.wiki/images/Abyssal_whip.png",
       "criterion": {
         "kind": "loot",
         "filter": {
           "by": "items",
           "items": [
             {
-              "name": "Cursed amulet of magic",
-              "sources": "any"
+              "name": "Abyssal whip",
+              "sources": [
+                "Abyssal demon",
+                "Greater abyssal demon"
+              ]
+            },
+            {
+              "name": "Black mask (10)",
+              "sources": [
+                "Cave horror",
+                "Cave abomination"
+              ]
+            },
+            {
+              "name": "Black mask",
+              "sources": [
+                "Cave horror",
+                "Cave abomination"
+              ]
+            },
+            {
+              "name": "Granite maul",
+              "sources": [
+                "Gargoyle",
+                "Marble gargoyle"
+              ]
+            },
+            {
+              "name": "Dark bow",
+              "sources": [
+                "Dark beast",
+                "Night beast"
+              ]
+            },
+            {
+              "name": "Brine sabre",
+              "sources": [
+                "Brine rat"
+              ]
+            },
+            {
+              "name": "Warped sceptre (uncharged)",
+              "sources": [
+                "Warped Terrorbird",
+                "Warped Tortoise",
+                "Mutated Terrorbird",
+                "Mutated Tortoise"
+              ]
+            },
+            {
+              "name": "Drake's tooth",
+              "sources": [
+                "Drake",
+                "Guardian Drake"
+              ]
+            },
+            {
+              "name": "Drake's claw",
+              "sources": [
+                "Drake",
+                "Guardian Drake"
+              ]
+            },
+            {
+              "name": "Abyssal dagger",
+              "sources": [
+                "Abyssal demon",
+                "Greater abyssal demon"
+              ]
+            },
+            {
+              "name": "Aquanite tendon",
+              "sources": [
+                "Aquanite",
+                "Elder aquanite"
+              ]
+            },
+            {
+              "name": "Antler guard",
+              "sources": [
+                "Mature custodian stalker",
+                "Elder custodian stalker",
+                "Ancient Custodian"
+              ]
+            },
+            {
+              "name": "Leaf-bladed battleaxe",
+              "sources": [
+                "Kurask",
+                "King kurask"
+              ]
             }
           ]
         }
       },
       "goal": {
         "kind": "total",
-        "n": 100
+        "n": 3
       }
     },
     {
       "id": "kbd-heads",
       "name": "KBD heads",
+      "category": "Bosses",
       "description": "Get 2 KBD Heads",
       "est_hours": 8.0,
       "tags": [
@@ -1128,11 +1501,12 @@
     {
       "id": "awakener-s-orbs",
       "name": "Awakener's orbs",
-      "description": "Get 7 Awakener's Orbs",
-      "est_hours": 10.0,
+      "category": "Bosses",
+      "description": "Get 10 Awakener's Orbs",
+      "est_hours": 14.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-7"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Awakener%27s_orb.png",
       "criterion": {
@@ -1149,17 +1523,18 @@
       },
       "goal": {
         "kind": "total",
-        "n": 7
+        "n": 10
       }
     },
     {
       "id": "any-quartz",
-      "name": "Any quartz",
-      "description": "Get any Quartz",
-      "est_hours": 6.0,
+      "name": "Quartz",
+      "category": "Bosses",
+      "description": "Get any 2 Quartz",
+      "est_hours": 11.0,
       "tags": [
         "loot",
-        "tier-3"
+        "tier-6"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Ice_quartz.png",
       "criterion": {
@@ -1188,17 +1563,18 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "dt2-vestige",
       "name": "DT2 vestige",
-      "description": "Get a Gold Ring or a Vestige from a DT2 boss",
-      "est_hours": 10.0,
+      "category": "Bosses",
+      "description": "Get a DT2 vestige, or a gold ring on the way to one",
+      "est_hours": 6.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-3"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Gold_ring.png",
       "criterion": {
@@ -1221,6 +1597,15 @@
             {
               "name": "Bellator vestige",
               "sources": "any"
+            },
+            {
+              "name": "Gold ring",
+              "sources": [
+                "Duke Sucellus",
+                "The Leviathan",
+                "The Whisperer",
+                "Vardorvis"
+              ]
             }
           ]
         }
@@ -1231,9 +1616,10 @@
       }
     },
     {
-      "id": "hydra-unique",
-      "name": "Hydra unique",
-      "description": "Get Hydra Leather or a Hydra Claw",
+      "id": "slayer-rarities",
+      "name": "Slayer rarity",
+      "category": "Slayer",
+      "description": "Get a slayer rarity",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -1246,11 +1632,30 @@
           "by": "items",
           "items": [
             {
+              "name": "Hydra's claw",
+              "sources": [
+                "Alchemical Hydra"
+              ]
+            },
+            {
               "name": "Hydra leather",
+              "sources": [
+                "Alchemical Hydra"
+              ]
+            },
+            {
+              "name": "Basilisk jaw",
+              "sources": [
+                "Basilisk Knight",
+                "Basilisk Sentinel"
+              ]
+            },
+            {
+              "name": "Imbued heart",
               "sources": "any"
             },
             {
-              "name": "Hydra's claw",
+              "name": "Eternal gem",
               "sources": "any"
             }
           ]
@@ -1264,11 +1669,12 @@
     {
       "id": "glacial-temotli",
       "name": "Glacial temotli",
-      "description": "Get 3 Glacial Temotli from Amoxliatl",
-      "est_hours": 4.0,
+      "category": "Bosses",
+      "description": "Get 5 Glacial temotli",
+      "est_hours": 8.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-4"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Glacial_temotli.png",
       "criterion": {
@@ -1278,19 +1684,22 @@
           "items": [
             {
               "name": "Glacial temotli",
-              "sources": "any"
+              "sources": [
+                "Amoxliatl"
+              ]
             }
           ]
         }
       },
       "goal": {
         "kind": "total",
-        "n": 3
+        "n": 5
       }
     },
     {
       "id": "noxious-halberd-piece",
       "name": "Noxious halberd piece",
+      "category": "Slayer",
       "description": "Get any Nox Hally piece",
       "est_hours": 6.0,
       "tags": [
@@ -1326,11 +1735,12 @@
     {
       "id": "barrows-uniques",
       "name": "Barrows uniques",
-      "description": "Get 3 Barrows uniques",
-      "est_hours": 18.0,
+      "category": "Bosses",
+      "description": "Get 10 Barrows uniques",
+      "est_hours": 8.0,
       "tags": [
         "loot",
-        "tier-9"
+        "tier-4"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Guthan%27s_platebody.png",
       "criterion": {
@@ -1439,40 +1849,70 @@
       },
       "goal": {
         "kind": "total",
-        "n": 3
+        "n": 10
       }
     },
     {
       "id": "cow-slippers",
-      "name": "Cow slippers",
-      "description": "Get 5 Cow Slippers",
-      "est_hours": 4.0,
-      "tags": [
-        "loot",
-        "tier-2"
+      "name": "Blizzard",
+      "category": "Clues",
+      "description": "Open a master casket there, then get 5 Cow slippers",
+      "riddles": [
+        "That's no place for a cow!"
       ],
-      "icon": "https://oldschool.runescape.wiki/images/Cow_slippers_%281%29.png",
+      "est_hours": 16.0,
+      "tags": [
+        "clue",
+        "tier-8"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(master).png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Cow slippers",
-              "sources": "any"
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Master casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28master%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "master",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  10288
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Cow slippers",
+            "n": 5,
+            "icon": "https://oldschool.runescape.wiki/images/Cow_slippers_%281%29.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Cow slippers",
+                    "sources": "any"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
-        "n": 5
+        "kind": "each",
+        "n": 1
       }
     },
     {
       "id": "bryophyta-or-obor",
-      "name": "Bryophyta or Obor",
-      "description": "Get Bryophyta's Essence or a Hill Giant Club",
+      "name": "Bryophyta, Obor or 3,000 giants",
+      "category": "Bosses",
+      "description": "Get Bryophyta's essence or a Hill giant club, or kill 3,000 Hill or Moss giants",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -1480,36 +1920,64 @@
       ],
       "icon": "https://oldschool.runescape.wiki/images/Bryophyta%27s_essence.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Bryophyta's essence",
-              "sources": "any"
-            },
-            {
-              "name": "Hill giant club",
-              "sources": "any"
+        "kind": "any",
+        "parts": [
+          {
+            "name": "Bryophyta's essence or Hill giant club",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Bryophyta%27s_essence.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Bryophyta's essence",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Hill giant club",
+                    "sources": "any"
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Hill or Moss giant kills",
+            "n": 3000,
+            "icon": "https://oldschool.runescape.wiki/images/Hill_giant_club.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Hill Giant",
+                  "Moss giant"
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
+        "kind": "each",
         "n": 1
       }
     },
     {
-      "id": "callisto-uniques",
-      "name": "Callisto uniques",
-      "description": "Get 3 uniques from Artio/Callisto",
-      "est_hours": 10.0,
+      "id": "wilderness-boss-uniques",
+      "name": "Wilderness boss uniques",
+      "category": "Wilderness",
+      "description": "Get 3 wilderness boss uniques",
+      "est_hours": 15.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-8"
       ],
-      "icon": "https://oldschool.runescape.wiki/images/Voidwaker_hilt.png",
+      "icon": "https://oldschool.runescape.wiki/images/Voidwaker.png",
       "criterion": {
         "kind": "loot",
         "filter": {
@@ -1517,88 +1985,110 @@
           "items": [
             {
               "name": "Voidwaker hilt",
-              "sources": "any"
+              "sources": [
+                "Callisto",
+                "Artio",
+                "Venenatis",
+                "Spindel",
+                "Vet'ion",
+                "Calvar'ion"
+              ]
+            },
+            {
+              "name": "Voidwaker gem",
+              "sources": [
+                "Callisto",
+                "Artio",
+                "Venenatis",
+                "Spindel",
+                "Vet'ion",
+                "Calvar'ion"
+              ]
+            },
+            {
+              "name": "Voidwaker blade",
+              "sources": [
+                "Callisto",
+                "Artio",
+                "Venenatis",
+                "Spindel",
+                "Vet'ion",
+                "Calvar'ion"
+              ]
             },
             {
               "name": "Tyrannical ring",
-              "sources": "any"
-            },
-            {
-              "name": "Claws of Callisto",
-              "sources": "any"
-            }
-          ]
-        }
-      },
-      "goal": {
-        "kind": "total",
-        "n": 3
-      }
-    },
-    {
-      "id": "venenatis-uniques",
-      "name": "Venenatis uniques",
-      "description": "Get 3 uniques from Venenatis/Spindel",
-      "est_hours": 10.0,
-      "tags": [
-        "loot",
-        "tier-5"
-      ],
-      "icon": "https://oldschool.runescape.wiki/images/Voidwaker_gem.png",
-      "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Voidwaker gem",
-              "sources": "any"
+              "sources": [
+                "Callisto",
+                "Artio",
+                "Venenatis",
+                "Spindel",
+                "Vet'ion",
+                "Calvar'ion"
+              ]
             },
             {
               "name": "Treasonous ring",
-              "sources": "any"
-            },
-            {
-              "name": "Fangs of Venenatis",
-              "sources": "any"
-            }
-          ]
-        }
-      },
-      "goal": {
-        "kind": "total",
-        "n": 3
-      }
-    },
-    {
-      "id": "vet-ion-uniques",
-      "name": "Vet'ion uniques",
-      "description": "Get 3 uniques from Vet'ion/Calvar'ion",
-      "est_hours": 10.0,
-      "tags": [
-        "loot",
-        "tier-5"
-      ],
-      "icon": "https://oldschool.runescape.wiki/images/Voidwaker_blade.png",
-      "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Voidwaker blade",
-              "sources": "any"
+              "sources": [
+                "Callisto",
+                "Artio",
+                "Venenatis",
+                "Spindel",
+                "Vet'ion",
+                "Calvar'ion"
+              ]
             },
             {
               "name": "Ring of the gods",
-              "sources": "any"
+              "sources": [
+                "Callisto",
+                "Artio",
+                "Venenatis",
+                "Spindel",
+                "Vet'ion",
+                "Calvar'ion"
+              ]
+            },
+            {
+              "name": "Claws of Callisto",
+              "sources": [
+                "Callisto",
+                "Artio",
+                "Venenatis",
+                "Spindel",
+                "Vet'ion",
+                "Calvar'ion"
+              ]
+            },
+            {
+              "name": "Fangs of Venenatis",
+              "sources": [
+                "Callisto",
+                "Artio",
+                "Venenatis",
+                "Spindel",
+                "Vet'ion",
+                "Calvar'ion"
+              ]
             },
             {
               "name": "Skull of Vet'ion",
-              "sources": "any"
+              "sources": [
+                "Callisto",
+                "Artio",
+                "Venenatis",
+                "Spindel",
+                "Vet'ion",
+                "Calvar'ion"
+              ]
             }
           ]
-        }
+        },
+        "pets": [
+          "Callisto cub",
+          "Venenatis spiderling",
+          "Vet'ion Jr."
+        ]
       },
       "goal": {
         "kind": "total",
@@ -1608,6 +2098,7 @@
     {
       "id": "cerberus-crystal",
       "name": "Cerberus crystal",
+      "category": "Slayer",
       "description": "Get any Cerberus Crystal",
       "est_hours": 10.0,
       "tags": [
@@ -1641,9 +2132,10 @@
       }
     },
     {
-      "id": "chaos-elemental-pet",
-      "name": "Chaos Elemental pet",
-      "description": "Get the Chaos Elemental pet",
+      "id": "any-boss-pet",
+      "name": "Any boss pet",
+      "category": "Bosses",
+      "description": "Get any boss pet. Pick your grind",
       "est_hours": 10.0,
       "tags": [
         "pet",
@@ -1653,7 +2145,61 @@
       "criterion": {
         "kind": "pet",
         "pets": [
-          "Pet Chaos Elemental"
+          "Abyssal orphan",
+          "Aggy",
+          "Baby Mole",
+          "Baron",
+          "Beef",
+          "Bran",
+          "Butch",
+          "Callisto cub",
+          "Dom",
+          "Gull",
+          "Hellpuppy",
+          "Huberte",
+          "Ikkle Hydra",
+          "Jal-Nib-Rek",
+          "Kalphite Princess",
+          "Lil' Zik",
+          "Lil'viathan",
+          "Little Nightmare",
+          "Maggot marquess",
+          "Moxi",
+          "Muphin",
+          "Nexling",
+          "Nid",
+          "Noon",
+          "Olmlet",
+          "Orion",
+          "Pet chaos elemental",
+          "Pet Dagannoth Prime",
+          "Pet Dagannoth Rex",
+          "Pet Dagannoth Supreme",
+          "Pet dark core",
+          "Pet General Graardor",
+          "Pet K'ril Tsutsaroth",
+          "Pet Kraken",
+          "Pet Kree'arra",
+          "Pet Smoke Devil",
+          "Pet Snakeling",
+          "Pet Zilyana",
+          "Phoenix",
+          "Prince Black Dragon",
+          "Scorpia's offspring",
+          "Scurry",
+          "Skotos",
+          "Smol Heredit",
+          "Smolcano",
+          "Sraracha",
+          "Tiny tempor",
+          "Tumeken's guardian",
+          "TzRek-Jad",
+          "Venenatis spiderling",
+          "Vet'ion Jr.",
+          "Vorki",
+          "Wisp",
+          "Yami",
+          "Youngllef"
         ]
       },
       "goal": {
@@ -1663,12 +2209,13 @@
     },
     {
       "id": "zilyana-unique",
-      "name": "Zilyana unique",
-      "description": "Get a unique from Zilyana",
-      "est_hours": 4.0,
+      "name": "Zilyana uniques",
+      "category": "Bosses",
+      "description": "Get 2 Zilyana uniques",
+      "est_hours": 6.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-3"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Armadyl_crossbow.png",
       "criterion": {
@@ -1693,21 +2240,25 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Pet Zilyana"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "graardor-unique",
-      "name": "Graardor unique",
-      "description": "Get a unique from General Graardor",
-      "est_hours": 4.0,
+      "name": "Graardor uniques",
+      "category": "Bosses",
+      "description": "Get 2 Graardor uniques",
+      "est_hours": 10.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-5"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Bandos_chestplate.png",
       "criterion": {
@@ -1732,21 +2283,25 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Pet General Graardor"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "kree-arra-unique",
-      "name": "Kree'arra unique",
-      "description": "Get a unique from Kree'arra",
-      "est_hours": 4.0,
+      "name": "Kree'arra uniques",
+      "category": "Bosses",
+      "description": "Get 2 Kree'arra uniques",
+      "est_hours": 10.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-5"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Armadyl_chestplate.png",
       "criterion": {
@@ -1771,21 +2326,25 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Pet Kree'arra"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "k-ril-unique",
-      "name": "K'ril unique",
-      "description": "Get a unique from K'ril Tsutsaroth",
-      "est_hours": 4.0,
+      "name": "K'ril uniques",
+      "category": "Bosses",
+      "description": "Get 2 K'ril uniques",
+      "est_hours": 6.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-3"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Zamorakian_spear.png",
       "criterion": {
@@ -1810,17 +2369,21 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Pet K'ril Tsutsaroth"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "corporeal-beast-unique",
       "name": "Corporeal Beast unique",
-      "description": "Get a unique from Corporeal Beast",
+      "category": "Bosses",
+      "description": "Get a Corporeal Beast unique",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -1857,7 +2420,10 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Pet dark core"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -1867,8 +2433,9 @@
     {
       "id": "kalphite-queen-unique",
       "name": "Kalphite Queen unique",
-      "description": "Get a unique from Kalphite Queen",
-      "est_hours": 4.0,
+      "category": "Bosses",
+      "description": "Get a Kalphite Queen unique",
+      "est_hours": 3.5,
       "tags": [
         "loot",
         "tier-2"
@@ -1880,23 +2447,34 @@
           "by": "items",
           "items": [
             {
-              "name": "Kq head",
-              "sources": "any"
-            },
-            {
               "name": "Dragon chainbody",
-              "sources": "any"
+              "sources": [
+                "Kalphite Queen"
+              ]
             },
             {
               "name": "Dragon 2h sword",
-              "sources": "any"
+              "sources": [
+                "Kalphite Queen"
+              ]
+            },
+            {
+              "name": "Dragon pickaxe",
+              "sources": [
+                "Kalphite Queen"
+              ]
             },
             {
               "name": "Jar of Sand",
-              "sources": "any"
+              "sources": [
+                "Kalphite Queen"
+              ]
             }
           ]
-        }
+        },
+        "pets": [
+          "Kalphite Princess"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -1905,39 +2483,69 @@
     },
     {
       "id": "steel-rings",
-      "name": "Steel rings",
-      "description": "Get 5 Steel Rings",
-      "est_hours": 4.0,
-      "tags": [
-        "loot",
-        "tier-2"
+      "name": "First frost",
+      "category": "Clues",
+      "description": "Open a beginner casket there, then get 5 Steel rings",
+      "riddles": [
+        "At the ring of herblore."
       ],
-      "icon": "https://oldschool.runescape.wiki/images/Steel_ring.png",
+      "est_hours": 5.0,
+      "tags": [
+        "clue",
+        "tier-3"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(beginner).png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Steel ring",
-              "sources": "any"
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Beginner casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28beginner%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "beginner",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  11574
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Steel rings",
+            "n": 5,
+            "icon": "https://oldschool.runescape.wiki/images/Steel_ring.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Steel ring",
+                    "sources": "any"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
-        "n": 5
+        "kind": "each",
+        "n": 1
       }
     },
     {
       "id": "kraken-unique",
-      "name": "Kraken unique",
-      "description": "Get a unique from Kraken",
-      "est_hours": 6.0,
+      "name": "Kraken uniques",
+      "category": "Slayer",
+      "description": "Get 2 Kraken uniques",
+      "est_hours": 15.0,
       "tags": [
         "loot",
-        "tier-3"
+        "tier-8"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Kraken_tentacle.png",
       "criterion": {
@@ -1947,28 +2555,38 @@
           "items": [
             {
               "name": "Kraken tentacle",
-              "sources": "any"
+              "sources": [
+                "Kraken"
+              ]
             },
             {
               "name": "Trident of the Seas (full)",
-              "sources": "any"
+              "sources": [
+                "Kraken"
+              ]
             },
             {
               "name": "Jar of Dirt",
-              "sources": "any"
+              "sources": [
+                "Kraken"
+              ]
             }
           ]
-        }
+        },
+        "pets": [
+          "Pet Kraken"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "maggot-king-unique",
       "name": "Maggot King unique",
-      "description": "Get a unique from Maggot King",
+      "category": "Bosses",
+      "description": "Get a Maggot King unique",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -1989,7 +2607,10 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Maggot marquess"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -1998,12 +2619,13 @@
     },
     {
       "id": "venator-shard",
-      "name": "Venator shard",
-      "description": "Get 1 Venator Shard",
-      "est_hours": 8.0,
+      "name": "Venator shards",
+      "category": "Bosses",
+      "description": "Get 3 Venator shards",
+      "est_hours": 15.0,
       "tags": [
         "loot",
-        "tier-4"
+        "tier-8"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Venator_shard.png",
       "criterion": {
@@ -2020,34 +2642,92 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 3
       }
     },
     {
       "id": "twinflame-staff",
-      "name": "Twinflame staff",
-      "description": "Get a Twinflame Staff",
-      "est_hours": 4.0,
-      "tags": [
-        "loot",
-        "tier-2"
+      "name": "Thaw",
+      "category": "Clues",
+      "description": "Open a hard casket at the first spot and an elite casket at the second, then get both staff crowns",
+      "riddles": [
+        "So hot, and I'm still running laps!",
+        "Settled was never here. It's too cold!"
       ],
-      "icon": "https://oldschool.runescape.wiki/images/Twinflame_staff.png",
+      "est_hours": 9.0,
+      "tags": [
+        "clue",
+        "tier-5"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(elite).png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Ice element staff crown",
-              "sources": "any"
-            },
-            {
-              "name": "Fire element staff crown",
-              "sources": "any"
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Hard casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "hard",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  13356
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Elite casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28elite%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "elite",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  6204
+                ]
+              }
+            }
+          },
+          {
+            "name": "Ice element staff crown",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Ice_element_staff_crown.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Ice element staff crown",
+                    "sources": "any"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Fire element staff crown",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Fire_element_staff_crown.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Fire element staff crown",
+                    "sources": "any"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
         "kind": "each",
@@ -2056,7 +2736,8 @@
     },
     {
       "id": "sarachnis-cudgel",
-      "name": "Sarachnis cudgel",
+      "name": "Sarachnis cudgels",
+      "category": "Bosses",
       "description": "Get 2 Sarachnis Cudgels",
       "est_hours": 4.0,
       "tags": [
@@ -2083,12 +2764,13 @@
     },
     {
       "id": "thermy-unique",
-      "name": "Thermy unique",
-      "description": "Get a unique from the Thermonuclear Smoke Devil",
-      "est_hours": 8.0,
+      "name": "Thermy uniques",
+      "category": "Slayer",
+      "description": "Get 2 Thermy uniques",
+      "est_hours": 10.0,
       "tags": [
         "loot",
-        "tier-4"
+        "tier-5"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Smoke_battlestaff.png",
       "criterion": {
@@ -2111,21 +2793,25 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Pet Smoke Devil"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "wintertodt-uniques",
       "name": "Wintertodt uniques",
-      "description": "Get 3 uniques from Wintertodt",
-      "est_hours": 4.0,
+      "category": "Skilling",
+      "description": "Get 7 Wintertodt uniques",
+      "est_hours": 9.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-5"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Bruma_torch.png",
       "criterion": {
@@ -2168,21 +2854,25 @@
               ]
             }
           ]
-        }
+        },
+        "pets": [
+          "Phoenix"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 3
+        "n": 7
       }
     },
     {
       "id": "tempoross-uniques",
       "name": "Tempoross uniques",
-      "description": "Get 3 uniques from Tempoross",
-      "est_hours": 4.0,
+      "category": "Skilling",
+      "description": "Get 7 Tempoross uniques. A duplicate's 25 Soaked pages count as one",
+      "est_hours": 9.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-5"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Fish_barrel.png",
       "criterion": {
@@ -2232,19 +2922,24 @@
               "name": "Soaked page",
               "sources": [
                 "Reward pool (Tempoross)"
-              ]
+              ],
+              "min_quantity": 25
             }
           ]
-        }
+        },
+        "pets": [
+          "Tiny tempor"
+        ]
       },
       "goal": {
         "kind": "total",
-        "n": 3
+        "n": 7
       }
     },
     {
       "id": "vorkath-s-heads",
       "name": "Vorkath's heads",
+      "category": "Bosses",
       "description": "Get 5 Vorkath's Heads",
       "est_hours": 6.0,
       "tags": [
@@ -2272,7 +2967,8 @@
     {
       "id": "zalcano-unique",
       "name": "Zalcano unique",
-      "description": "Get a unique from Zalcano",
+      "category": "Skilling",
+      "description": "Get a Zalcano unique",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -2299,7 +2995,10 @@
               ]
             }
           ]
-        }
+        },
+        "pets": [
+          "Smolcano"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -2309,7 +3008,8 @@
     {
       "id": "shellbane-gryphon-uniques",
       "name": "Shellbane Gryphon uniques",
-      "description": "Get 2 uniques from Shellbane Gryphon",
+      "category": "Slayer",
+      "description": "Get 2 Shellbane Gryphon uniques",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -2330,7 +3030,10 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Gull"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -2340,7 +3043,8 @@
     {
       "id": "skotizo-unique",
       "name": "Skotizo unique",
-      "description": "Get a unique from Skotizo",
+      "category": "Bosses",
+      "description": "Get a Skotizo unique",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -2357,15 +3061,14 @@
               "sources": "any"
             },
             {
-              "name": "Skotos",
-              "sources": "any"
-            },
-            {
               "name": "Jar of Darkness",
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Skotos"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -2375,11 +3078,12 @@
     {
       "id": "scurrius-spines",
       "name": "Scurrius' spines",
-      "description": "Get 5 Scurrius' Spines",
-      "est_hours": 6.0,
+      "category": "Bosses",
+      "description": "Get 10 Scurrius' Spines",
+      "est_hours": 12.0,
       "tags": [
         "loot",
-        "tier-3"
+        "tier-6"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Scurrius%27_spine.png",
       "criterion": {
@@ -2396,13 +3100,14 @@
       },
       "goal": {
         "kind": "total",
-        "n": 5
+        "n": 10
       }
     },
     {
       "id": "nex-unique",
       "name": "Nex unique",
-      "description": "Get a unique from Nex",
+      "category": "Bosses",
+      "description": "Get a Nex unique",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -2439,7 +3144,10 @@
               "sources": "any"
             }
           ]
-        }
+        },
+        "pets": [
+          "Nexling"
+        ]
       },
       "goal": {
         "kind": "total",
@@ -2449,6 +3157,7 @@
     {
       "id": "dragon-metal-sheets",
       "name": "Dragon metal sheets",
+      "category": "Sailing",
       "description": "Get 10 Dragon Metal Sheets",
       "est_hours": 6.0,
       "tags": [
@@ -2474,35 +3183,9 @@
       }
     },
     {
-      "id": "basilisk-jaw",
-      "name": "Basilisk jaw",
-      "description": "Get a Basilisk Jaw",
-      "est_hours": 8.0,
-      "tags": [
-        "loot",
-        "tier-4"
-      ],
-      "icon": "https://oldschool.runescape.wiki/images/Basilisk_jaw.png",
-      "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Basilisk jaw",
-              "sources": "any"
-            }
-          ]
-        }
-      },
-      "goal": {
-        "kind": "total",
-        "n": 1
-      }
-    },
-    {
       "id": "blood-shards",
       "name": "Blood shards",
+      "category": "Misc",
       "description": "Get 3 Blood Shards",
       "est_hours": 8.0,
       "tags": [
@@ -2528,40 +3211,14 @@
       }
     },
     {
-      "id": "abyssal-whips",
-      "name": "Abyssal whips",
-      "description": "Get 3 Abyssal Whips",
-      "est_hours": 6.0,
-      "tags": [
-        "loot",
-        "tier-3"
-      ],
-      "icon": "https://oldschool.runescape.wiki/images/Abyssal_whip.png",
-      "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Abyssal whip",
-              "sources": "any"
-            }
-          ]
-        }
-      },
-      "goal": {
-        "kind": "total",
-        "n": 3
-      }
-    },
-    {
       "id": "elder-chaos-outfit",
-      "name": "Elder chaos outfit",
-      "description": "Get the full Elder Chaos Outfit",
-      "est_hours": 6.0,
+      "name": "Elder chaos robes",
+      "category": "Wilderness",
+      "description": "Get any 3 Elder chaos robe pieces",
+      "est_hours": 10.0,
       "tags": [
         "loot",
-        "tier-3"
+        "tier-5"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Elder_chaos_hood.png",
       "criterion": {
@@ -2585,13 +3242,14 @@
         }
       },
       "goal": {
-        "kind": "each",
-        "n": 1
+        "kind": "total",
+        "n": 3
       }
     },
     {
       "id": "herbiboar",
       "name": "Herbiboar",
+      "category": "Skilling",
       "description": "Catch 500 Herbiboars",
       "est_hours": 6.0,
       "tags": [
@@ -2611,101 +3269,132 @@
       }
     },
     {
-      "id": "revenant-weapon",
-      "name": "Revenant weapon",
-      "description": "Get 1 Revenant Weapon",
-      "est_hours": 10.0,
-      "tags": [
-        "loot",
-        "tier-5"
-      ],
-      "icon": "https://oldschool.runescape.wiki/images/Viggora%27s_chainmace_%28u%29.png",
-      "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Craw's bow (u)",
-              "sources": "any"
-            },
-            {
-              "name": "Thammaron's sceptre (u)",
-              "sources": "any"
-            },
-            {
-              "name": "Viggora's chainmace (u)",
-              "sources": "any"
-            }
-          ]
-        }
-      },
-      "goal": {
-        "kind": "total",
-        "n": 1
-      }
-    },
-    {
       "id": "aranea-boots",
-      "name": "Aranea boots",
-      "description": "Get the Aranea Boots",
-      "est_hours": 4.0,
+      "name": "Aranea boots and venom sacs",
+      "category": "Slayer",
+      "description": "Get the Aranea boots and 1,000 Araxyte venom sacs",
+      "est_hours": 14.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-7"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Aranea_boots.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Aranea boots",
-              "sources": "any"
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Aranea boots",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Aranea_boots.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Aranea boots",
+                    "sources": "any"
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Araxyte venom sacs",
+            "n": 1000,
+            "icon": "https://oldschool.runescape.wiki/images/Araxyte_venom_sac.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Araxyte venom sac",
+                    "sources": "any"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
+        "kind": "each",
         "n": 1
       }
     },
     {
       "id": "horn-of-plenty",
-      "name": "Horn of Plenty",
-      "description": "Get the Horn of Plenty",
-      "est_hours": 4.0,
+      "name": "Horn of Plenty and gryphon feathers",
+      "category": "Slayer",
+      "description": "Get the Horn of Plenty and 1,500 Gryphon feathers (not from the Shellbane Gryphon)",
+      "est_hours": 20.0,
       "tags": [
         "loot",
-        "tier-2"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Horn_of_Plenty.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Horn of Plenty",
-              "sources": "any"
-            },
-            {
-              "name": "Horn of Plenty (empty)",
-              "sources": "any"
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Horn of Plenty",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Horn_of_Plenty.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Horn of Plenty",
+                    "sources": [
+                      "Gryphon",
+                      "Dire gryphon"
+                    ]
+                  },
+                  {
+                    "name": "Horn of Plenty (empty)",
+                    "sources": [
+                      "Gryphon",
+                      "Dire gryphon"
+                    ]
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Gryphon feathers",
+            "n": 1500,
+            "icon": "https://oldschool.runescape.wiki/images/Gryphon_feather.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Gryphon feather",
+                    "sources": [
+                      "Gryphon",
+                      "Dire gryphon"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
+        "kind": "each",
         "n": 1
       }
     },
     {
       "id": "brimstone-keys",
       "name": "Brimstone keys",
+      "category": "Slayer",
       "description": "Get 50 Brimstone Keys",
       "est_hours": 6.0,
       "tags": [
@@ -2733,6 +3422,7 @@
     {
       "id": "larran-s-keys",
       "name": "Larran's keys",
+      "category": "Wilderness",
       "description": "Get 50 Larran's Keys",
       "est_hours": 6.0,
       "tags": [
@@ -2760,7 +3450,8 @@
     {
       "id": "brimstone-ring-pieces",
       "name": "Brimstone ring pieces",
-      "description": "Get a Brimstone Ring",
+      "category": "Slayer",
+      "description": "Get any 3 Brimstone ring pieces",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -2793,39 +3484,9 @@
       }
     },
     {
-      "id": "drake-unique",
-      "name": "Drake unique",
-      "description": "Get a Drake's Tooth, Claw, Dragon Throwaxe, or Dragon Knife from Drakes",
-      "est_hours": 6.0,
-      "tags": [
-        "loot",
-        "tier-3"
-      ],
-      "icon": "https://oldschool.runescape.wiki/images/Drake%27s_claw.png",
-      "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Drake's tooth",
-              "sources": "any"
-            },
-            {
-              "name": "Drake's claw",
-              "sources": "any"
-            }
-          ]
-        }
-      },
-      "goal": {
-        "kind": "total",
-        "n": 1
-      }
-    },
-    {
       "id": "slayer-boots",
       "name": "Slayer boots",
+      "category": "Slayer",
       "description": "Get all Slayer Boots",
       "est_hours": 6.0,
       "tags": [
@@ -2880,7 +3541,8 @@
     },
     {
       "id": "tzhaar-uniques",
-      "name": "Tzhaar uniques",
+      "name": "TzHaar uniques",
+      "category": "Misc",
       "description": "Get 10 TzHaar uniques",
       "est_hours": 6.0,
       "tags": [
@@ -2932,6 +3594,7 @@
     {
       "id": "broken-zombie-gear",
       "name": "Broken zombie gear",
+      "category": "Misc",
       "description": "Get the Broken Zombie Axe and Helmet",
       "est_hours": 4.0,
       "tags": [
@@ -2963,6 +3626,7 @@
     {
       "id": "champion-scroll",
       "name": "Champion scroll",
+      "category": "Misc",
       "description": "Get any Champion Scroll",
       "est_hours": 10.0,
       "tags": [
@@ -3026,7 +3690,8 @@
     {
       "id": "dt2-clue-tiers",
       "name": "DT2 clue tiers",
-      "description": "Get one of each clue tier from all DT2 bosses",
+      "category": "Bosses",
+      "description": "Get one of each clue tier from the DT2 bosses",
       "est_hours": 4.0,
       "tags": [
         "loot",
@@ -3097,6 +3762,7 @@
     {
       "id": "dragon-cannon-barrels",
       "name": "Dragon cannon barrels",
+      "category": "Sailing",
       "description": "Get 2 Dragon Cannon Barrels",
       "est_hours": 8.0,
       "tags": [
@@ -3124,7 +3790,8 @@
     {
       "id": "ba-granite-shield",
       "name": "BA granite shield",
-      "description": "Get a Granite Shield from Barbarian Assault gambles",
+      "category": "Misc",
+      "description": "Get a Granite shield from Barbarian Assault",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -3153,7 +3820,8 @@
     {
       "id": "scythe-justi-or-sang",
       "name": "Scythe, justi or sang",
-      "description": "Get a Scythe of Vitur, Justiciar piece, or Sanguinesti Staff",
+      "category": "Raids",
+      "description": "Get one of these ToB uniques",
       "est_hours": 16.0,
       "tags": [
         "loot",
@@ -3196,7 +3864,8 @@
     {
       "id": "avernic-or-rapier",
       "name": "Avernic or rapier",
-      "description": "Get an Avernic Defender Hilt or Ghrazi Rapier",
+      "category": "Raids",
+      "description": "Get one of these ToB uniques",
       "est_hours": 16.0,
       "tags": [
         "loot",
@@ -3226,8 +3895,9 @@
     },
     {
       "id": "dex-buckler-dinhs-maul-or-tbow",
-      "name": "Dex, buckler, dinhs, maul or tbow",
-      "description": "Get a Dexterous Prayer Scroll, Twisted Buckler, Dinh's Bulwark, Elder Maul, or Twisted Bow",
+      "name": "Dex, buckler, Dinh's, maul or tbow",
+      "category": "Raids",
+      "description": "Get one of these CoX uniques",
       "est_hours": 16.0,
       "tags": [
         "loot",
@@ -3270,7 +3940,8 @@
     {
       "id": "arcane-dhcb-ancestral-or-kodai",
       "name": "Arcane, dhcb, ancestral or kodai",
-      "description": "Get an Arcane Prayer Scroll, Dragon Hunter Crossbow, any Ancestral piece, or Kodai Wand",
+      "category": "Raids",
+      "description": "Get one of these CoX uniques",
       "est_hours": 16.0,
       "tags": [
         "loot",
@@ -3316,8 +3987,9 @@
     },
     {
       "id": "shadow-lightbearer-or-masori-mask",
-      "name": "Shadow, lightbearer or masori mask",
-      "description": "Get a Tumeken's Shadow, Lightbearer, or Masori Mask",
+      "name": "Shadow, lightbearer or Masori mask",
+      "category": "Raids",
+      "description": "Get one of these ToA uniques",
       "est_hours": 18.0,
       "tags": [
         "loot",
@@ -3352,7 +4024,8 @@
     {
       "id": "masori-body-chaps-ward-or-fang",
       "name": "Masori body, chaps, ward or fang",
-      "description": "Get a Masori Body, Masori Chaps, Elidinis' Ward, or Osmumten's Fang",
+      "category": "Raids",
+      "description": "Get one of these ToA uniques",
       "est_hours": 18.0,
       "tags": [
         "loot",
@@ -3389,8 +4062,124 @@
       }
     },
     {
+      "id": "tfa-unique",
+      "name": "TFA unique",
+      "category": "Raids",
+      "description": "Get 1 Fractured Archive unique",
+      "est_hours": 12.0,
+      "tags": [
+        "loot",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Ascension_crossbows.png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "items",
+          "items": [
+            {
+              "name": "Rondache",
+              "sources": "any"
+            },
+            {
+              "name": "Zorya's tome (uncharged)",
+              "sources": "any"
+            },
+            {
+              "name": "Horn of Bran",
+              "sources": "any"
+            },
+            {
+              "name": "Ascension crossbows",
+              "sources": "any"
+            },
+            {
+              "name": "Obligator (uncharged)",
+              "sources": "any"
+            }
+          ]
+        },
+        "pets": [
+          "Orion"
+        ]
+      },
+      "goal": {
+        "kind": "total",
+        "n": 1
+      }
+    },
+    {
+      "id": "rondache-or-zoryas-tome",
+      "name": "Rondache or Zorya's tome",
+      "category": "Raids",
+      "description": "Get one of these Fractured Archive uniques",
+      "est_hours": 21.0,
+      "tags": [
+        "loot",
+        "tier-9"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Rondache.png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "items",
+          "items": [
+            {
+              "name": "Rondache",
+              "sources": "any"
+            },
+            {
+              "name": "Zorya's tome (uncharged)",
+              "sources": "any"
+            }
+          ]
+        }
+      },
+      "goal": {
+        "kind": "total",
+        "n": 1
+      }
+    },
+    {
+      "id": "horn-crossbows-or-obligator",
+      "name": "Horn, crossbows or obligator",
+      "category": "Raids",
+      "description": "Get one of these Fractured Archive uniques",
+      "est_hours": 31.0,
+      "tags": [
+        "loot",
+        "tier-9"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Horn_of_Bran.png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "items",
+          "items": [
+            {
+              "name": "Horn of Bran",
+              "sources": "any"
+            },
+            {
+              "name": "Ascension crossbows",
+              "sources": "any"
+            },
+            {
+              "name": "Obligator (uncharged)",
+              "sources": "any"
+            }
+          ]
+        }
+      },
+      "goal": {
+        "kind": "total",
+        "n": 1
+      }
+    },
+    {
       "id": "mokhaiotl-waystones",
       "name": "Mokhaiotl waystones",
+      "category": "Bosses",
       "description": "Get 67 Mokhaiotl Waystones",
       "est_hours": 14.0,
       "tags": [
@@ -3417,8 +4206,9 @@
     },
     {
       "id": "virtus-or-axe-piece",
-      "name": "Virtus or axe piece",
-      "description": "Get any Virtus piece or Axe piece",
+      "name": "Virtus piece or 2 axe pieces",
+      "category": "Bosses",
+      "description": "Get a Virtus piece, or any 2 axe pieces",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -3426,76 +4216,158 @@
       ],
       "icon": "https://oldschool.runescape.wiki/images/Virtus_robe_top.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Virtus mask",
-              "sources": "any"
-            },
-            {
-              "name": "Virtus robe top",
-              "sources": "any"
-            },
-            {
-              "name": "Virtus robe bottom",
-              "sources": "any"
-            },
-            {
-              "name": "Executioner's axe head",
-              "sources": "any"
-            },
-            {
-              "name": "Eye of the Duke",
-              "sources": "any"
-            },
-            {
-              "name": "Leviathan's lure",
-              "sources": "any"
-            },
-            {
-              "name": "Siren's staff",
-              "sources": "any"
+        "kind": "any",
+        "parts": [
+          {
+            "name": "Virtus piece",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Virtus_mask.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Virtus mask",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Virtus robe top",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Virtus robe bottom",
+                    "sources": "any"
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Axe pieces",
+            "n": 2,
+            "icon": "https://oldschool.runescape.wiki/images/Executioner%27s_axe_head.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Executioner's axe head",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Eye of the Duke",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Leviathan's lure",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Siren's staff",
+                    "sources": "any"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
+        "kind": "each",
         "n": 1
       }
     },
     {
-      "id": "mask-of-ranul",
-      "name": "Mask of Ranul",
-      "description": "Get the Mask of Rranul",
-      "est_hours": 10.0,
+      "id": "forthos-dungeon",
+      "name": "Forthos Dungeon",
+      "category": "Misc",
+      "description": "Kill 100 of each Forthos Dungeon monster",
+      "est_hours": 5.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-3"
       ],
-      "icon": "https://oldschool.runescape.wiki/images/Mask_of_Ranul.png",
+      "icon": "https://oldschool.runescape.wiki/images/Undead_Druid.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Mask of Ranul",
-              "sources": "any"
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Undead Druid kills",
+            "n": 100,
+            "icon": "https://oldschool.runescape.wiki/images/Undead_Druid.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Undead Druid"
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Temple Spider kills",
+            "n": 100,
+            "icon": "https://oldschool.runescape.wiki/images/Temple_Spider.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Temple Spider"
+                ]
+              }
+            }
+          },
+          {
+            "name": "Red dragon kills",
+            "n": 100,
+            "icon": "https://oldschool.runescape.wiki/images/Red_dragon.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Red dragon"
+                ]
+              }
+            }
+          },
+          {
+            "name": "Baby red dragon kills",
+            "n": 100,
+            "icon": "https://oldschool.runescape.wiki/images/Baby_red_dragon_%281%29.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Baby red dragon"
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
+        "kind": "each",
         "n": 1
       }
     },
     {
       "id": "bottled-storm",
       "name": "Bottled storm",
+      "category": "Sailing",
       "description": "Get a Bottled Storm",
       "est_hours": 6.0,
       "tags": [
@@ -3521,8 +4393,135 @@
       }
     },
     {
+      "id": "fremennik-salvage-helms",
+      "name": "Fremennik salvage helms",
+      "category": "Sailing",
+      "description": "Get all five Fremennik Isles helms from Fremennik salvage",
+      "est_hours": 6.0,
+      "tags": [
+        "loot",
+        "tier-3"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Berserker_helm.png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "items",
+          "items": [
+            {
+              "name": "Archer helm",
+              "sources": [
+                "Fremennik salvage"
+              ]
+            },
+            {
+              "name": "Berserker helm",
+              "sources": [
+                "Fremennik salvage"
+              ]
+            },
+            {
+              "name": "Farseer helm",
+              "sources": [
+                "Fremennik salvage"
+              ]
+            },
+            {
+              "name": "Warrior helm",
+              "sources": [
+                "Fremennik salvage"
+              ]
+            },
+            {
+              "name": "Fremennik helm",
+              "sources": [
+                "Fremennik salvage"
+              ]
+            }
+          ]
+        }
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "shipwreck-curios",
+      "name": "Shipwreck curios",
+      "category": "Sailing",
+      "description": "Get 3 shipwreck curios. Every kind of salvage has one, so any wreck will do",
+      "est_hours": 60.0,
+      "tags": [
+        "loot",
+        "tier-9"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Mouldy_doll.png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "items",
+          "items": [
+            {
+              "name": "Rusty locket",
+              "sources": [
+                "Small salvage"
+              ]
+            },
+            {
+              "name": "Mouldy block",
+              "sources": [
+                "Fishy salvage"
+              ]
+            },
+            {
+              "name": "Dull knife",
+              "sources": [
+                "Barracuda salvage"
+              ]
+            },
+            {
+              "name": "Broken compass",
+              "sources": [
+                "Large salvage"
+              ]
+            },
+            {
+              "name": "Rusty coin",
+              "sources": [
+                "Plundered salvage"
+              ]
+            },
+            {
+              "name": "Broken sextant",
+              "sources": [
+                "Martial salvage"
+              ]
+            },
+            {
+              "name": "Smashed mirror",
+              "sources": [
+                "Fremennik salvage"
+              ]
+            },
+            {
+              "name": "Mouldy doll",
+              "sources": [
+                "Opulent salvage"
+              ]
+            }
+          ]
+        }
+      },
+      "goal": {
+        "kind": "total",
+        "n": 3
+      }
+    },
+    {
       "id": "hunters-loot-sacks",
-      "name": "Hunters' loot sacks",
+      "name": "Hunter's loot sacks",
+      "category": "Skilling",
       "description": "Open 200 Hunter's Loot Sacks",
       "est_hours": 12.0,
       "tags": [
@@ -3554,11 +4553,12 @@
     {
       "id": "vale-totems-uniques",
       "name": "Vale Totems uniques",
-      "description": "Get 10 uniques from Vale Totems",
-      "est_hours": 6.0,
+      "category": "Skilling",
+      "description": "Get 10 Vale Totems uniques",
+      "est_hours": 33.0,
       "tags": [
         "loot",
-        "tier-3"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Vale_offerings_1000.png",
       "criterion": {
@@ -3579,12 +4579,6 @@
               ]
             },
             {
-              "name": "Ent branch",
-              "sources": [
-                "Vale offerings"
-              ]
-            },
-            {
               "name": "Greenman mask",
               "sources": [
                 "Vale offerings"
@@ -3600,59 +4594,617 @@
     },
     {
       "id": "ring-of-endurance",
-      "name": "Ring of endurance",
-      "description": "Get a Ring of Endurance",
-      "est_hours": 10.0,
+      "name": "Ring of endurance or grand coffins",
+      "category": "Skilling",
+      "description": "Get a Ring of endurance, or loot 75 Grand Hallowed Coffins",
+      "est_hours": 12.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-6"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Ring_of_endurance_%28uncharged%29.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Ring of endurance",
-              "sources": "any"
-            },
-            {
-              "name": "Ring of endurance (uncharged)",
-              "sources": "any"
+        "kind": "any",
+        "parts": [
+          {
+            "name": "Ring of endurance",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Ring_of_endurance_%28uncharged%29.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Ring of endurance",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Ring of endurance (uncharged)",
+                    "sources": "any"
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Grand Hallowed Coffins",
+            "n": 75,
+            "icon": "https://oldschool.runescape.wiki/images/Hallowed_mark_25.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Hallowed Sepulchre Grand Coffin"
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
+        "kind": "each",
         "n": 1
       }
     },
     {
       "id": "wealthy-citizens",
-      "name": "Wealthy citizens",
-      "description": "Pickpocket Wealthy Citizens 10000 times",
-      "est_hours": 10.0,
+      "name": "Wealthy citizens and easy caskets",
+      "category": "Skilling",
+      "description": "Pickpocket Wealthy Citizens 10,000 times and open 50 easy caskets",
+      "est_hours": 22.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Coin_pouch_%28man_%26_woman%29.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "value",
-          "min_gp": 0,
-          "per": "drop",
-          "sources": [
-            "Wealthy citizen"
-          ]
-        }
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Wealthy Citizens pickpocketed",
+            "n": 10000,
+            "icon": "https://oldschool.runescape.wiki/images/Coin_pouch_%28man_%26_woman%29.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Wealthy citizen"
+                ]
+              }
+            }
+          },
+          {
+            "name": "Easy caskets",
+            "n": 50,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28easy%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "easy",
+              "filter": {
+                "by": "count"
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
-        "n": 10000
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-black-ice",
+      "name": "Black ice",
+      "category": "Clues",
+      "description": "Open an elite casket beside them, then get 200 Nex kills",
+      "riddles": [
+        "High in the cold she answered a dragon-slayer with a riddle of her own, and the post still climbs up to find her."
+      ],
+      "est_hours": 36.0,
+      "tags": [
+        "clue",
+        "tier-9"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(elite).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Elite casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28elite%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "elite",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  12086
+                ]
+              }
+            }
+          },
+          {
+            "name": "Nex kills",
+            "n": 200,
+            "icon": "https://oldschool.runescape.wiki/images/Nexling.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Nex"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-cold-snap",
+      "name": "Cold snap",
+      "category": "Clues",
+      "description": "Open a hard casket beside them, then kill 300 Fossil Island wyverns",
+      "riddles": [
+        "GSZPPIZW"
+      ],
+      "est_hours": 7.0,
+      "tags": [
+        "clue",
+        "tier-4"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(hard).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Hard casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "hard",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  9275
+                ]
+              }
+            }
+          },
+          {
+            "name": "Fossil Island wyvern kills",
+            "n": 300,
+            "icon": "https://oldschool.runescape.wiki/images/Wyvern_visage.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Spitting Wyvern",
+                  "Taloned Wyvern",
+                  "Long-tailed Wyvern",
+                  "Ancient Wyvern"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-snowed-under",
+      "name": "Snowed under",
+      "category": "Clues",
+      "description": "Open a medium casket beside them, then subdue the Wintertodt 250 times",
+      "riddles": [
+        "He promised the kingdom horses and sold it wooden ones. Lose a hat from a holiday long gone, and he will find you another."
+      ],
+      "est_hours": 11.0,
+      "tags": [
+        "clue",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(medium).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Medium casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28medium%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "medium",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  12338
+                ]
+              }
+            }
+          },
+          {
+            "name": "Wintertodt subdued",
+            "n": 250,
+            "icon": "https://oldschool.runescape.wiki/images/Phoenix.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Wintertodt"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-frostbite",
+      "name": "Frostbite",
+      "category": "Clues",
+      "description": "Open a hard casket beside them, then complete the Corrupted Gauntlet 60 times",
+      "riddles": [
+        "QEH IEHKEV"
+      ],
+      "est_hours": 10.0,
+      "tags": [
+        "clue",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(hard).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Hard casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "hard",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  11577
+                ]
+              }
+            }
+          },
+          {
+            "name": "Corrupted Gauntlet completions",
+            "n": 60,
+            "icon": "https://oldschool.runescape.wiki/images/Corrupted_Youngllef.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Corrupted Hunllef"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-thin-ice",
+      "name": "Thin ice",
+      "category": "Clues",
+      "description": "Open a hard casket beside them, then kill Duke Sucellus 300 times",
+      "riddles": [
+        "The fourth to wear his crown, he would tax the snow if it paid. His people sail away, and he blames the neighbours and their hairy cattle."
+      ],
+      "est_hours": 10.0,
+      "tags": [
+        "clue",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(hard).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Hard casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "hard",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  9531
+                ]
+              }
+            }
+          },
+          {
+            "name": "Duke Sucellus kills",
+            "n": 300,
+            "icon": "https://oldschool.runescape.wiki/images/Baron.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Duke Sucellus"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-whiteout",
+      "name": "Whiteout",
+      "category": "Clues",
+      "description": "Open a master casket beside them, then kill the Whisperer 150 times",
+      "riddles": [
+        "His name says he is your equal; his trade says he already knows how this ends. He will mind your bags while you think it over."
+      ],
+      "est_hours": 11.0,
+      "tags": [
+        "clue",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(master).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Master casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28master%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "master",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  10553
+                ]
+              }
+            }
+          },
+          {
+            "name": "Whisperer kills",
+            "n": 150,
+            "icon": "https://oldschool.runescape.wiki/images/Wisp.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Whisperer"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-hailstorm",
+      "name": "Hailstorm",
+      "category": "Clues",
+      "description": "Open an elite casket beside them, then kill the Phantom Muspah 150 times",
+      "riddles": [
+        "Grand master of a flame that has never gone out, she takes what you have twice and pays you in paper."
+      ],
+      "est_hours": 11.0,
+      "tags": [
+        "clue",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(elite).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Elite casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28elite%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "elite",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  6461
+                ]
+              }
+            }
+          },
+          {
+            "name": "Phantom Muspah kills",
+            "n": 150,
+            "icon": "https://oldschool.runescape.wiki/images/Muphin_%28ranged%29.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Phantom Muspah"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-deep-freeze",
+      "name": "Deep freeze",
+      "category": "Clues",
+      "description": "Open a hard casket beside them, then defeat the Royal Titans 400 times",
+      "riddles": [
+        "Calls himself a god, but he was just a furry."
+      ],
+      "est_hours": 10.0,
+      "tags": [
+        "clue",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(hard).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Hard casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "hard",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  11165
+                ]
+              }
+            }
+          },
+          {
+            "name": "Royal Titans kills",
+            "n": 400,
+            "icon": "https://oldschool.runescape.wiki/images/Bran.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Royal Titans"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-cold-front",
+      "name": "Cold front",
+      "category": "Clues",
+      "description": "Open a hard casket beside them, then kill Vorkath 250 times",
+      "riddles": [
+        "OLD UNION"
+      ],
+      "est_hours": 10.0,
+      "tags": [
+        "clue",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(hard).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Hard casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "hard",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  12085
+                ]
+              }
+            }
+          },
+          {
+            "name": "Vorkath kills",
+            "n": 250,
+            "icon": "https://oldschool.runescape.wiki/images/Vorki.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Vorkath"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-pack-ice",
+      "name": "Pack ice",
+      "category": "Clues",
+      "description": "Open a hard casket beside them, then kill the Leviathan 250 times",
+      "riddles": [
+        "His boat springs a leak every trip, yet he will lend you the gear to walk the sea floor if you are light enough."
+      ],
+      "est_hours": 10.0,
+      "tags": [
+        "clue",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(hard).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Hard casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "hard",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  10545
+                ]
+              }
+            }
+          },
+          {
+            "name": "Leviathan kills",
+            "n": 250,
+            "icon": "https://oldschool.runescape.wiki/images/Lil%27viathan.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Leviathan"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
       }
     }
   ]

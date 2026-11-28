@@ -175,7 +175,7 @@ The login check, and everything only this team may see.
               "bow": "A9", "orientation": "h", "cells": ["A9", "B9", "C9", "D9", "E9"], "hits": ["B9"], "sunk": false }],
   "decoys": [{ "coord": "F9", "hit": false, "revealed": false }],
   "shotsFired": [{ "coord": "C4", "result": "miss", "ship": null, "at": "...", "seed": 99 }],
-  "tasks": [{ "id": "malediction-ward", "name": "Malediction ward", "description": "...",
+  "tasks": [{ "id": "malediction-ward", "name": "Malediction ward", "description": "...", "riddles": [], "category": "Wilderness",
               "icon": "https://oldschool.runescape.wiki/images/Malediction_shard_2.png", "tags": [],
               "target": 3, "done": 1, "counts": { "Malediction shard 1": 1, "Malediction shard 2": 0, "Malediction shard 3": 0 },
               "parts": [{ "name": "Malediction shard 1", "kind": "item", "sources": ["Chaos Fanatic"], "count": 1 }, "..."],
@@ -185,7 +185,7 @@ The login check, and everything only this team may see.
 
 - An unplaced ship has `bow`, `orientation` and `cells` null.
 - `decoys` are private to the team: `hit` once the enemy fired at one, `revealed` once everyone can see it was a decoy.
-- `tasks` lists every task, completed or not. `icon` is an image URL (the OSRS wiki's) or null. `counts` is progress per key (item, boss, or part of a compound task), so the site can show what is still missing. `parts` lists everything that would move the task, including what hasn't dropped yet: `kind` is `item`, `boss`, `monster` (slayer task), `pet`, `combat_achievement` or `part` (of a compound task); `sources` is null when any source counts. `need` is how many of that part the task wants on its own ("each of the three shards"), or null when any mix counts towards `target` ("any 5 uniques", repeats included). It's empty for open-ended tasks, such as any drop worth X.
+- `tasks` lists every task, completed or not. `riddles` are a cryptic clue task's riddles, one per casket, kept apart from `description` (the steps); empty for other tasks. `category` groups the task list ("Bosses", "Raids", "Slayer" and so on), or is null. `icon` is an image URL (the OSRS wiki's) or null. `counts` is progress per key (item, boss, or part of a compound task), so the site can show what is still missing. `parts` lists everything that would move the task, including what hasn't dropped yet: `kind` is `item`, `boss`, `monster` (slayer task), `pet` (on a pet task, or a boss's pet that counts as one of its uniques), `combat_achievement`, `part` (of a compound task, which needs every part) or `option` (of an alternatives task, which any one option finishes; its `target` is 1 and `done` stays 0 until then); `sources` is null when any source counts. `need` is how many of that part the task wants on its own ("each of the three shards"), or null when any mix counts towards `target` ("any 5 uniques", repeats included). `icon` is an image URL on the parts and options of compound tasks, else null, and `items` lists the items (and pets) such a part takes, when it takes items: the site finds item and pet images by name. It's empty for open-ended tasks, such as any drop worth X.
 
 ### `PUT /team/ships/{key}`
 

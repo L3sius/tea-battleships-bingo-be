@@ -1,6 +1,7 @@
 package com.teaclan.battleships.dink;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -14,17 +15,44 @@ import com.teaclan.battleships.challenge.LootFilter;
  * goal {@code each} can check every listed key. Ported from Tweetea's {@code matcher.rs}.
  */
 public final class Matcher {
+	/** The unit of a whole event: a kill, a casket, a pet, or a loot drop counted as one kill. */
+	public static final int WHOLE = -1;
+
 	private Matcher() {
 	}
 
 	public record Contribution(String key, int amount) {
 	}
 
+	/**
+	 * What one unit of an observation adds to a criterion, and how narrowly the criterion asked for it. A unit is one
+	 * item stack of a loot drop (its index) or the whole event ({@link #WHOLE}); each unit counts towards one task.
+	 * Lower {@code tier} and {@code breadth} are more specific: tier 0 names the item and its source (or the exact
+	 * place, time or stack), tier 1 names the item, boss or pet, tier 2 takes anything worth a value or any casket,
+	 * and tier 3 is a pet counted as one of a boss's uniques.
+	 * {@code breadth} is the size of the list it matched in.
+	 */
+	public record Claim(int unit, int tier, int breadth, Contribution contribution) {
+	}
+
 	public static List<Contribution> contributions(Criterion criterion, Observation obs) {
+		Map<String, Integer> merged = new LinkedHashMap<>();
+		claims(criterion, obs).forEach(c -> merged.merge(c.contribution().key(), c.contribution().amount(), Integer::sum));
+		return merged.entrySet().stream().map(e -> new Contribution(e.getKey(), e.getValue())).toList();
+	}
+
+	public static List<Claim> claims(Criterion criterion, Observation obs) {
 		return switch (criterion) {
-			case Criterion.All(var parts) -> parts.stream().map(p -> part(p, obs)).filter(c -> c != null).toList();
-			case Criterion.Loot(var filter) when obs instanceof Observation.Loot(var source, var items) ->
+			case Criterion.All(var parts) -> parts(parts, obs);
+			case Criterion.Any(var parts) -> parts(parts, obs);
+			case Criterion.Loot(var filter, var pets) when obs instanceof Observation.Loot(var source, var items) ->
 					loot(filter, source, items);
+			// A boss pet as one of its uniques ranks below every pet task, so "Any boss pet" takes it first.
+			case Criterion.Loot(var filter, var pets) when obs instanceof Observation.Pet(var name) -> pets.stream()
+					.filter(p -> Names.same(p, name))
+					.findFirst()
+					.map(p -> List.of(new Claim(WHOLE, 3, pets.size(), new Contribution(p, 1))))
+					.orElse(List.<Claim>of());
 			case Criterion.Clue(var tier, var filter)
 					when obs instanceof Observation.Clue(var t, var items, var region) && tier.accepts(t) ->
 					clue(filter, items, region);
@@ -32,82 +60,104 @@ public final class Matcher {
 					listed(bosses, boss);
 			case Criterion.TimedKill(var boss, var max)
 					when obs instanceof Observation.KillCount(var b, var s) && s != null && Names.same(boss, b) ->
-					s <= max ? List.of(new Contribution(boss, 1)) : List.of();
+					s <= max ? whole(0, 1, boss) : List.of();
 			case Criterion.Slayer(var tasks) when obs instanceof Observation.Slayer(var task) -> listed(tasks, task);
 			case Criterion.Pet(var pets) when obs instanceof Observation.Pet(var name) -> listed(pets, name);
 			case Criterion.CombatAchievement(var tasks) when obs instanceof Observation.CombatAchievement(var task) ->
 					tasks.stream()
 							.filter(t -> Names.same(t.name(), task))
 							.findFirst()
-							.map(t -> List.of(new Contribution(t.name(), 1)))
+							.map(t -> whole(1, tasks.size(), t.name()))
 							.orElse(List.of());
 			default -> List.of();
 		};
 	}
 
-	/** A compound task's part counts everything its criterion counts, under the part's name. */
-	private static Contribution part(Criterion.Part part, Observation obs) {
-		int amount = contributions(part.criterion(), obs).stream().mapToInt(Contribution::amount).sum();
-		return amount > 0 ? new Contribution(part.name(), amount) : null;
+	/** A compound or alternatives task's part counts everything its criterion counts, under the part's name. */
+	private static List<Claim> parts(List<Criterion.Part> parts, Observation obs) {
+		List<Claim> out = new ArrayList<>();
+		for (Criterion.Part part : parts) {
+			for (Claim c : claims(part.criterion(), obs)) {
+				out.add(new Claim(c.unit(), c.tier(), c.breadth(),
+						new Contribution(part.name(), c.contribution().amount())));
+			}
+		}
+		return out;
 	}
 
-	private static List<Contribution> listed(List<String> names, String seen) {
+	private static List<Claim> whole(int tier, int breadth, String key) {
+		return List.of(new Claim(WHOLE, tier, breadth, new Contribution(key, 1)));
+	}
+
+	private static List<Claim> listed(List<String> names, String seen) {
 		return names.stream()
 				.filter(n -> Names.same(n, seen))
 				.findFirst()
-				.map(n -> List.of(new Contribution(n, 1)))
+				.map(n -> whole(1, names.size(), n))
 				.orElse(List.of());
 	}
 
-	private static List<Contribution> loot(LootFilter filter, String source, List<Drop> items) {
+	private static List<Claim> loot(LootFilter filter, String source, List<Drop> items) {
 		return switch (filter) {
 			case LootFilter.Items(var reqs) -> {
-				List<Contribution> out = new ArrayList<>();
-				for (Drop d : items) {
+				List<Claim> out = new ArrayList<>();
+				for (int i = 0; i < items.size(); i++) {
+					Drop d = items.get(i);
 					ItemReq req = reqs.stream()
 							.filter(r -> r.isNamed(d.name()) && r.sources().accepts(source))
 							.findFirst()
 							.orElse(null);
-					if (req == null) {
+					if (req == null || req.minQuantity() != null && d.quantity() < req.minQuantity()) {
 						continue;
 					}
-					if (req.minQuantity() == null) {
-						out.add(new Contribution(req.name(), d.quantity()));
-					} else if (d.quantity() >= req.minQuantity()) {
-						out.add(new Contribution(req.name(), 1));
-					}
+					int amount = (req.minQuantity() == null ? d.quantity() : 1) * req.weight(source);
+					out.add(new Claim(i, req.sources().isAny() ? 1 : 0, reqs.size(), new Contribution(req.name(), amount)));
 				}
 				yield out;
 			}
-			case LootFilter.Value(var minGp, var per, var sources) when sources.accepts(source) -> {
-				int hits = switch (per) {
-					case STACK -> (int) items.stream().filter(d -> d.value() >= minGp).count();
-					case DROP -> items.stream().mapToLong(Drop::value).sum() >= minGp ? 1 : 0;
-				};
-				yield hits > 0 ? List.of(new Contribution("value", hits)) : List.of();
-			}
+			case LootFilter.Value(var minGp, var per, var sources) when sources.accepts(source) -> switch (per) {
+				case STACK -> {
+					List<Claim> out = new ArrayList<>();
+					for (int i = 0; i < items.size(); i++) {
+						if (items.get(i).value() >= minGp) {
+							out.add(new Claim(i, 2, Integer.MAX_VALUE, new Contribution("value", 1)));
+						}
+					}
+					yield out;
+				}
+				// A whole drop counts like a kill: a named source is as narrow as a boss.
+				case DROP -> items.stream().mapToLong(Drop::value).sum() >= minGp
+						? whole(sources.isAny() ? 2 : 1, sources.isAny() ? Integer.MAX_VALUE : sources.names().size(),
+								"value")
+						: List.of();
+			};
 			case LootFilter.Value v -> List.of();
 		};
 	}
 
-	private static List<Contribution> clue(ClueFilter filter, List<Drop> items, Integer region) {
-		List<Contribution> one = List.of(new Contribution("clue", 1));
+	private static List<Claim> clue(ClueFilter filter, List<Drop> items, Integer region) {
 		return switch (filter) {
-			case ClueFilter.Count() -> one;
+			case ClueFilter.Count() -> whole(2, Integer.MAX_VALUE, "clue");
 			case ClueFilter.Value(var min, var max) -> {
 				long total = items.stream().mapToLong(Drop::value).sum();
-				yield total >= min && (max == null || total <= max) ? one : List.of();
+				yield total >= min && (max == null || total <= max) ? whole(2, Integer.MAX_VALUE, "clue") : List.of();
 			}
-			case ClueFilter.Region(var ids) -> region != null && ids.contains(region) ? one : List.of();
-			case ClueFilter.Items(var names) -> items.stream()
-					.flatMap(d -> names.stream()
+			case ClueFilter.Region(var ids) ->
+					region != null && ids.contains(region) ? whole(0, ids.size(), "clue") : List.of();
+			case ClueFilter.Items(var names) -> {
+				List<Claim> out = new ArrayList<>();
+				for (Drop d : items) {
+					names.stream()
 							.filter(n -> Names.same(n, d.name()))
 							.findFirst()
-							.map(n -> new Contribution(n, d.quantity()))
-							.stream())
-					.toList();
+							.ifPresent(n -> out.add(new Claim(WHOLE, 1, names.size(), new Contribution(n, d.quantity()))));
+				}
+				yield out;
+			}
 			case ClueFilter.ExactStack(var item, var quantity) ->
-					items.stream().anyMatch(d -> Names.same(item, d.name()) && d.quantity() == quantity) ? one : List.of();
+					items.stream().anyMatch(d -> Names.same(item, d.name()) && d.quantity() == quantity)
+							? whole(0, 1, "clue")
+							: List.of();
 		};
 	}
 

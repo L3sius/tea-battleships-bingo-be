@@ -6,9 +6,11 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.function.Predicate;
@@ -263,27 +265,56 @@ public final class Game {
 		requirePhase(Phase.RUNNING, "the game is not running");
 		Member m = s.memberOf(c.rsn()).orElseThrow(() -> new Rejected(c.rsn() + " is not on a team"));
 		Team t = s.teams.get(m.team);
-		boolean changed = false;
+		// Each kill, casket and item stack counts towards one open task, as in Battleships v1: the most specific
+		// one, then the one closest to done, then the first in the pool. A Twisted bow goes to "Dex, buckler, Dinh's,
+		// maul or tbow" before "CoX unique", so the broad task waits for the next purple.
+		Map<Integer, Candidate> winners = new HashMap<>();
+		int order = 0;
 		for (Challenge task : rules.tasks().values()) {
+			order++;
 			TaskProgress p = t.tasks.get(task.id());
 			if (p != null && p.completions > 0) {
 				continue;
 			}
-			List<Matcher.Contribution> found = Matcher.contributions(task.criterion(), c.observation());
+			Map<String, Integer> counts = p == null ? Map.of() : p.counts;
+			double along = task.progress(counts);
+			for (Matcher.Claim claim : Matcher.claims(task.criterion(), c.observation())) {
+				// A full key or part would only swallow the unit.
+				if (!task.wants(claim.contribution().key(), counts)) {
+					continue;
+				}
+				winners.merge(claim.unit(), new Candidate(task, claim.tier(), claim.breadth(), along, order),
+						(a, b) -> Candidate.BEST.compare(a, b) <= 0 ? a : b);
+			}
+		}
+		if (winners.isEmpty()) {
+			return;
+		}
+		// Each winning task takes everything it claimed from the units it won, in pool order.
+		for (Challenge task : rules.tasks().values()) {
+			List<Matcher.Contribution> found = Matcher.claims(task.criterion(), c.observation()).stream()
+					.filter(cl -> winners.containsKey(cl.unit()) && winners.get(cl.unit()).task() == task)
+					.map(Matcher.Claim::contribution)
+					.toList();
 			if (found.isEmpty()) {
 				continue;
 			}
-			p = progress(t, task);
+			TaskProgress p = progress(t, task);
 			Matcher.addInto(p.counts, found);
 			p.done = task.done(p.counts);
-			changed = true;
 			if (p.done >= task.target()) {
 				complete(t, task, p, m.name);
 			}
 		}
-		if (changed) {
-			events.add(new Event.TeamUpdated(t.id));
-		}
+		events.add(new Event.TeamUpdated(t.id));
+	}
+
+	/** A task that could take one unit of an observation; see {@link Matcher.Claim} for tier and breadth. */
+	private record Candidate(Challenge task, int tier, int breadth, double along, int order) {
+		static final Comparator<Candidate> BEST = Comparator.comparingInt(Candidate::tier)
+				.thenComparingInt(Candidate::breadth)
+				.thenComparing(Comparator.comparingDouble(Candidate::along).reversed())
+				.thenComparingInt(Candidate::order);
 	}
 
 	private void completeTask(Command.CompleteTask c) {

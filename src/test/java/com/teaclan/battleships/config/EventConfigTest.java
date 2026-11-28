@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.teaclan.battleships.TestData;
+import com.teaclan.battleships.challenge.Challenge;
 import com.teaclan.battleships.challenge.ChallengeSet;
 import com.teaclan.battleships.game.Rules;
 
@@ -23,6 +24,36 @@ class EventConfigTest {
 		assertThat(rules.fleet()).isNotEmpty();
 		assertThat(rules.tasks()).isNotEmpty();
 		assertThat(rules.tasks().values()).allMatch(t -> t.icon() != null, "every shipped task has an icon");
+		assertThat(rules.tasks().values()).extracting(Challenge::category).as("every shipped task is in a group the site knows")
+				.isSubsetOf("Bosses", "Raids", "Slayer", "Wilderness", "Skilling", "Sailing", "Clues", "Misc");
+		assertThat(rules.tasks().get("cow-slippers").riddles()).containsExactly("That's no place for a cow!");
+		assertThat(rules.tasks().values()).filteredOn(t -> t.description().startsWith("Cryptic"))
+				.as("riddles live in their own field").isEmpty();
+	}
+
+	@Test
+	void onlyPetTasksMayCountAPet() {
+		ChallengeSet set = EventConfig.FILES.readValue("""
+				{ "challenges": [
+				  { "id": "pets", "name": "Pets", "est_hours": 1, "goal": { "kind": "total", "n": 1 },
+				    "criterion": { "kind": "pet", "pets": ["Skotos"] } },
+				  { "id": "skotizo", "name": "Skotizo", "est_hours": 1, "goal": { "kind": "total", "n": 1 },
+				    "criterion": { "kind": "loot", "filter": { "by": "items",
+				      "items": [{ "name": "Dark claw", "sources": "any" }, { "name": "skotos", "sources": "any" }] } } }
+				] }
+				""", ChallengeSet.class);
+		assertThat(set.problems()).containsExactly("skotizo: skotos is a pet; only pet tasks may count it");
+	}
+
+	@Test
+	void aBlankRiddleIsAProblem() {
+		ChallengeSet set = EventConfig.FILES.readValue("""
+				{ "challenges": [
+				  { "id": "clue", "name": "Clue", "est_hours": 1, "riddles": ["Where it all began.", " "],
+				    "goal": { "kind": "total", "n": 1 }, "criterion": { "kind": "kill_count", "bosses": ["Vorkath"] } }
+				] }
+				""", ChallengeSet.class);
+		assertThat(set.problems()).containsExactly("clue: a riddle can't be blank");
 	}
 
 	@Test
