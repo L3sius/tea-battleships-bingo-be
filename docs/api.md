@@ -91,7 +91,7 @@ Both boards as spectators see them.
     "whiteouts": [{ "category": "Bosses", "until": "..." }],
     "sabotaged": ["sire-50", "vorkath-head"],
     "stock": [{ "item": "sonar", "left": 1 }],
-    "completedTasks": [{ "task": "kq-dragon-pickaxe", "name": "Dragon Pickaxe", "by": "Alice", "at": "..." }],
+    "completedTasks": [{ "task": "kq-dragon-pickaxe", "name": "Dragon Pickaxe", "by": "Alice", "at": "...", "bullets": 1, "plundered": 0 }],
     "fleet": [{ "key": "dingy_1", "name": "Dingy", "length": 1, "image": "dingy-1.png", "sunk": true, "cells": ["A1"], "sunkAt": "..." }],
     "shotsReceived": [{ "coord": "A1", "result": "sunk", "ship": "dingy_1", "at": "...", "seed": 123 }]
   }],
@@ -105,7 +105,7 @@ Both boards as spectators see them.
 - `fleet[].cells` and `sunkAt` are null until the ship sinks.
 - `shotsReceived` are the enemy's shots at this team's board. `ship` is set only on `sunk`. `result` is `miss`, `hit`, `sunk` or `decoy`; a decoy hit reads `hit` until it is revealed.
 - `seed` picks the shot animation (`seed % animationCount`), so every viewer sees the same one.
-- `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone.
+- `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone. `bullets` is what the completion paid the team (2 with double down, 0 when plunder took it) and `plundered` how many the enemy's plunder took from it.
 - `frozenShots` is how many of the team's next shots may misfire; `snowBlind` how many of its next shots land on a random cell; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet; `lifeboats` how many lifeboats wait for its next sunk ship (a launched one is in `fleet` with key `lifeboat`). `shields` are the ones still up, and `whiteouts` the enemy's whiteouts on this team's task categories that are still on. `sabotaged` lists the ids of this team's tasks the enemy doubled, in task order; they stay doubled. `stock` is what the team may still buy of each item this game (empty before the start).
 - `ledger` is Port Sarim's public log, oldest first. `kind` says which fields are set:
   - `bought`: `item` and `gold` (the price), plus what it did. Sonar sets `coord`, `cells` and `count`; shield `cells` and `until`; whiteout `category` and `until`; sabotage `count` (how many tasks it doubled); barrage `coord` and `cells` (the cells it fired at). A decoy's cell is never logged.

@@ -369,6 +369,7 @@ public final class Game {
 		while (t.plundered > 0 && earned > 0) {
 			t.plundered--;
 			earned--;
+			p.plundered++;
 			Team thief = s.enemyOf(t);
 			thief.bullets++;
 			log(new Entry("plundered", thief.id, now, Shop.Item.PLUNDER, null, null, null, null, null, null, null,
@@ -376,6 +377,7 @@ public final class Game {
 			events.add(new Event.TeamUpdated(thief.id));
 		}
 		t.bullets += earned;
+		p.bullets = earned;
 	}
 
 	private static TaskProgress progress(Team t, Challenge task) {

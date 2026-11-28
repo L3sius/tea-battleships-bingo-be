@@ -100,7 +100,8 @@ public final class Views {
 	public record StockView(Shop.Item item, int left) {
 	}
 
-	public record CompletedTask(String task, String name, String by, Instant at) {
+	/** {@code bullets} is what the task paid the team (2 with double down); {@code plundered} what the enemy took. */
+	public record CompletedTask(String task, String name, String by, Instant at, int bullets, int plundered) {
 	}
 
 	/** Afloat or sunk, nothing in between: {@code cells} appear only once the ship is sunk. */
@@ -137,7 +138,7 @@ public final class Views {
 		List<CompletedTask> done = t.tasks().entrySet().stream()
 				.filter(e -> e.getValue().completions() > 0 && r.tasks().containsKey(e.getKey()))
 				.map(e -> new CompletedTask(e.getKey(), r.tasks().get(e.getKey()).name(), e.getValue().completedBy(),
-						e.getValue().completedAt()))
+						e.getValue().completedAt(), e.getValue().bullets(), e.getValue().plundered()))
 				.sorted(Comparator.comparing(CompletedTask::at))
 				.toList();
 		Map<String, PlacedShip> placed = t.ships();

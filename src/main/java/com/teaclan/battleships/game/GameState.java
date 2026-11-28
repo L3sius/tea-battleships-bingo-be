@@ -331,6 +331,10 @@ public final class GameState {
 		int completions;
 		Instant completedAt;
 		String completedBy;
+		/** Bullets the completion paid the team: 2 with double down, fewer for each one plunder took. */
+		int bullets;
+		/** Bullets the enemy's plunder took from the completion. */
+		int plundered;
 
 		public Map<String, Integer> counts() {
 			return Map.copyOf(counts);
@@ -351,6 +355,14 @@ public final class GameState {
 		/** The member credited, or null when an admin completed it without naming one. */
 		public String completedBy() {
 			return completedBy;
+		}
+
+		public int bullets() {
+			return bullets;
+		}
+
+		public int plundered() {
+			return plundered;
 		}
 	}
 

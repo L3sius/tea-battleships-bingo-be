@@ -516,6 +516,10 @@ class ShopTest {
 		assertThat(s.team(0).bullets()).isEqualTo(1);
 		assertThat(s.team(1).plundered()).isZero();
 		assertThat(lastEntry().kind()).isEqualTo("plundered");
+		// The feed says what the task paid: nothing, it was plundered.
+		assertThat(s.team(1).tasks().get("dagannoth-task").bullets()).isZero();
+		assertThat(s.team(1).tasks().get("dagannoth-task").plundered()).isEqualTo(1);
+		assertThat(s.team(1).tasks().get("sire-50").bullets()).isEqualTo(1);
 		assertThat(lastEntry().team()).isZero();
 	}
 
@@ -527,6 +531,8 @@ class ShopTest {
 		earn(1, "sire-50");
 		assertThat(s.team(1).bullets()).isEqualTo(1);
 		assertThat(s.team(0).bullets()).isEqualTo(1);
+		assertThat(s.team(1).tasks().get("sire-50").bullets()).isEqualTo(1);
+		assertThat(s.team(1).tasks().get("sire-50").plundered()).isEqualTo(1);
 	}
 
 	@Test
@@ -537,6 +543,7 @@ class ShopTest {
 		assertThat(s.team(0).bullets()).isEqualTo(2);
 		assertThat(s.team(0).bulletsEarned()).isEqualTo(1);
 		assertThat(lastEntry().kind()).isEqualTo("double_down");
+		assertThat(s.team(0).tasks().get("sire-50").bullets()).isEqualTo(2);
 	}
 
 	@Test
