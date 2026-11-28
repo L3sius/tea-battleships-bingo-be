@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import com.teaclan.battleships.crew.PresenceTracker;
 import com.teaclan.battleships.dink.Ingest;
 import com.teaclan.battleships.dink.Observation;
 import com.teaclan.battleships.dink.Payload;
@@ -37,18 +38,21 @@ public class GameService {
 	private final Store store;
 	private final TransactionTemplate tx;
 	private final Broadcaster broadcaster;
+	private final PresenceTracker presence;
 	/** Runs inbox drains off the request thread, one at a time. */
 	private final ExecutorService inboxWorker = Executors.newSingleThreadExecutor();
 
 	private GameState state;
 	private long seq;
 
-	public GameService(Rules rules, Ingest ingest, Store store, TransactionTemplate tx, Broadcaster broadcaster) {
+	public GameService(Rules rules, Ingest ingest, Store store, TransactionTemplate tx, Broadcaster broadcaster,
+			PresenceTracker presence) {
 		this.rules = rules;
 		this.ingest = ingest;
 		this.store = store;
 		this.tx = tx;
 		this.broadcaster = broadcaster;
+		this.presence = presence;
 		rebuild();
 	}
 
@@ -92,13 +96,16 @@ public class GameService {
 
 	/** Stores a Dink post and wakes the inbox worker. The post is safe on disk before Dink gets its 200. */
 	public void receiveDink(String body) {
-		store.insertInbox(Instant.now(), body);
+		Instant now = Instant.now();
+		store.insertInbox(now, body);
+		presence.record(body, now);
 		inboxWorker.execute(this::drainInbox);
 	}
 
 	/** A Dink post received at {@code at}, processed at once. Only for building a past game (the dev seed). */
 	public void receiveDinkAt(String body, Instant at) {
 		store.insertInbox(at, body);
+		presence.record(body, at);
 		drainInbox();
 	}
 

@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.teaclan.battleships.TestData;
+import com.teaclan.battleships.crew.PresenceTracker;
 import com.teaclan.battleships.dink.Ingest;
 import com.teaclan.battleships.engine.Broadcaster;
 import com.teaclan.battleships.engine.GameService;
@@ -154,7 +155,8 @@ class ApiTest {
 				.andExpect(jsonPath("$.teams[0].members[0].dinkPosts").value(1));
 
 		// A restart replays the journal into the same game.
-		GameService restarted = new GameService(game.rules(), ingest, store, tx, new Broadcaster());
+		GameService restarted = new GameService(game.rules(), ingest, store, tx, new Broadcaster(),
+				new PresenceTracker(store));
 		String before = Journal.JSON.writeValueAsString(game.read(s -> Views.state(s, game.rules(), 0)));
 		String after = Journal.JSON.writeValueAsString(restarted.read(s -> Views.state(s, game.rules(), 0)));
 		assertThat(after).isEqualTo(before);

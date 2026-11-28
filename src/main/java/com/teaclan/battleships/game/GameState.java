@@ -212,6 +212,8 @@ public final class GameState {
 		final int team;
 		final String name;
 		final List<String> accounts = new ArrayList<>();
+		/** The member's latest drops that moved a task, newest first, at most {@link #CREDITS_KEPT}. */
+		final List<Credit> credits = new ArrayList<>();
 
 		Member(int team, String name) {
 			this.team = team;
@@ -229,6 +231,16 @@ public final class GameState {
 		public List<String> accounts() {
 			return List.copyOf(accounts);
 		}
+
+		public List<Credit> credits() {
+			return List.copyOf(credits);
+		}
+	}
+
+	static final int CREDITS_KEPT = 3;
+
+	/** One task a member's drop moved, and by how much: the crew page's "last counted". */
+	public record Credit(String task, String name, int amount, Instant at) {
 	}
 
 	public static final class PlacedShip {

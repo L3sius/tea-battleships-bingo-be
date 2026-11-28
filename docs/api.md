@@ -134,6 +134,24 @@ Every team's Dink activity, newest first (at most 500 per call): every accepted 
 - A clue's region is never sent: where a casket was opened answers a cryptic clue.
 - Nothing on the stream announces new activity; poll this.
 
+### `GET /crew`
+
+Every player on both teams: whether they're playing, what they did in the last half hour (`windowMinutes`) and which of their team's open tasks that helps. Public, like `/feed`. Not on the stream; poll it.
+
+```json
+{ "windowMinutes": 30, "teams": [{ "id": 0, "name": "Red", "players": [
+  { "name": "Lynx Titan", "accounts": ["Lynx Titan"], "status": "active", "lastSeen": "...", "world": 420,
+    "activities": [{ "kind": "source", "label": "Duke Sucellus", "count": 18, "since": "...", "at": "...",
+                     "helps": [{ "id": "awakener-s-orbs", "name": "Awakener's orbs", "done": 4, "target": 10 }, "..."] }],
+    "last": null,
+    "credits": [{ "task": "awakener-s-orbs", "name": "Awakener's orbs", "amount": 1, "at": "..." }] }] }] }
+```
+
+- `status` is `active` (a Dink post in the last 10 minutes), `online` (logged in and posted in the last hour) or `offline`. Dink posts only when something happens, plus LOGIN and LOGOUT through its metadata webhook (which `/dink/config` sets), so a crash reads as offline after an hour. `world` is the one from the latest LOGIN, or null. Alts count for their main.
+- `activities` are the busiest first, at most two: `kind` `source` (kills of a boss or loot from one source, `label` as Dink names it; a kill and its loot count once) or `clue` (caskets, `label` the tier). Empty when the player did nothing in the window; then `last` is their latest activity however old (`count` 1), or null if they never posted.
+- `helps` lists the team's open tasks the activity moves, most specific first: fewest places to work on it, then closest to done, then pool order. Places come from the task's sources and bosses, plus `config/item-sources.json` (written from the wiki by `scripts/item-sources.mjs`) for items that count from any source. Tasks open to any source at all ("any drop worth 1m") are never listed.
+- `credits` are the player's latest drops that moved a task, newest first, at most three; `amount` is how far the task moved.
+
 ### `GET /stream`
 
 Server-sent events. One `update` per journal entry, with the entry's `seq` as the SSE id:
@@ -257,4 +275,4 @@ The webhook. Takes Dink's multipart body (`payload_json`) or plain JSON. The pos
 
 ### `GET /dink/config`
 
-The settings players paste into Dink's "Dynamic Config URL", with the webhook (and token) pointing back at this server.
+The settings players paste into Dink's "Dynamic Config URL", with the webhook (and token) pointing back at this server. The metadata webhook (LOGIN and LOGOUT, for `/crew`) points there too.

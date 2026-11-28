@@ -1,7 +1,11 @@
 package com.teaclan.battleships.engine;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -9,6 +13,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import com.teaclan.battleships.crew.Presence;
 import com.teaclan.battleships.dink.Ingest;
 import com.teaclan.battleships.dink.Names;
 import com.teaclan.battleships.dink.Observation;
@@ -142,6 +147,57 @@ public class Store implements Ingest.RecentLoot {
 				.param("limit", limit)
 				.query((rs, i) -> new ObservationRow(rs.getLong(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getInt(3),
 						rs.getString(4), rs.getString(5), rs.getString(6)))
+				.list();
+	}
+
+	/** Every account's presence from the whole inbox, for {@code PresenceTracker} to start from. */
+	public Map<String, Presence> presence() {
+		Map<String, Presence> out = new HashMap<>();
+		db.sql("""
+				SELECT json_extract(body, '$.playerName') AS rsn,
+				       MAX(CASE WHEN json_extract(body, '$.type') NOT IN ('LOGIN', 'LOGOUT') THEN received_at END),
+				       MAX(CASE WHEN json_extract(body, '$.type') = 'LOGIN' THEN received_at END),
+				       MAX(CASE WHEN json_extract(body, '$.type') = 'LOGOUT' THEN received_at END)
+				FROM inbox WHERE json_valid(body) AND rsn IS NOT NULL GROUP BY rsn""")
+				.query(rs -> {
+					out.put(rs.getString(1), new Presence(instant(rs, 2), instant(rs, 3), instant(rs, 4), null));
+				});
+		// The world of each account's latest login: SQLite takes the other columns from the MAX row.
+		db.sql("""
+				SELECT json_extract(body, '$.playerName') AS rsn, MAX(received_at), json_extract(body, '$.extra.world')
+				FROM inbox WHERE json_valid(body) AND json_extract(body, '$.type') = 'LOGIN' GROUP BY rsn""")
+				.query(rs -> {
+					Presence p = out.get(rs.getString(1));
+					Object world = rs.getObject(3);
+					if (p != null && world instanceof Number n) {
+						out.put(rs.getString(1), new Presence(p.lastPost(), p.lastLogin(), p.lastLogout(), n.intValue()));
+					}
+				});
+		return out;
+	}
+
+	private static Instant instant(ResultSet rs, int column) throws SQLException {
+		long ms = rs.getLong(column);
+		return rs.wasNull() ? null : Instant.ofEpochMilli(ms);
+	}
+
+	/** Accepted Dink events from {@code since} on, oldest first, with each account's key. */
+	public record Recent(String rsn, Instant at, String observation) {
+	}
+
+	public List<Recent> observationsSince(Instant since) {
+		return db.sql("SELECT rsn, at, observation FROM observations WHERE at >= ? ORDER BY at, id")
+				.param(since.toEpochMilli())
+				.query((rs, i) -> new Recent(rs.getString(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getString(3)))
+				.list();
+	}
+
+	/** Each account's latest accepted Dink event, however old, for players with nothing recent. */
+	public List<Recent> latestObservations() {
+		return db.sql("""
+				SELECT rsn, at, observation FROM observations
+				WHERE id IN (SELECT MAX(id) FROM observations GROUP BY rsn_key)""")
+				.query((rs, i) -> new Recent(rs.getString(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getString(3)))
 				.list();
 	}
 

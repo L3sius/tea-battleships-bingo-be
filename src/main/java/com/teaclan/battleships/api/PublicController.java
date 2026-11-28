@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import com.teaclan.battleships.crew.Crew;
+import com.teaclan.battleships.crew.CrewService;
 import com.teaclan.battleships.engine.GameService;
 import com.teaclan.battleships.engine.Store;
 import com.teaclan.battleships.game.GameState;
@@ -18,10 +20,12 @@ import com.teaclan.battleships.game.GameState;
 public class PublicController {
 	private final GameService game;
 	private final Store store;
+	private final CrewService crew;
 
-	public PublicController(GameService game, Store store) {
+	public PublicController(GameService game, Store store, CrewService crew) {
 		this.game = game;
 		this.store = store;
+		this.crew = crew;
 	}
 
 	/** The board shape, the fleet and the end time: fixed for the whole event. */
@@ -54,6 +58,15 @@ public class PublicController {
 			@RequestParam(name = "limit", defaultValue = "200") int limit) {
 		var rows = store.observations(team, counted, before, Math.clamp(limit, 1, 500));
 		return game.read(s -> rows.stream().map(row -> Views.activity(s, row)).toList());
+	}
+
+	/**
+	 * Every player on both teams: whether they're playing, what they've been doing in the last half hour and which of
+	 * their team's open tasks it helps. Public, like the feed it is read from.
+	 */
+	@GetMapping("/crew")
+	public Crew.View crew() {
+		return crew.view();
 	}
 
 	private static GameState.Team team(GameState s, int id) {

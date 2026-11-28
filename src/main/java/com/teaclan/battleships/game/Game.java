@@ -300,8 +300,17 @@ public final class Game {
 				continue;
 			}
 			TaskProgress p = progress(t, task);
+			int before = p.done;
 			Matcher.addInto(p.counts, found);
 			p.done = task.done(p.counts);
+			// What the drop did for the task: steps of its target, or the raw amount when the target counts
+			// something finer (a mole claw towards 777) or the drop only filled part of a step.
+			int amount = p.done > before ? p.done - before
+					: found.stream().mapToInt(Matcher.Contribution::amount).sum();
+			m.credits.addFirst(new GameState.Credit(task.id(), task.name(), amount, now));
+			while (m.credits.size() > GameState.CREDITS_KEPT) {
+				m.credits.removeLast();
+			}
 			if (p.done >= task.target()) {
 				complete(t, task, p, m.name);
 			}

@@ -4,6 +4,7 @@ import static com.teaclan.battleships.TestData.drop;
 import static com.teaclan.battleships.TestData.loot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.groups.Tuple.tuple;
 
 import java.time.Instant;
 import java.util.List;
@@ -184,6 +185,21 @@ class GameTest {
 		apply(new Command.Observe("Bob", loot("Chambers of Xeric", drop("Twisted bow", 1, 0))));
 		assertThat(s.team(1).tasks().get("cox-uniques").counts()).containsEntry("Olmlet", 1).containsEntry("Twisted bow", 1);
 		assertThat(s.team(1).tasks().get("cox-uniques").completions()).isEqualTo(1);
+	}
+
+	@Test
+	void aCountedDropIsCreditedToItsMemberForTheCrewPage() {
+		start();
+		apply(new Command.Observe("Alice Alt", loot("Molanisk", drop("Mole claw", 1, 0))));
+		apply(new Command.Observe("Alice", loot("Kalphite Queen", drop("Coins", 100, 1))));
+		var alice = s.memberOf("Alice").orElseThrow();
+		assertThat(alice.credits()).extracting(GameState.Credit::task, GameState.Credit::amount)
+				.containsExactly(tuple("mole-claws", 100));
+		for (int i = 0; i < 4; i++) {
+			apply(new Command.Observe("Alice", new Observation.KillCount("Abyssal Sire", null)));
+		}
+		assertThat(alice.credits()).as("only the latest few are kept").hasSize(3)
+				.allMatch(c -> c.task().startsWith("sire"));
 	}
 
 	@Test

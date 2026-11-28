@@ -5,13 +5,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
 
 import com.teaclan.battleships.challenge.ChallengeSet;
+import com.teaclan.battleships.crew.ItemSources;
 import com.teaclan.battleships.dink.IngestConfig;
 import com.teaclan.battleships.game.Board;
 import com.teaclan.battleships.game.Rules;
@@ -56,6 +59,20 @@ public final class EventConfig {
 
 	public static IngestConfig ingest(Path dir) {
 		return read(dir.resolve("ingest.json"), IngestConfig.class);
+	}
+
+	/** {@code item-sources.json}, or none: only the crew page reads it. */
+	public static ItemSources itemSources(Path dir) {
+		Path file = dir.resolve("item-sources.json");
+		if (!Files.exists(file)) {
+			return ItemSources.NONE;
+		}
+		try {
+			return new ItemSources(FILES.readValue(file.toFile(), new TypeReference<Map<String, List<String>>>() {
+			}));
+		} catch (RuntimeException e) {
+			throw new IllegalStateException("cannot read " + file + ": " + e.getMessage(), e);
+		}
 	}
 
 	/** {@code dink-config.json}: the settings every player imports through Dink's dynamic config URL. */

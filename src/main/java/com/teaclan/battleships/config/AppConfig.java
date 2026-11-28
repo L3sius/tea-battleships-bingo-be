@@ -9,6 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import com.teaclan.battleships.crew.ItemSources;
 import com.teaclan.battleships.dink.Ingest;
 import com.teaclan.battleships.game.Rules;
 
@@ -30,6 +31,11 @@ public class AppConfig implements WebMvcConfigurer {
 	@Bean
 	public Ingest ingest() {
 		return new Ingest(EventConfig.ingest(Path.of(props.configDir())));
+	}
+
+	@Bean
+	public ItemSources itemSources() {
+		return EventConfig.itemSources(Path.of(props.configDir()));
 	}
 
 	@Override

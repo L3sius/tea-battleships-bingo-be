@@ -32,3 +32,6 @@ CREATE TABLE IF NOT EXISTS observations (
     observation TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS observations_dedup ON observations (rsn_key, source_key, at);
+
+-- The crew page reads the last half hour of every account.
+CREATE INDEX IF NOT EXISTS observations_at ON observations (at);

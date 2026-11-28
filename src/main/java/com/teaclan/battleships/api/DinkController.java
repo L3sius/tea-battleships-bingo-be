@@ -76,7 +76,10 @@ public class DinkController {
 		String server = forwardedHost != null ? forwardedHost : host != null ? host : "localhost";
 		String scheme = forwardedProto != null ? forwardedProto : "http";
 		ObjectNode config = (ObjectNode) Journal.JSON.readTree(dinkConfig);
-		config.put("discordWebhook", scheme + "://" + server + "/dink" + (token == null ? "" : "?token=" + token));
+		String webhook = scheme + "://" + server + "/dink" + (token == null ? "" : "?token=" + token);
+		config.put("discordWebhook", webhook);
+		// LOGIN and LOGOUT only go to the metadata webhook; the crew page uses them for who's online.
+		config.put("metadataWebhook", webhook);
 		return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Journal.JSON.writeValueAsString(config));
 	}
 }
