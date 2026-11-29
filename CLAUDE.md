@@ -18,3 +18,7 @@ Load `tea-skills:events` (read `references/battleships.md`) before changing secr
 `.\gradlew.bat build` compiles with `-Xlint:all -Werror` and runs the tests. Add tests for rule changes in `src/test/.../game/GameTest.java`; pure Dink and matcher logic has its own tests ported from Tweetea.
 
 Run the dev server from PowerShell: `.\gradlew.bat bootRun --args=--spring.profiles.active=dev`.
+
+## Git
+
+- Never co-author git commits or PRs: no `Co-Authored-By` trailers in commit messages and no "Generated with" lines in PR descriptions.
