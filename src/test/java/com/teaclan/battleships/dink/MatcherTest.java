@@ -186,6 +186,18 @@ class MatcherTest {
 				loot("Deep sea trawling", drop("Swift marlin", 1, 0)))).hasSize(1);
 		assertThat(contributions(tasks.get("any-skilling-pet").criterion(), new Observation.Pet("Giant Squirrel")))
 				.hasSize(1);
+
+		// One emptied bird house is one, whatever it held; Dink capitalises "Bird House".
+		var houses = tasks.get("bird-houses").criterion();
+		assertThat(contributions(houses, loot("Redwood Bird House", drop("Bird nest", 1, 0), drop("Feather", 40, 2))))
+				.containsExactly(new Contribution("value", 1));
+		assertThat(contributions(houses, loot("Bird nest", drop("Ranarr seed", 1, 0)))).isEmpty();
+
+		var guild = tasks.get("farming-guild").criterion();
+		assertThat(contributions(guild, loot("Seed pack", drop("Snapdragon seed", 1, 0), drop("Hespori seed", 1, 0))))
+				.containsExactly(new Contribution("Seed packs", 1));
+		assertThat(contributions(guild, new Observation.KillCount("Hespori", null)))
+				.containsExactly(new Contribution("Hespori kills", 1));
 	}
 
 	@Test

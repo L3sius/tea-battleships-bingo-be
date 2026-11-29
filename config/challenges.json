@@ -3157,7 +3157,7 @@
     {
       "id": "dragon-metal-sheets",
       "name": "Dragon metal sheets",
-      "category": "Skilling",
+      "category": "Misc",
       "description": "Get 10 Dragon Metal Sheets",
       "est_hours": 6.0,
       "tags": [
@@ -4065,7 +4065,7 @@
     {
       "id": "dragon-cannon-barrels",
       "name": "Dragon cannon barrels",
-      "category": "Skilling",
+      "category": "Misc",
       "description": "Get 2 Dragon Cannon Barrels",
       "est_hours": 8.0,
       "tags": [
@@ -4081,6 +4081,36 @@
             {
               "name": "Dragon cannon barrel",
               "sources": "any"
+            }
+          ]
+        }
+      },
+      "goal": {
+        "kind": "total",
+        "n": 2
+      }
+    },
+    {
+      "id": "broken-dragon-hooks",
+      "name": "Broken dragon hooks",
+      "category": "Misc",
+      "description": "Get 2 Broken dragon hooks",
+      "est_hours": 16.0,
+      "tags": [
+        "loot",
+        "tier-7"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Broken_dragon_hook.png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "items",
+          "items": [
+            {
+              "name": "Broken dragon hook",
+              "sources": [
+                "Great white shark"
+              ]
             }
           ]
         }
@@ -4670,7 +4700,7 @@
     {
       "id": "bottled-storm",
       "name": "Bottled storm",
-      "category": "Skilling",
+      "category": "Misc",
       "description": "Get a Bottled Storm",
       "est_hours": 6.0,
       "tags": [
@@ -5053,6 +5083,90 @@
               "filter": {
                 "by": "count"
               }
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "bird-houses",
+      "name": "Bird house runs",
+      "category": "Skilling",
+      "description": "Empty 1,000 bird houses",
+      "est_hours": 12.0,
+      "tags": [
+        "loot",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Bird_house.png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "value",
+          "min_gp": 0,
+          "per": "drop",
+          "sources": [
+            "Regular Bird House",
+            "Bird House",
+            "Oak Bird House",
+            "Willow Bird House",
+            "Teak Bird House",
+            "Maple Bird House",
+            "Mahogany Bird House",
+            "Yew Bird House",
+            "Magic Bird House",
+            "Redwood Bird House"
+          ]
+        }
+      },
+      "goal": {
+        "kind": "total",
+        "n": 1000
+      }
+    },
+    {
+      "id": "farming-guild",
+      "name": "Farming Guild",
+      "category": "Skilling",
+      "description": "Open 100 seed packs and kill Hespori 5 times",
+      "est_hours": 11.0,
+      "tags": [
+        "loot",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Seed_pack.png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Seed packs",
+            "n": 100,
+            "icon": "https://oldschool.runescape.wiki/images/Seed_pack.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "value",
+                "min_gp": 0,
+                "per": "drop",
+                "sources": [
+                  "Seed pack"
+                ]
+              }
+            }
+          },
+          {
+            "name": "Hespori kills",
+            "n": 5,
+            "icon": "https://oldschool.runescape.wiki/images/Hespori_seed.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Hespori"
+              ]
             }
           }
         ]
