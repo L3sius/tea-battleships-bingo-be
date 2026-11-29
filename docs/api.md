@@ -60,7 +60,7 @@ Fixed for the whole event.
 |---|---|---|
 | `sonar` | Counts the ship cells in a `size` square centred on the target (an unrevealed decoy counts as a ship). | `size` |
 | `shield` | Closes a `size` square of your own waters (the target is its top-left cell) to enemy fire for `hours`. Public. | `size`, `hours` |
-| `decoy` | A fake one-cell ship on the target in your own waters. A hit on it shows as `hit` to everyone until `hours` after the hit, then as `decoy`. Never scores. | `hours` |
+| `decoy` | A fake one-cell ship on the target in your own waters. A hit on it shows as `hit` to everyone until `hours` after the hit, then as `decoy`. It's revealed sooner, even as it lands, once the shooter could tell: no afloat ship of two or more cells fits through it on cells they haven't missed or wrecked (a one-cell ship sinks on its first hit, and a ship whose cells were all hit would have sunk). Never scores. | `hours` |
 | `frozen_powder` | The enemy's next `shots` single shots each misfire with `chance`, losing the bullet. A barrage is not affected. | `shots`, `chance` |
 | `snow_blind` | The enemy's next single shot that goes off lands on a random cell they could have aimed at (not fired at, not shielded; possibly the one they picked). A misfire doesn't use it up, and a barrage is not affected. | |
 | `plunder` | The next bullet the enemy earns comes to you instead (logged as `plundered`). Bullets they already hold are safe; a doubled task keeps its other bullet. | |

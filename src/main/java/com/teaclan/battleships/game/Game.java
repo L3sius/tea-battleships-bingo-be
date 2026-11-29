@@ -14,7 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
-import java.util.function.Predicate;
+import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
 
 import com.teaclan.battleships.challenge.Challenge;
@@ -225,7 +225,7 @@ public final class Game {
 			return;
 		}
 		Duration delay = Duration.ofHours(decoyHours());
-		revealDecoys(shot -> !now.isBefore(shot.at().plus(delay)));
+		revealDecoys((owner, shot) -> !now.isBefore(shot.at().plus(delay)));
 		if (rules.endsAt() != null && !now.isBefore(rules.endsAt())) {
 			finishOnScore("time_up");
 		}
@@ -253,7 +253,7 @@ public final class Game {
 
 	private void finish(Integer winner, String reason) {
 		// Nothing is left to bluff about.
-		revealDecoys(shot -> true);
+		revealDecoys((owner, shot) -> true);
 		s.phase = Phase.FINISHED;
 		s.finishedAt = now;
 		s.winner = winner;
@@ -486,6 +486,50 @@ public final class Game {
 				finish(t.id, "fleet_sunk");
 			}
 		}
+		// A miss or a sinking can leave a decoy hit with nowhere a ship could be. The shooter can work that out, so
+		// waiting out the clock would hide nothing.
+		if (s.phase == Phase.RUNNING) {
+			revealDecoys((owner, x) -> owner == enemy && cannotBeShip(enemy, x.coord()));
+		}
+	}
+
+	/**
+	 * Whether the enemy can already tell that a hit at {@code at} in {@code owner}'s waters is no ship, from what they
+	 * see: no afloat ship fits through it on cells they haven't missed, wrecked or seen as a decoy. A one-cell ship sinks
+	 * on its first hit, so only longer ships count, and a ship whose cells were all hit would have sunk.
+	 */
+	private boolean cannotBeShip(Team owner, Coord at) {
+		Set<Coord> blocked = new HashSet<>(owner.revealedDecoys);
+		owner.ships.values().stream().filter(PlacedShip::sunk).forEach(x -> blocked.addAll(x.cells));
+		Set<Coord> hits = new HashSet<>();
+		for (Shot x : s.enemyOf(owner).shots) {
+			(x.result() == Shot.Result.MISS ? blocked : hits).add(x.coord());
+		}
+		hits.removeAll(blocked);
+		Set<Integer> lengths = owner.ships.values().stream()
+				.filter(x -> !x.sunk() && x.cells.size() > 1)
+				.map(x -> x.cells.size())
+				.collect(Collectors.toSet());
+		int[][] directions = { { 1, 0 }, { 0, 1 } };
+		for (int length : lengths) {
+			for (int[] d : directions) {
+				for (int back = 0; back < length; back++) {
+					boolean fits = true;
+					boolean open = false;
+					for (int i = 0; i < length && fits; i++) {
+						int col = at.col() + (i - back) * d[0];
+						int row = at.row() + (i - back) * d[1];
+						Coord x = new Coord(col, row);
+						fits = col >= 0 && row >= 0 && rules.board().contains(x) && !blocked.contains(x);
+						open |= !hits.contains(x);
+					}
+					if (fits && open) {
+						return false;
+					}
+				}
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -842,15 +886,15 @@ public final class Game {
 		return out;
 	}
 
-	/** Reveals every decoy hit that {@code due} accepts and that isn't revealed yet. */
-	private void revealDecoys(Predicate<Shot> due) {
+	/** Reveals every decoy hit that {@code due} accepts (given the decoy's owner) and that isn't revealed yet. */
+	private void revealDecoys(BiPredicate<Team, Shot> due) {
 		if (s.teams.size() < TEAMS) {
 			return;
 		}
 		for (Team owner : s.teams) {
 			for (Shot shot : s.enemyOf(owner).shots) {
 				if (shot.result() == Shot.Result.DECOY && !owner.revealedDecoys.contains(shot.coord())
-						&& due.test(shot)) {
+						&& due.test(owner, shot)) {
 					owner.revealedDecoys.add(shot.coord());
 					log(new Entry("decoy_revealed", owner.id, now, Shop.Item.DECOY, shot.coord(), null, null, null,
 							null, null, null, shot.seed()));

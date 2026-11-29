@@ -407,6 +407,68 @@ class ShopTest {
 	}
 
 	@Test
+	void aDecoyHitWithNoRoomForAShipIsRevealedAtOnce() {
+		setUp(0, 100);
+		buy(1, Item.DECOY, "D4");
+		earnAllBut(0);
+		for (String miss : List.of("C4", "E4", "D3", "D5")) {
+			fire(0, miss);
+		}
+		List<Event> events = fire(0, "D4");
+		// It still lands as a hit, then everyone sees the buoy.
+		assertThat(events).filteredOn(e -> e instanceof Event.ShotFired)
+				.singleElement()
+				.extracting(e -> ((Event.ShotFired) e).result())
+				.isEqualTo(Shot.Result.HIT);
+		assertThat(publicResult(1, "D4")).isEqualTo(Shot.Result.DECOY);
+		assertThat(lastEntry().kind()).isEqualTo("decoy_revealed");
+	}
+
+	@Test
+	void aDecoyHitIsRevealedOnceTheLastWayOutIsMissed() {
+		setUp(0, 100);
+		buy(1, Item.DECOY, "F6");
+		earnAllBut(0);
+		fire(0, "F6");
+		fire(0, "E6");
+		assertThat(publicResult(1, "F6")).as("the boat could still lie on F5-F6").isEqualTo(Shot.Result.HIT);
+		fire(0, "F5");
+		assertThat(publicResult(1, "F6")).isEqualTo(Shot.Result.DECOY);
+	}
+
+	@Test
+	void aLoneHitIsADecoyOnceOnlyOneCellShipsAreAfloat() {
+		setUp(0, 100);
+		buy(1, Item.DECOY, "D4");
+		earnAllBut(0);
+		fire(0, "D4");
+		fire(0, "A1");
+		assertThat(publicResult(1, "D4")).isEqualTo(Shot.Result.HIT);
+		fire(0, "B1");
+		// The dinghy would have sunk on its first hit, so a hit that's still standing can't be a ship.
+		assertThat(publicResult(1, "D4")).isEqualTo(Shot.Result.DECOY);
+	}
+
+	@Test
+	void decoyHitsSideBySideAreRevealedWhenAShipThereWouldHaveSunk() {
+		setUp(0, 100);
+		apply(new Command.Buy(1, "decoy", Coord.parse("D4"), 1, true));
+		apply(new Command.Buy(1, "decoy", Coord.parse("E4"), 1, true));
+		earnAllBut(0);
+		for (String miss : List.of("C4", "F4", "D3", "D5", "E3")) {
+			fire(0, miss);
+		}
+		fire(0, "D4");
+		assertThat(publicResult(1, "D4")).as("the boat could lie on D4-E4").isEqualTo(Shot.Result.HIT);
+		fire(0, "E4");
+		// A boat on D4-E4 would have sunk, so D4 is a decoy; E4 could still be the boat's end on E4-E5.
+		assertThat(publicResult(1, "D4")).isEqualTo(Shot.Result.DECOY);
+		assertThat(publicResult(1, "E4")).isEqualTo(Shot.Result.HIT);
+		fire(0, "E5");
+		assertThat(publicResult(1, "E4")).isEqualTo(Shot.Result.DECOY);
+	}
+
+	@Test
 	void sonarSeesAnUnrevealedDecoyAsAShip() {
 		setUp(0, 100);
 		buy(1, Item.DECOY, "E5");
