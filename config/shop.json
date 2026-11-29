@@ -1,8 +1,8 @@
 {
   "starting_gold": 20,
   "salvage": {
-    "miss": { "chance": 0.12, "min": 3, "max": 6 },
-    "hit": { "chance": 0.3, "min": 4, "max": 8 }
+    "miss": { "chance": 0.2, "min": 4, "max": 8 },
+    "hit": { "chance": 0.4, "min": 5, "max": 11 }
   },
   "sink_payout": {
     "Dingy": 15,

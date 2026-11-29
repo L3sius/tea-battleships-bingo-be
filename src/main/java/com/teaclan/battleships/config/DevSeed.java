@@ -59,10 +59,12 @@ public class DevSeed implements ApplicationRunner {
 			return;
 		}
 
-		fleet(start, 0, Map.of("dingy_1", "A1 h", "dingy_2", "J10 h", "speedboat_1", "C3 h", "speedboat_2", "H1 v",
-				"submarine_1", "A6 v", "destroyer_1", "E5 h", "battleship_1", "J3 v", "carrier_1", "C9 h"));
-		fleet(start, 1, Map.of("dingy_1", "E1 h", "dingy_2", "B10 h", "speedboat_1", "A3 v", "speedboat_2", "G7 h",
-				"submarine_1", "C5 h", "destroyer_1", "I1 v", "battleship_1", "D2 h", "carrier_1", "J4 v"));
+		fleet(start, 0, "dingy_1 A1 h", "dingy_2 J10 h", "speedboat_1 C3 h", "speedboat_2 H1 v", "speedboat_3 F1 h",
+				"submarine_1 A6 v", "submarine_2 D7 h", "destroyer_1 E5 h", "destroyer_2 H4 v", "battleship_1 J3 v",
+				"carrier_1 C9 h");
+		fleet(start, 1, "dingy_1 E1 h", "dingy_2 B10 h", "speedboat_1 A3 v", "speedboat_2 G7 h", "speedboat_3 G10 h",
+				"submarine_1 C5 h", "submarine_2 A7 v", "destroyer_1 I1 v", "destroyer_2 F4 h", "battleship_1 D2 h",
+				"carrier_1 J4 v");
 		at(start.plusSeconds(60), new Command.StartGame());
 
 		List<Step> steps = new ArrayList<>(List.of(
@@ -120,12 +122,13 @@ public class DevSeed implements ApplicationRunner {
 		}
 	}
 
-	private void fleet(Instant when, int team, Map<String, String> ships) {
-		ships.forEach((ship, spot) -> {
-			String[] parts = spot.split(" ");
-			Orientation o = parts[1].equals("h") ? Orientation.H : Orientation.V;
-			at(when, new Command.PlaceShip(team, ship, Coord.parse(parts[0]), o));
-		});
+	/** Each ship is "key cell orientation", such as "dingy_1 A1 h". */
+	private void fleet(Instant when, int team, String... ships) {
+		for (String ship : ships) {
+			String[] parts = ship.split(" ");
+			Orientation o = parts[2].equals("h") ? Orientation.H : Orientation.V;
+			at(when, new Command.PlaceShip(team, parts[0], Coord.parse(parts[1]), o));
+		}
 	}
 
 	private Step fire(int minute, int team, String coord) {
