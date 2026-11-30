@@ -12,10 +12,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import com.teaclan.battleships.crew.ItemSources;
 import com.teaclan.battleships.dink.Ingest;
 import com.teaclan.battleships.game.Rules;
+import com.teaclan.battleships.notify.TeabotProperties;
 
 @Configuration
 @EnableScheduling
-@EnableConfigurationProperties(AppProperties.class)
+@EnableConfigurationProperties({ AppProperties.class, TeabotProperties.class })
 public class AppConfig implements WebMvcConfigurer {
 	private final AppProperties props;
 

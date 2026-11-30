@@ -24,6 +24,8 @@ import com.teaclan.battleships.game.Game;
 import com.teaclan.battleships.game.GameState;
 import com.teaclan.battleships.game.Rejected;
 import com.teaclan.battleships.game.Rules;
+import com.teaclan.battleships.notify.Announcements;
+import com.teaclan.battleships.notify.TeabotNotifier;
 
 /**
  * The single writer: every change to the game goes through this object's lock, is applied by {@link Game}, journaled
@@ -39,6 +41,7 @@ public class GameService {
 	private final TransactionTemplate tx;
 	private final Broadcaster broadcaster;
 	private final PresenceTracker presence;
+	private final TeabotNotifier notifier;
 	/** Runs inbox drains off the request thread, one at a time. */
 	private final ExecutorService inboxWorker = Executors.newSingleThreadExecutor();
 
@@ -46,13 +49,14 @@ public class GameService {
 	private long seq;
 
 	public GameService(Rules rules, Ingest ingest, Store store, TransactionTemplate tx, Broadcaster broadcaster,
-			PresenceTracker presence) {
+			PresenceTracker presence, TeabotNotifier notifier) {
 		this.rules = rules;
 		this.ingest = ingest;
 		this.store = store;
 		this.tx = tx;
 		this.broadcaster = broadcaster;
 		this.presence = presence;
+		this.notifier = notifier;
 		rebuild();
 	}
 
@@ -90,7 +94,7 @@ public class GameService {
 			rebuild();
 			throw e;
 		}
-		broadcaster.publish(new Broadcaster.Update(seq, now, events));
+		publish(new Broadcaster.Update(seq, now, events));
 		return seq;
 	}
 
@@ -116,18 +120,21 @@ public class GameService {
 	public synchronized void drainInbox() {
 		for (Store.InboxRow row : store.pendingInbox()) {
 			List<Broadcaster.Update> out = new ArrayList<>();
+			List<Announcements.Announcement> news = new ArrayList<>();
 			try {
-				tx.executeWithoutResult(status -> store.setVerdict(row.id(), ingestRow(row, out)));
+				tx.executeWithoutResult(status -> store.setVerdict(row.id(), ingestRow(row, out, news)));
 			} catch (RuntimeException e) {
 				log.error("inbox row {} failed", row.id(), e);
 				rebuild();
 				return;
 			}
-			out.forEach(broadcaster::publish);
+			out.forEach(this::publish);
+			notifier.announce(news, row.receivedAt());
 		}
 	}
 
-	private String ingestRow(Store.InboxRow row, List<Broadcaster.Update> out) {
+	/** {@code news} collects what to post to Discord once the row has committed: a team member's death. */
+	private String ingestRow(Store.InboxRow row, List<Broadcaster.Update> out, List<Announcements.Announcement> news) {
 		if (state.phase() != GameState.Phase.RUNNING) {
 			return "the game is not running";
 		}
@@ -150,6 +157,10 @@ public class GameService {
 		}
 		Integer team = state.memberOf(rsn).map(GameState.Member::team).orElse(null);
 		store.insertObservation(row.id(), row.receivedAt(), rsn, team, obs, Journal.write(Observation.class, obs));
+		if (obs instanceof Observation.Death d && team != null && notifier.enabled()) {
+			String player = state.memberOf(rsn).map(GameState.Member::name).orElse(rsn);
+			news.add(Announcements.death(player, state.team(team).name(), d.killer(), d.pvp(), Announcements.Pick.RANDOM));
+		}
 		Command cmd = new Command.Observe(rsn, obs);
 		List<Event> events;
 		try {
@@ -213,6 +224,15 @@ public class GameService {
 		apply(new Command.Tick());
 		drainInbox();
 		broadcaster.heartbeat();
+	}
+
+	/** Sends an update to the live stream and, when teabot is set up, its news to Discord. Call under the lock. */
+	private void publish(Broadcaster.Update update) {
+		broadcaster.publish(update);
+		if (notifier.enabled()) {
+			notifier.announce(Announcements.of(update.events(), id -> state.team(id).name(), rules,
+					Announcements.Pick.RANDOM), update.at());
+		}
 	}
 
 	/** Replays the live journal from scratch. */

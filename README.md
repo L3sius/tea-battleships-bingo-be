@@ -24,6 +24,7 @@ Environment variables:
 |---|---|---|
 | `ADMIN_CODE` | none, required | The admin panel's code. Use a long random string. |
 | `DINK_TOKEN` | none | When set, Dink must post to `/dink?token=...`. `/dink/config` includes it. |
+| `TEABOT_URL`, `TEABOT_TOKEN`, `TEABOT_CHANNEL` | none | All three set: game news goes to that Discord channel through teabot. See [Discord announcements](#discord-announcements). |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated frontend origins. |
 | `DATABASE_PATH` | `data/battleships.db` | |
 | `CONFIG_DIR` | `config` | |
@@ -35,6 +36,22 @@ Event files in `config/` (snake_case keys; an unknown key fails startup):
 - `challenges.json`: the task list, in Tweetea's compiled challenge format, so the tile-design pipeline's output drops in unchanged, plus an optional `icon` URL per task. The current file is v1's 100-tile pool converted (the 2 manual tiles left out), a stand-in until the v2 pool is designed; its `est_hours` are rough. Tests use their own copy of the files in `src/test/resources/test-config/`.
 - `ingest.json`: Dink sources to ignore or deduplicate.
 - `dink-config.json`: the Dink settings players import.
+
+## Discord announcements
+
+The game start, every shot, task completions, shop buys, deaths of team members and the result are posted to one Discord channel through teabot (`notify/`). Without the three `TEABOT_*` settings the backend runs as before and posts nothing.
+
+Before going live:
+
+1. In the clan server, turn the plugin on: `/plugins enable plugin:announcements`.
+2. Make a token limited to posting, as a member with Manage Messages in the target channel: `/tokens create label:battleships actions:announcements.post`. teabot shows it once. A token acts as its member, so it stops working if that member loses Manage Messages or leaves.
+3. Copy the channel's ID (Discord's Developer Mode, then right-click the channel, then Copy Channel ID).
+4. Set on the backend: `TEABOT_URL=https://teabot.tea-osrs.com`, `TEABOT_TOKEN=<the token>`, `TEABOT_CHANNEL=<the ID>`. Keep the token out of git like `ADMIN_CODE`.
+5. Restart and check the log for `announcing to channel <ID> through <URL>`. The first shot or task should then post. A refused post logs `teabot refused` with teabot's reason (403 `forbidden`: the member lacks Manage Messages; 409 `plugin_not_enabled`: step 1), an unreachable teabot logs `teabot unreachable`. Neither stops the game.
+
+Posts older than two minutes are skipped, so a restart or the dev seed's past game doesn't flood the channel. The lines each post picks from are in `notify/Announcements.java`.
+
+To try it locally, run a dev teabot (it listens on `http://127.0.0.1:8780`) bound to a test server, set the three variables to it and a test channel, and start the `dev` profile.
 
 ## How it works
 
