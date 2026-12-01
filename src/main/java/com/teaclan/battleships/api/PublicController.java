@@ -48,15 +48,16 @@ public class PublicController {
 
 	/**
 	 * Every team's Dink activity, newest first: each accepted drop, kill, clue and so on, with whether it moved a
-	 * task. {@code team} narrows it to one team, {@code counted=true} to what moved a task, and {@code before} (an
-	 * item id) pages back.
+	 * task. {@code team} narrows it to one team, {@code counted=true} to what moved a task, {@code kind} to one kind of
+	 * observation (say {@code pet}), and {@code before} (an item id) pages back.
 	 */
 	@GetMapping("/feed")
 	public List<Views.ActivityItem> feed(@RequestParam(name = "team", required = false) Integer team,
 			@RequestParam(name = "counted", defaultValue = "false") boolean counted,
+			@RequestParam(name = "kind", required = false) String kind,
 			@RequestParam(name = "before", required = false) Long before,
 			@RequestParam(name = "limit", defaultValue = "200") int limit) {
-		var rows = store.observations(team, counted, before, Math.clamp(limit, 1, 500));
+		var rows = store.observations(team, counted, kind, before, Math.clamp(limit, 1, 500));
 		return game.read(s -> rows.stream().map(row -> Views.activity(s, row)).toList());
 	}
 

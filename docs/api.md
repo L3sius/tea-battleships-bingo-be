@@ -125,7 +125,7 @@ Both boards as spectators see them.
 
 That team's whole task list with progress, shaped like `/team/me`'s `tasks`. 404 for an unknown team.
 
-### `GET /feed?team=&counted=&before=&limit=200`
+### `GET /feed?team=&counted=&kind=&before=&limit=200`
 
 Every team's Dink activity, newest first (at most 500 per call): every accepted drop, kill, clue, slayer task, pet, combat achievement and death, whether or not it counted.
 
@@ -134,7 +134,7 @@ Every team's Dink activity, newest first (at most 500 per call): every accepted 
    "observation": { "kind": "loot", "source": "Kalphite Queen", "items": [{ "name": "Dragon pickaxe", "quantity": 1, "priceEach": 1200000 }] } }]
 ```
 
-- `team` narrows it to one team; `counted=true` to events that moved a task; `before` (an `id`) pages back.
+- `team` narrows it to one team; `counted=true` to events that moved a task; `kind` to one `observation.kind` (`kind=pet` lists every pet of the game in one call); `before` (an `id`) pages back.
 - `counted` is true when the event moved one of the team's tasks.
 - `observation.kind` is `loot` (`source`, `items`), `clue` (`tier`, `items`), `kill_count` (`boss`, `seconds` or null, `lap`: true for an agility lap, where `boss` is the course), `slayer` (`task`), `pet` (`name`), `combat_achievement` (`task`) or `death` (`killer` or null, `pvp`).
 - A clue's region is never sent: where a casket was opened answers a cryptic clue.
