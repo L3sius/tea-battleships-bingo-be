@@ -118,6 +118,9 @@ class ApiTest {
 				.andExpect(jsonPath("$[0].counted").value(true));
 		mvc.perform(get("/feed").param("team", "1")).andExpect(jsonPath("$").isEmpty());
 		mvc.perform(get("/feed").param("counted", "true")).andExpect(jsonPath("$[0].member").value("Alice"));
+		// One kind only: the loot is there, and there are no pets yet.
+		mvc.perform(get("/feed").param("kind", "loot")).andExpect(jsonPath("$[0].observation.kind").value("loot"));
+		mvc.perform(get("/feed").param("kind", "pet")).andExpect(jsonPath("$").isEmpty());
 
 		// Tasks and bullets are public: anyone may count them.
 		mvc.perform(get("/teams/0/tasks"))

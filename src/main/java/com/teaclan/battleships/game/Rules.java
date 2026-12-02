@@ -30,7 +30,7 @@ public record Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> ta
 	}
 
 	/** The one-cell boat Port Sarim's lifeboat launches. Not in any fleet config, so its key is reserved. */
-	public static final ShipSpec LIFEBOAT = new ShipSpec("lifeboat", "Lifeboat", 1, "dingy-1.png");
+	public static final ShipSpec LIFEBOAT = new ShipSpec("lifeboat", "Lifeboat", 1, "lifeboat-1.png");
 
 	public Rules {
 		fleet = List.copyOf(fleet);

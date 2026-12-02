@@ -136,14 +136,15 @@ public class Store implements Ingest.RecentLoot {
 	 * Accepted Dink events, newest first. {@code team} null means every team; {@code countedOnly} keeps just the ones
 	 * that moved a task. {@code before} pages back: only ids below it.
 	 */
-	public List<ObservationRow> observations(Integer team, boolean countedOnly, Long before, int limit) {
+	public List<ObservationRow> observations(Integer team, boolean countedOnly, String kind, Long before, int limit) {
 		return db.sql("""
 				SELECT o.id, o.at, o.team, o.rsn, o.observation, i.verdict FROM observations o
 				JOIN inbox i ON i.id = o.inbox_id
 				WHERE (:team IS NULL OR o.team = :team) AND (:counted = 0 OR i.verdict = 'progress')
+				  AND (:kind IS NULL OR json_extract(o.observation, '$.kind') = :kind)
 				  AND (:before IS NULL OR o.id < :before)
 				ORDER BY o.id DESC LIMIT :limit""")
-				.param("team", team).param("counted", countedOnly ? 1 : 0).param("before", before)
+				.param("team", team).param("counted", countedOnly ? 1 : 0).param("kind", kind).param("before", before)
 				.param("limit", limit)
 				.query((rs, i) -> new ObservationRow(rs.getLong(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getInt(3),
 						rs.getString(4), rs.getString(5), rs.getString(6)))
