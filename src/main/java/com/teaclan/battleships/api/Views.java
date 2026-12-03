@@ -198,7 +198,15 @@ public final class Views {
 	 */
 	public record TaskView(String id, String name, String description, List<String> riddles, String icon,
 			String category, List<String> tags, int target, int done, Map<String, Integer> counts, List<TaskPart> parts,
-			boolean completed, String completedBy, Instant completedAt, boolean sabotaged) {
+			List<TaskCredit> crew, boolean completed, String completedBy, Instant completedAt, boolean sabotaged) {
+	}
+
+	/**
+	 * What one member added to a task. {@code counts} is keyed by the finest thing each drop matched: the item, even
+	 * inside a compound task's part, else the boss, pet or key it counted under ("value" for any drop worth X).
+	 * {@code total} sums them. Members come most first.
+	 */
+	public record TaskCredit(String name, int total, Map<String, Integer> counts) {
 	}
 
 	/**
@@ -271,8 +279,20 @@ public final class Views {
 		Map<String, Integer> counts = p != null ? p.counts() : blankCounts(c);
 		return new TaskView(c.id(), c.name(), c.description(), c.riddles(), c.icon(), c.category(), c.tags(),
 				c.target(), p == null ? 0 : p.done(),
-				counts, parts(c.criterion(), c.goal(), counts), p != null && p.completions() > 0, p == null ? null : p.completedBy(),
-				p == null ? null : p.completedAt(), sabotaged);
+				counts, parts(c.criterion(), c.goal(), counts), crew(p), p != null && p.completions() > 0,
+				p == null ? null : p.completedBy(), p == null ? null : p.completedAt(), sabotaged);
+	}
+
+	/** Who added what, most first; ties keep the order they first helped. */
+	private static List<TaskCredit> crew(TaskProgress p) {
+		if (p == null) {
+			return List.of();
+		}
+		return p.crew().entrySet().stream()
+				.map(e -> new TaskCredit(e.getKey(), e.getValue().values().stream().mapToInt(Integer::intValue).sum(),
+						e.getValue()))
+				.sorted(Comparator.comparingInt(TaskCredit::total).reversed())
+				.toList();
 	}
 
 	static List<TaskPart> parts(Criterion criterion, Goal goal, Map<String, Integer> counts) {

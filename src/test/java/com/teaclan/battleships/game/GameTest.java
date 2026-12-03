@@ -203,6 +203,27 @@ class GameTest {
 	}
 
 	@Test
+	void aTaskRemembersWhatEachMemberAdded() {
+		start();
+		apply(new Command.AddMember(1, "Carol"));
+		apply(new Command.AddAccount(1, "Carol", "Carol"));
+		// Alts count for their main, under the roster name.
+		apply(new Command.Observe("Alice Alt", loot("Giant Mole", drop("Mole claw", 1, 0))));
+		apply(new Command.Observe("Alice", loot("Giant Mole", drop("Mole claw", 2, 0))));
+		apply(new Command.Observe("Bob", loot("Giant Mole", drop("Mole skin", 1, 0))));
+		apply(new Command.Observe("Carol", loot("Giant Mole", drop("Mole skin", 1, 0))));
+		assertThat(s.team(0).tasks().get("mole-claws").crew()).containsOnly(Map.entry("Alice", Map.of("Mole claw", 3)));
+		assertThat(s.team(1).tasks().get("mole-parts").crew())
+				.containsExactly(Map.entry("Bob", Map.of("Mole skin", 1)), Map.entry("Carol", Map.of("Mole skin", 1)));
+		// A compound part without items of its own is credited under the part's name.
+		var coffin = new Command.Observe("Bob",
+				TestData.loot("Hallowed Sepulchre Grand Coffin", TestData.drop("Coins", 500, 1)));
+		apply(coffin);
+		apply(coffin);
+		assertThat(s.team(1).tasks().get("ring-or-coffins").crew()).containsOnly(Map.entry("Bob", Map.of("Grand coffins", 2)));
+	}
+
+	@Test
 	void aWeightedSourceCountsSeveralTimesOver() {
 		start();
 		apply(new Command.Observe("Bob", loot("Molanisk", drop("Mole claw", 1, 0))));

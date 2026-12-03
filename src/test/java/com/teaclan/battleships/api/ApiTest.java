@@ -125,6 +125,11 @@ class ApiTest {
 		// Tasks and bullets are public: anyone may count them.
 		mvc.perform(get("/teams/0/tasks"))
 				.andExpect(jsonPath("$[0].completedBy").value("Alice"))
+				// Who added what, by item.
+				.andExpect(jsonPath("$[0].crew[0].name").value("Alice"))
+				.andExpect(jsonPath("$[0].crew[0].total").value(1))
+				.andExpect(jsonPath("$[0].crew[0].counts['Dragon pickaxe']").value(1))
+				.andExpect(jsonPath("$[1].crew").isEmpty())
 				// Every item that would count, with where it has to come from.
 				.andExpect(jsonPath("$[0].parts[0].name").value("Dragon pickaxe"))
 				.andExpect(jsonPath("$[0].parts[0].kind").value("item"))

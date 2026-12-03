@@ -144,6 +144,20 @@ class MatcherTest {
 	}
 
 	@Test
+	void aPartThatListsItemsKeepsTheItemThatMatched() {
+		var tasks = EventConfig.rules(TestData.SHIPPED_CONFIG).tasks();
+		var rev = tasks.get("revenant-loot").criterion();
+		assertThat(Matcher.claims(rev, loot("Revenant imp", drop("Ancient relic", 1, 0))))
+				.extracting(Matcher.Claim::contribution)
+				.containsExactly(new Contribution("Ancient artefacts", 1, "Ancient relic"));
+		// A part that counts kills has no item of its own: it is credited under its name.
+		var limbs = tasks.get("dragon-limbs-lump-or-metal-slice").criterion();
+		assertThat(Matcher.claims(limbs, loot("Adamant dragon", drop("Dragon bones", 1, 0))))
+				.extracting(Matcher.Claim::contribution)
+				.containsExactly(new Contribution("Adamant or rune dragon kills", 1, "Adamant or rune dragon kills"));
+	}
+
+	@Test
 	void agilityLapsCountPerCourse() {
 		var tasks = EventConfig.rules(TestData.SHIPPED_CONFIG).tasks();
 		var rooftops = tasks.get("rooftop-laps").criterion();
