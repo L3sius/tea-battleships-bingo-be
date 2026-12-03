@@ -327,6 +327,11 @@ public final class GameState {
 	 */
 	public static final class TaskProgress {
 		final Map<String, Integer> counts = new LinkedHashMap<>();
+		/**
+		 * What each member added, by roster name, then by the finest thing the drop matched: the item (even inside a
+		 * compound task's part), else the boss, pet or key it counted under. In the order they first helped.
+		 */
+		final Map<String, Map<String, Integer>> crew = new LinkedHashMap<>();
 		int done;
 		int completions;
 		Instant completedAt;
@@ -338,6 +343,17 @@ public final class GameState {
 
 		public Map<String, Integer> counts() {
 			return Map.copyOf(counts);
+		}
+
+		/** What each member added; see {@link #crew}. Copies, in the order they first helped. */
+		public Map<String, Map<String, Integer>> crew() {
+			Map<String, Map<String, Integer>> out = new LinkedHashMap<>();
+			crew.forEach((member, items) -> out.put(member, new LinkedHashMap<>(items)));
+			return out;
+		}
+
+		void credit(String member, String item, int amount) {
+			crew.computeIfAbsent(member, k -> new LinkedHashMap<>()).merge(item, amount, Integer::sum);
 		}
 
 		public int done() {

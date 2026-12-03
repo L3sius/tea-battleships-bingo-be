@@ -307,6 +307,7 @@ public final class Game {
 			TaskProgress p = progress(t, task);
 			int before = p.done;
 			Matcher.addInto(p.counts, found);
+			found.forEach(f -> p.credit(m.name, f.item(), f.amount()));
 			p.done = task.done(p.counts);
 			// What the drop did for the task: steps of its target, or the raw amount when the target counts
 			// something finer (a mole claw towards 777) or the drop only filled part of a step.

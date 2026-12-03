@@ -21,7 +21,15 @@ public final class Matcher {
 	private Matcher() {
 	}
 
-	public record Contribution(String key, int amount) {
+	/**
+	 * {@code amount} towards {@code key}, the challenge's name for what it counts. {@code item} is the finest thing
+	 * matched: the item itself inside a compound task's part (key "Ancient artefacts", item "Ancient relic"),
+	 * otherwise the key.
+	 */
+	public record Contribution(String key, int amount, String item) {
+		public Contribution(String key, int amount) {
+			this(key, amount, key);
+		}
 	}
 
 	/**
@@ -73,13 +81,19 @@ public final class Matcher {
 		};
 	}
 
-	/** A compound or alternatives task's part counts everything its criterion counts, under the part's name. */
+	/**
+	 * A compound or alternatives task's part counts everything its criterion counts, under the part's name. A part
+	 * that lists items keeps the item that matched as the contribution's {@code item}, so the site can say who got
+	 * which; any other part (kills, any drop from a source) is its own item.
+	 */
 	private static List<Claim> parts(List<Criterion.Part> parts, Observation obs) {
 		List<Claim> out = new ArrayList<>();
 		for (Criterion.Part part : parts) {
+			boolean listsItems = part.criterion() instanceof Criterion.Loot(LootFilter.Items _, var _);
 			for (Claim c : claims(part.criterion(), obs)) {
+				String item = listsItems ? c.contribution().item() : part.name();
 				out.add(new Claim(c.unit(), c.tier(), c.breadth(),
-						new Contribution(part.name(), c.contribution().amount())));
+						new Contribution(part.name(), c.contribution().amount(), item)));
 			}
 		}
 		return out;
