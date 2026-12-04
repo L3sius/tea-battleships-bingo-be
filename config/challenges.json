@@ -5132,28 +5132,31 @@
       "id": "farming-guild",
       "name": "Farming Guild",
       "category": "Skilling",
-      "description": "Open 100 seed packs and kill Hespori 5 times",
+      "description": "Get 3 Magic seeds from seed packs and kill Hespori 5 times",
       "est_hours": 11.0,
       "tags": [
         "loot",
         "tier-6"
       ],
-      "icon": "https://oldschool.runescape.wiki/images/Seed_pack.png",
+      "icon": "https://oldschool.runescape.wiki/images/Magic_seed.png",
       "criterion": {
         "kind": "all",
         "parts": [
           {
-            "name": "Seed packs",
-            "n": 100,
-            "icon": "https://oldschool.runescape.wiki/images/Seed_pack.png",
+            "name": "Magic seeds",
+            "n": 3,
+            "icon": "https://oldschool.runescape.wiki/images/Magic_seed.png",
             "criterion": {
               "kind": "loot",
               "filter": {
-                "by": "value",
-                "min_gp": 0,
-                "per": "drop",
-                "sources": [
-                  "Seed pack"
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Magic seed",
+                    "sources": [
+                      "Seed pack"
+                    ]
+                  }
                 ]
               }
             }

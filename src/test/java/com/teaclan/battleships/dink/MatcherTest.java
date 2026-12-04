@@ -207,9 +207,12 @@ class MatcherTest {
 				.containsExactly(new Contribution("value", 1));
 		assertThat(contributions(houses, loot("Bird nest", drop("Ranarr seed", 1, 0)))).isEmpty();
 
+		// Only a Magic seed from a pack counts, so taking a pack's seeds over several clicks can't inflate it.
 		var guild = tasks.get("farming-guild").criterion();
-		assertThat(contributions(guild, loot("Seed pack", drop("Snapdragon seed", 1, 0), drop("Hespori seed", 1, 0))))
-				.containsExactly(new Contribution("Seed packs", 1));
+		assertThat(contributions(guild, loot("Seed pack", drop("Snapdragon seed", 1, 0), drop("Magic seed", 1, 0))))
+				.containsExactly(new Contribution("Magic seeds", 1));
+		assertThat(contributions(guild, loot("Seed pack", drop("Snapdragon seed", 1, 0)))).isEmpty();
+		assertThat(contributions(guild, loot("Bird nest", drop("Magic seed", 1, 0)))).isEmpty();
 		assertThat(contributions(guild, new Observation.KillCount("Hespori", null)))
 				.containsExactly(new Contribution("Hespori kills", 1));
 	}
