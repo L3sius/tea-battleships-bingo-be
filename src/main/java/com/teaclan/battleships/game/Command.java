@@ -23,6 +23,7 @@ import com.teaclan.battleships.dink.Observation;
 		@JsonSubTypes.Type(value = Command.StartGame.class, name = "start_game"),
 		@JsonSubTypes.Type(value = Command.EndGame.class, name = "end_game"),
 		@JsonSubTypes.Type(value = Command.CompleteTask.class, name = "complete_task"),
+		@JsonSubTypes.Type(value = Command.AddProgress.class, name = "add_progress"),
 		@JsonSubTypes.Type(value = Command.Fire.class, name = "fire"),
 		@JsonSubTypes.Type(value = Command.Observe.class, name = "observe"),
 		@JsonSubTypes.Type(value = Command.Buy.class, name = "buy"),
@@ -70,6 +71,14 @@ public sealed interface Command {
 
 	/** The admin fallback for anything Dink misses. {@code member} is optional credit. */
 	record CompleteTask(int team, String task, String member) implements Command {
+	}
+
+	/**
+	 * The admin fallback for a drop Dink missed on a task that needs several: adds {@code amount} under {@code key}
+	 * (an item, boss or part, as the task lists them; null for an open-ended task) and completes the task if that
+	 * reaches its target. {@code member} is optional credit.
+	 */
+	record AddProgress(int team, String task, String key, int amount, String member) implements Command {
 	}
 
 	/** {@code seed} picks the shot animation, so every viewer sees the same one. */

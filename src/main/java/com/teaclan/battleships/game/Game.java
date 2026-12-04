@@ -35,6 +35,8 @@ import com.teaclan.battleships.game.GameState.TaskProgress;
  */
 public final class Game {
 	public static final int TEAMS = 2;
+	/** What an admin adds to an open-ended task counts under, since there is no item or boss to name. */
+	static final String ADMIN_KEY = "admin";
 
 	private final GameState s;
 	private final Rules rules;
@@ -70,6 +72,7 @@ public final class Game {
 			case Command.StartGame c -> startGame();
 			case Command.EndGame c -> endGame();
 			case Command.CompleteTask c -> completeTask(c);
+			case Command.AddProgress c -> addProgress(c);
 			case Command.Fire c -> fire(c);
 			case Command.Observe c -> observe(c);
 			case Command.Tick c -> tick();
@@ -348,6 +351,48 @@ public final class Game {
 		TaskProgress p = progress(t, task);
 		p.done = t.task(task).target();
 		complete(t, task, p, by);
+		events.add(new Event.TeamUpdated(t.id));
+	}
+
+	private void addProgress(Command.AddProgress c) {
+		requirePhase(Phase.RUNNING, "tasks only count while the game runs");
+		Team t = team(c.team());
+		Challenge base = rules.tasks().get(c.task());
+		if (base == null) {
+			throw new Rejected("unknown task " + c.task());
+		}
+		if (c.amount() < 1) {
+			throw new Rejected("add at least 1");
+		}
+		TaskProgress existing = t.tasks.get(base.id());
+		if (existing != null && existing.completions > 0) {
+			throw new Rejected(t.name + " has already completed " + base.name());
+		}
+		// The team's own version, so a sabotaged task needs its doubled target.
+		Challenge task = t.task(base);
+		List<String> keys = task.criterion().keys();
+		String key;
+		if (keys == null) {
+			// Open-ended (any drop worth X, a timed kill): every unit counts the same, whatever its key.
+			key = ADMIN_KEY;
+		} else {
+			// The task's own spelling, so the count lands where its drops would.
+			key = keys.stream().filter(k -> c.key() != null && Names.same(k, c.key())).findFirst()
+					.orElseThrow(() -> new Rejected(base.name() + " has nothing called " + c.key()));
+		}
+		TaskProgress p = progress(t, task);
+		if (!task.wants(key, p.counts)) {
+			throw new Rejected(key + " already has all " + base.name() + " needs");
+		}
+		String by = c.member() == null || c.member().isBlank() ? null : member(t, c.member()).name;
+		p.counts.merge(key, c.amount(), Integer::sum);
+		if (by != null) {
+			p.credit(by, key, c.amount());
+		}
+		p.done = task.done(p.counts);
+		if (p.done >= task.target()) {
+			complete(t, task, p, by);
+		}
 		events.add(new Event.TeamUpdated(t.id));
 	}
 

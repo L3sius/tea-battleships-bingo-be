@@ -61,6 +61,7 @@ public class AdminController {
 			@JsonSubTypes.Type(value = Action.StartGame.class, name = "start_game"),
 			@JsonSubTypes.Type(value = Action.EndGame.class, name = "end_game"),
 			@JsonSubTypes.Type(value = Action.CompleteTask.class, name = "complete_task"),
+			@JsonSubTypes.Type(value = Action.AddProgress.class, name = "add_progress"),
 			@JsonSubTypes.Type(value = Action.AdjustGold.class, name = "adjust_gold"),
 			@JsonSubTypes.Type(value = Action.GiveItem.class, name = "give_item"),
 			@JsonSubTypes.Type(value = Action.ResetShop.class, name = "reset_shop"),
@@ -102,6 +103,10 @@ public class AdminController {
 		record CompleteTask(int team, String task, String member) implements Action {
 		}
 
+		/** {@code key} is the item, boss or part to add to; null for an open-ended task. */
+		record AddProgress(int team, String task, String key, int amount, String member) implements Action {
+		}
+
 		/** A negative amount takes gold away. */
 		record AdjustGold(int team, int amount) implements Action {
 		}
@@ -138,6 +143,7 @@ public class AdminController {
 			case Action.StartGame a -> new Command.StartGame();
 			case Action.EndGame a -> new Command.EndGame();
 			case Action.CompleteTask a -> new Command.CompleteTask(a.team(), a.task(), a.member());
+			case Action.AddProgress a -> new Command.AddProgress(a.team(), a.task(), a.key(), a.amount(), a.member());
 			case Action.AdjustGold a -> new Command.AdjustGold(a.team(), a.amount());
 			case Action.GiveItem a -> new Command.Buy(a.team(), a.item(), a.target(),
 					ThreadLocalRandom.current().nextLong(0, Long.MAX_VALUE), true, a.category());

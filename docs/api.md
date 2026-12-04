@@ -262,6 +262,7 @@ One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`
 | `start_game` | | Setup, with both teams and both fleets complete. |
 | `end_game` | | Running. Scores the game as if the end time had passed. |
 | `complete_task` | `team`, `task`, `member` (optional) | Running. The fallback for anything Dink misses. Gives the bullet. |
+| `add_progress` | `team`, `task`, `key`, `amount`, `member` (optional) | Running. Adds a drop Dink missed to a task that needs several: `amount` (at least 1) under `key`, one of the task's `parts` names (an item, boss or part; ignored for an open-ended task with no parts). A key that already has all it needs is refused. Completes the task, with its bullet, once it reaches its target. |
 | `adjust_gold` | `team`, `amount` | Running. Negative takes gold; a team can't go below 0. Logged as `admin_gold`. |
 | `give_item` | `team`, `item`, `target` (for items that aim), `category` (for a whiteout) | Running. The team uses the item free: no gold, no stock. Logged as `bought` with `gold` 0. A barrage still needs a bullet. |
 | `reset_shop` | `team`, `what` | Running. `what` is `shields`, `decoys` (those not yet hit), `frozen_powder` (on this team's cannon), `snow_blind` (on this team's gunners), `plunder` (waiting for this team's next bullet), `double_down`, `whiteout`, `sabotage` (on this team's tasks) or `lifeboat` (one still waiting for a wreck). Lifting a sabotage puts the usual targets back, and a task that already has enough completes at once. Logged as `admin_cleared` with the `item`. |

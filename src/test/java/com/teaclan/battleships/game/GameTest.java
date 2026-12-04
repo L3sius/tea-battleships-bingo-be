@@ -332,4 +332,37 @@ class GameTest {
 		assertThatThrownBy(() -> apply(new Command.CompleteTask(0, "any-raid-pet-typo", null)))
 				.hasMessageContaining("unknown task");
 	}
+	@Test
+	void anAdminAddsAMissedDropWithoutFinishingTheTask() {
+		start();
+		for (int i = 0; i < 48; i++) {
+			apply(new Command.Observe("Alice", new Observation.KillCount("Abyssal Sire", null)));
+		}
+		// Two kills Dink missed: the first leaves the task open, the second finishes it like a drop would.
+		apply(new Command.AddProgress(0, "sire-50", "abyssal sire", 1, "alice"));
+		var p = s.team(0).tasks().get("sire-50");
+		assertThat(p.done()).isEqualTo(49);
+		assertThat(p.completions()).isZero();
+		assertThat(p.crew()).containsEntry("Alice", Map.of("Abyssal Sire", 49));
+		List<Event> events = apply(new Command.AddProgress(0, "sire-50", "Abyssal Sire", 1, null));
+		assertThat(events).contains(new Event.TaskCompleted(0, "sire-50", "Abyssal Sire", null, now));
+		assertThat(s.team(0).bullets()).isEqualTo(1);
+		assertThatThrownBy(() -> apply(new Command.AddProgress(0, "sire-50", "Abyssal Sire", 1, null)))
+				.hasMessageContaining("already completed");
+	}
+
+	@Test
+	void anAdminAddsToOnePartOfACompoundTask() {
+		start();
+		apply(new Command.AddProgress(1, "sire-chest-day", "Hard casket", 1, "Bob"));
+		var p = s.team(1).tasks().get("sire-chest-day");
+		assertThat(p.counts()).containsEntry("Hard casket", 1);
+		assertThat(p.completions()).isZero();
+		assertThatThrownBy(() -> apply(new Command.AddProgress(1, "sire-chest-day", "Hard casket", 1, null)))
+				.as("a full part takes no more").hasMessageContaining("already has all");
+		assertThatThrownBy(() -> apply(new Command.AddProgress(1, "sire-chest-day", "Elite casket", 1, null)))
+				.hasMessageContaining("nothing called");
+		assertThatThrownBy(() -> apply(new Command.AddProgress(1, "sire-chest-day", "Hard casket", 0, null)))
+				.hasMessageContaining("at least 1");
+	}
 }
