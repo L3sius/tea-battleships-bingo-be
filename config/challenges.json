@@ -4726,6 +4726,159 @@
       }
     },
     {
+      "id": "mystic-sets",
+      "name": "All three mystic sets",
+      "category": "Misc",
+      "description": "Get every piece of the blue, light and dark mystic sets as monster drops. Impling catches and jars don't count",
+      "est_hours": 50.0,
+      "tags": [
+        "loot",
+        "tier-9"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Mystic_robe_top_(dark).png",
+      "criterion": {
+        "kind": "loot",
+        "filter": {
+          "by": "items",
+          "items": [
+            {
+              "name": "Mystic hat",
+              "sources": [
+                "Great white shark",
+                "Veiled kraken"
+              ]
+            },
+            {
+              "name": "Mystic robe top",
+              "sources": [
+                "Kraken",
+                "Callisto",
+                "Vet'ion",
+                "Scorpia",
+                "Corporeal Beast",
+                "Vampyre kraken"
+              ]
+            },
+            {
+              "name": "Mystic robe bottom",
+              "sources": [
+                "Kraken",
+                "Callisto",
+                "Vet'ion",
+                "Scorpia",
+                "Corporeal Beast",
+                "Hydra",
+                "Colossal Hydra",
+                "Armoured kraken"
+              ]
+            },
+            {
+              "name": "Mystic gloves",
+              "sources": [
+                "Veiled kraken"
+              ]
+            },
+            {
+              "name": "Mystic boots",
+              "sources": [
+                "Hammerhead shark",
+                "Veiled kraken"
+              ]
+            },
+            {
+              "name": "Mystic hat (light)",
+              "sources": [
+                "Wall beast",
+                "Basilisk",
+                "Monstrous basilisk",
+                "Basilisk Knight",
+                "Basilisk Sentinel"
+              ]
+            },
+            {
+              "name": "Mystic robe top (light)",
+              "sources": [
+                "Kurask",
+                "King kurask",
+                "Alchemical Hydra"
+              ]
+            },
+            {
+              "name": "Mystic robe bottom (light)",
+              "sources": [
+                "Turoth",
+                "Spiked Turoth",
+                "Alchemical Hydra"
+              ]
+            },
+            {
+              "name": "Mystic gloves (light)",
+              "sources": [
+                "Rockslug",
+                "Giant rockslug",
+                "Lizard",
+                "Small Lizard",
+                "Desert Lizard",
+                "Sulphur Lizard",
+                "Grimy Lizard"
+              ]
+            },
+            {
+              "name": "Mystic boots (light)",
+              "sources": [
+                "Cockatrice",
+                "Cockathrice",
+                "Moonlight Cockatrice"
+              ]
+            },
+            {
+              "name": "Mystic hat (dark)",
+              "sources": [
+                "Infernal Mage",
+                "Malevolent Mage"
+              ]
+            },
+            {
+              "name": "Mystic robe top (dark)",
+              "sources": [
+                "Gargoyle",
+                "Marble gargoyle"
+              ]
+            },
+            {
+              "name": "Mystic robe bottom (dark)",
+              "sources": [
+                "Aberrant spectre",
+                "Deviant spectre",
+                "Abhorrent spectre",
+                "Repugnant spectre"
+              ]
+            },
+            {
+              "name": "Mystic gloves (dark)",
+              "sources": [
+                "Banshee",
+                "Twisted Banshee",
+                "Screaming banshee",
+                "Screaming twisted banshee"
+              ]
+            },
+            {
+              "name": "Mystic boots (dark)",
+              "sources": [
+                "Infernal Mage",
+                "Malevolent Mage"
+              ]
+            }
+          ]
+        }
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
       "id": "fremennik-salvage-helms",
       "name": "Fremennik salvage helms",
       "category": "Skilling",
