@@ -124,6 +124,16 @@ class AnnouncementsTest {
 	}
 
 	@Test
+	void aFamousKillerSometimesGetsItsOwnLine() {
+		assertThat(Announcements.death("Alice", "Red", "TzTok-Jad", false, FIRST).body())
+				.isEqualTo("Alice missed a prayer switch. Jad did not miss.");
+		assertThat(Announcements.death("Alice", "Red", "TzTok-Jad", false, n -> n == 2 ? 1 : 0).body())
+				.isEqualTo("Alice has been killed by TzTok-Jad. Red pours one out.");
+		// A PK by a player who happens to share a boss's name is still a PK.
+		assertThat(Announcements.death("Alice", "Red", "Zulrah", true, FIRST).body()).contains("Wilderness");
+	}
+
+	@Test
 	void startAndFinishAreAnnounced() {
 		assertThat(of(new Event.GameStarted(T0), new Event.GameFinished(1, "fleet_sunk", T0),
 				new Event.GameFinished(null, "time_up", T0)))

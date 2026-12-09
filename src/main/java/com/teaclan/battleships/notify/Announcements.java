@@ -72,18 +72,56 @@ public final class Announcements {
 			"{killer} sent {player} back to Lumbridge.",
 			"{player} lost a fight with {killer}. The gravestone timer is ticking.",
 			"{player} vs {killer}: {killer} wins on points. And on everything else.",
-			"Bad news for {team}: {player} died to {killer}.");
+			"Bad news for {team}: {player} died to {killer}.",
+			"{player} tried to tank {killer}. {killer} disagreed.",
+			"{killer} 1, {player} 0. {team}, send a rescue boat.",
+			"Man overboard! {player} went down to {killer}.",
+			"{player} forgot to eat. {killer} didn't forget to hit.",
+			"{killer} has added {player} to its collection log.",
+			"{player} is now sitting in Death's office explaining how {killer} happened.",
+			"{team}'s crew holds a minute's silence for {player}. {killer} doesn't.",
+			"{player} found out {killer} hits harder than the winter wind.",
+			"Somebody check {player}'s gravestone. {killer} left it near the bank, hopefully.",
+			"{player} was put on ice by {killer}.");
 
 	private static final List<String> DEATH_NO_KILLER = List.of(
 			"{player} died. Nobody's quite sure how.",
 			"{player} is taking an unscheduled trip to Death's office.",
 			"{player} has died. {team} lowers the flags to half mast.",
-			"{player} fell over. Permanently. Well, until they respawn.");
+			"{player} fell over. Permanently. Well, until they respawn.",
+			"{player} slipped on the ice. Fatally.",
+			"{player} has died of mysterious causes. {team} suspects the tea.",
+			"{player} is no more. Their prayer points went first, then the rest.",
+			"Down goes {player}. {team} is one deckhand short until they run back.");
 
 	private static final List<String> DEATH_PVP = List.of(
 			"{player} got cleaned in the Wilderness by {killer}. Hope it was a cheap setup.",
 			"{killer} PKed {player}. {team} demands a rematch.",
-			"{player} went to the Wilderness and the Wilderness won.");
+			"{player} went to the Wilderness and the Wilderness won.",
+			"{killer} says thanks for the loot, {player}.",
+			"{player} met {killer} past the ditch. It went about as well as you'd think.",
+			"Sit. {killer} just sat {player}.");
+
+	/**
+	 * Lines for a killer every player knows, keyed by the NPC name Dink sends. A death to one of them takes its own line
+	 * half the time and a general one the rest, so a team that keeps trying still gets variety.
+	 */
+	private static final Map<String, List<String>> DEATH_BY_KILLER = Map.ofEntries(
+			Map.entry("TzTok-Jad", List.of("{player} missed a prayer switch. Jad did not miss.",
+					"Jad sends {player} home without a fire cape. Again?")),
+			Map.entry("TzKal-Zuk", List.of("Zuk ends {player}'s Inferno run. So close, so hot.",
+					"{player} reached Zuk, and Zuk reached back.")),
+			Map.entry("Zulrah", List.of("{player} stood in the venom cloud. Zulrah says thanks.",
+					"Zulrah changed colour and {player} didn't change prayers.")),
+			Map.entry("Vorkath", List.of("Vorkath's fireball found {player}. Run, they said.",
+					"{player} forgot to run from the fireball. Vorkath did not forget to throw it.")),
+			Map.entry("Sol Heredit", List.of("Sol Heredit wins the crowd. {player} wins a trip to the lobby.",
+					"{player} lasted twelve waves and one Sol Heredit.")),
+			Map.entry("Verzik Vitur", List.of("Verzik lets {player} out of the Theatre the quick way.")),
+			Map.entry("Tumeken's Warden", List.of("The Wardens have judged {player}. The verdict was not great.")),
+			Map.entry("Elidinis' Warden", List.of("The Wardens have judged {player}. The verdict was not great.")),
+			Map.entry("Chicken", List.of("A chicken killed {player}. {team} will never let this go.")),
+			Map.entry("Cow", List.of("{player} was beaten by a cow. Moo.")));
 
 	private static final List<String> BOUGHT = List.of(
 			"{team} hands over {gold} gold at Port Sarim. Let's see if it was worth it.",
@@ -147,7 +185,9 @@ public final class Announcements {
 
 	/** A team member's death, which Dink reports but no task counts. {@code killer} may be null. */
 	public static Announcement death(String player, String team, String killer, boolean pvp, Pick pick) {
-		List<String> lines = killer == null ? DEATH_NO_KILLER : pvp ? DEATH_PVP : DEATH;
+		List<String> own = killer == null || pvp ? null : DEATH_BY_KILLER.get(killer);
+		List<String> lines = killer == null ? DEATH_NO_KILLER
+				: pvp ? DEATH_PVP : own != null && pick.below(2) == 0 ? own : DEATH;
 		return new Announcement(player + " has died", fill(pick(lines, pick),
 				Map.of("player", player, "team", team, "killer", killer == null ? "" : killer)), "red");
 	}
