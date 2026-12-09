@@ -32,10 +32,14 @@ Environment variables:
 
 Event files in `config/` (snake_case keys; an unknown key fails startup):
 
-- `game.json`: the board drawing (`#` is a cell), the fleet, and `ends_at`. `config/examples/teapot-game.json` is a teapot-shaped board.
-- `challenges.json`: the task list, in Tweetea's compiled challenge format, so the tile-design pipeline's output drops in unchanged, plus an optional `icon` URL per task. The current file is v1's 100-tile pool converted (the 2 manual tiles left out), a stand-in until the v2 pool is designed; its `est_hours` are rough. Tests use their own copy of the files in `src/test/resources/test-config/`.
+- `game.json`: the board drawing (`#` is a cell), the fleet, and `ends_at` (UTC; when no fleet is sunk by then, most ships sunk wins). `config/examples/teapot-game.json` is a teapot-shaped board.
+- `challenges.json`: the task list, in Tweetea's compiled challenge format, so the tile-design pipeline's output drops in unchanged, plus an optional `icon` URL per task. `est_hours` are combined team hours from the tile-design kill rates; nothing in the game reads them. Tests use their own copy of the files in `src/test/resources/test-config/`.
 - `ingest.json`: Dink sources to ignore or deduplicate.
 - `dink-config.json`: the Dink settings players import.
+
+## Deploying
+
+On the clan droplet at `https://tea-osrs.com/api/`, next to the frontend. Setup, updates, backups and rollback are in [deploy/README.md](deploy/README.md).
 
 ## Discord announcements
 

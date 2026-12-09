@@ -61,6 +61,8 @@ public final class Crew {
 	public static View build(GameState state, Rules rules, Map<String, Places> places,
 			Map<String, List<Activity.Seen>> recent, Map<String, Activity.Seen> latest, Function<String, Presence> presence,
 			Instant now) {
+		// The tasks are secret until the start, so nothing can say which ones an activity helps.
+		boolean secret = state.phase() == GameState.Phase.SETUP;
 		List<TeamView> teams = new ArrayList<>();
 		for (GameState.Team t : state.teams()) {
 			List<Player> players = new ArrayList<>();
@@ -78,9 +80,9 @@ public final class Crew {
 				}
 				seen.sort(Comparator.comparing(Activity.Seen::at));
 				List<Doing> doing = Activity.of(seen, ACTIVITIES).stream()
-						.map(a -> doing(a, t, rules, places, now)).toList();
+						.map(a -> doing(a, t, rules, places, now, secret)).toList();
 				Doing last = doing.isEmpty() && newest != null
-						? Activity.of(List.of(newest), 1).stream().findFirst().map(a -> doing(a, t, rules, places, now))
+						? Activity.of(List.of(newest), 1).stream().findFirst().map(a -> doing(a, t, rules, places, now, secret))
 								.orElse(null)
 						: null;
 				Presence p = Presence.best(accounts, now);
@@ -101,13 +103,14 @@ public final class Crew {
 	 * the most about this activity), then the one closest to done, then pool order. So "Awakener's orbs" leads and
 	 * "Any boss pet", which every boss helps, trails.
 	 */
-	private static Doing doing(Activity a, GameState.Team team, Rules rules, Map<String, Places> places, Instant now) {
+	private static Doing doing(Activity a, GameState.Team team, Rules rules, Map<String, Places> places, Instant now,
+			boolean secret) {
 		record Ranked(Help help, int breadth, double along, int order) {
 		}
 		List<Ranked> helps = new ArrayList<>();
 		int order = 0;
 		Map<String, TaskProgress> progress = team.tasks();
-		for (Challenge config : rules.tasks().values()) {
+		for (Challenge config : secret ? List.<Challenge>of() : rules.tasks().values()) {
 			order++;
 			Challenge task = team.task(config);
 			Places at = places.get(task.id());

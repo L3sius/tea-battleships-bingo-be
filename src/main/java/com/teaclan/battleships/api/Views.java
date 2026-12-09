@@ -62,16 +62,25 @@ public final class Views {
 			Integer size, Integer hours, Integer shots, Double chance) {
 	}
 
-	public static RulesView rules(Rules r) {
+	/**
+	 * The tasks and Port Sarim's items stay secret until the game starts, so nobody plans or stockpiles before the
+	 * fleets are out. Until then every public and team view leaves them out; the admin's views don't.
+	 */
+	public static boolean secretUntilStart(GameState s) {
+		return s.phase() == GameState.Phase.SETUP;
+	}
+
+	/** Before the start ({@code secret}) the task count is 0 and the shop sells nothing. */
+	public static RulesView rules(Rules r, boolean secret) {
 		Shop shop = r.shop();
-		List<ItemView> items = shop.items().entrySet().stream().map(e -> {
+		List<ItemView> items = secret ? List.of() : shop.items().entrySet().stream().map(e -> {
 			Shop.Item i = e.getKey();
 			Shop.Stock s = e.getValue();
 			return new ItemView(i, i.target(), i == Shop.Item.BARRAGE, s.price(), s.stock(), s.size(), s.hours(),
 					s.shots(), s.chance());
 		}).toList();
 		return new RulesView(new BoardView(r.board().width(), r.board().height(), r.board().rows()), r.fleet(),
-				r.endsAt(), r.tasks().size(),
+				r.endsAt(), secret ? 0 : r.tasks().size(),
 				new ShopView(shop.startingGold(), shop.salvage(), shop.sinkPayout(), items));
 	}
 
@@ -254,7 +263,7 @@ public final class Views {
 
 	public static MeView me(GameState s, Rules r, Team t, long seq) {
 		List<OwnShip> ships = ownShips(r, t);
-		List<TaskView> tasks = tasks(r, t);
+		List<TaskView> tasks = secretUntilStart(s) ? List.of() : tasks(r, t);
 		boolean setup = s.phase() == GameState.Phase.SETUP;
 		boolean running = s.phase() == GameState.Phase.RUNNING;
 		boolean paired = s.teams().size() == 2;

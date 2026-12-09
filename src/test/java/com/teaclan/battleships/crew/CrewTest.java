@@ -180,4 +180,20 @@ class CrewTest {
 		assertThat(after.teams().get(1).players().getFirst().activities().getFirst().helps())
 				.extracting(Crew.Help::id).containsExactly("sire-50", "sire-chest-day");
 	}
+
+	@Test
+	void beforeTheStartAnActivityNamesNoTasks() {
+		Rules rules = new Rules(Board.square(6), List.of(new Rules.ShipSpec("boat", "Boat", 1, null)),
+				TestData.challenges().byId(), null);
+		GameState s = new GameState();
+		List.<Command>of(new Command.CreateTeam("Red", "red-hash"), new Command.AddMember(0, "Bob"),
+				new Command.AddAccount(0, "Bob", "Bob")).forEach(c -> Game.handle(s, rules, c, NOW));
+		Map<String, List<Activity.Seen>> recent = Map.of(
+				"bob", List.of(at(5, new Observation.KillCount("Abyssal Sire", null))));
+
+		Crew.View view = Crew.build(s, rules, Crew.places(rules, WIKI), recent, Map.of(), rsn -> Presence.NEVER, NOW);
+		Crew.Doing sire = view.teams().getFirst().players().getFirst().activities().getFirst();
+		assertThat(sire.label()).isEqualTo("Abyssal Sire");
+		assertThat(sire.helps()).isEmpty();
+	}
 }

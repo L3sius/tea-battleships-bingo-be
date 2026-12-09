@@ -1,0 +1,28 @@
+# The Battleships API. Installed as /etc/systemd/system/battleships.service by deploy/setup-droplet.sh.
+[Unit]
+Description=Tea Battleships API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=battleships
+Group=battleships
+WorkingDirectory=/opt/battleships
+EnvironmentFile=/etc/battleships/battleships.env
+# The droplet has 2 GB shared with the other clan sites, so the heap is capped. SQLite's driver loads a native
+# library, which Java 25 only allows quietly with native access enabled.
+ExecStart=/usr/bin/java -Xmx384m -XX:+UseSerialGC --enable-native-access=ALL-UNNAMED -jar /opt/battleships/app.jar
+# Holds the database (DATABASE_PATH=/var/lib/battleships/battleships.db).
+StateDirectory=battleships
+Restart=on-failure
+RestartSec=5
+# Spring stops on SIGTERM; give the journal a moment to close.
+TimeoutStopSec=20
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

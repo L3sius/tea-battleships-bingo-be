@@ -28,10 +28,10 @@ public class PublicController {
 		this.crew = crew;
 	}
 
-	/** The board shape, the fleet and the end time: fixed for the whole event. */
+	/** The board shape, the fleet and the end time; the tasks and the shop only from the start. */
 	@GetMapping("/rules")
 	public Views.RulesView rules() {
-		return Views.rules(game.rules());
+		return game.read(s -> Views.rules(game.rules(), Views.secretUntilStart(s)));
 	}
 
 	/** Both boards as spectators see them. */
@@ -40,10 +40,16 @@ public class PublicController {
 		return game.read(s -> Views.state(s, game.rules(), game.seq()));
 	}
 
-	/** A team's whole task list with its progress. Public: anyone may follow (and count) a team's tasks. */
+	/**
+	 * A team's whole task list with its progress. Public: anyone may follow (and count) a team's tasks. Empty until
+	 * the game starts.
+	 */
 	@GetMapping("/teams/{id}/tasks")
 	public List<Views.TaskView> tasks(@PathVariable int id) {
-		return game.read(s -> Views.tasks(game.rules(), team(s, id)));
+		return game.read(s -> {
+			GameState.Team t = team(s, id);
+			return Views.secretUntilStart(s) ? List.of() : Views.tasks(game.rules(), t);
+		});
 	}
 
 	/**

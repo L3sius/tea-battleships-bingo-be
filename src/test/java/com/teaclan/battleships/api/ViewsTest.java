@@ -7,11 +7,15 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.teaclan.battleships.TestData;
 import com.teaclan.battleships.challenge.Criterion;
 import com.teaclan.battleships.challenge.Goal;
 import com.teaclan.battleships.challenge.ItemReq;
 import com.teaclan.battleships.challenge.LootFilter;
 import com.teaclan.battleships.challenge.Sources;
+import com.teaclan.battleships.game.Board;
+import com.teaclan.battleships.game.Rules;
+import com.teaclan.battleships.game.Shop;
 
 class ViewsTest {
 	private static final Criterion SHARDS = new Criterion.Loot(new LootFilter.Items(List.of(
@@ -46,5 +50,21 @@ class ViewsTest {
 		var parts = Views.parts(SHARDS, new Goal.Total(5), Map.of("Odium shard 1", 3));
 		assertThat(parts).extracting(Views.TaskPart::need).containsOnlyNulls();
 		assertThat(parts.getFirst().sources()).isNull();
+	}
+
+	@Test
+	void theRulesKeepTheTasksAndTheShopsItemsSecretUntilTheStart() {
+		var shop = new Shop(20, null, Map.of(), Map.of(Shop.Item.SONAR, new Shop.Stock(15, 1, 3, null, null, null)));
+		Rules rules = new Rules(Board.square(6), List.of(new Rules.ShipSpec("boat", "Boat", 1, null)),
+				TestData.challenges().byId(), null, shop);
+
+		Views.RulesView before = Views.rules(rules, true);
+		assertThat(before.tasks()).isZero();
+		assertThat(before.shop().items()).isEmpty();
+		assertThat(before.fleet()).hasSize(1);
+
+		Views.RulesView after = Views.rules(rules, false);
+		assertThat(after.tasks()).isEqualTo(TestData.challenges().byId().size());
+		assertThat(after.shop().items()).extracting(Views.ItemView::key).containsExactly(Shop.Item.SONAR);
 	}
 }

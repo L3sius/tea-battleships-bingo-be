@@ -66,17 +66,20 @@ public class DinkController {
 	/**
 	 * The event's Dink settings with the webhook pointing back at {@code /dink}, token included. Players paste this
 	 * URL into Dink's "Dynamic Config URL" once, so nobody types the webhook or the token. The address is the one the
-	 * proxy forwarded, so it is the one the player reached.
+	 * proxy forwarded, so it is the one the player reached. In production the site's proxy serves this API under
+	 * {@code /api} and says so in {@code X-Forwarded-Prefix}.
 	 */
 	@GetMapping(path = "/dink/config", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<String> config(
 			@RequestHeader(name = "X-Forwarded-Host", required = false) String forwardedHost,
 			@RequestHeader(name = "X-Forwarded-Proto", required = false) String forwardedProto,
+			@RequestHeader(name = "X-Forwarded-Prefix", required = false) String forwardedPrefix,
 			@RequestHeader(name = "Host", required = false) String host) {
 		String server = forwardedHost != null ? forwardedHost : host != null ? host : "localhost";
 		String scheme = forwardedProto != null ? forwardedProto : "http";
+		String prefix = forwardedPrefix == null ? "" : forwardedPrefix.replaceAll("/+$", "");
 		ObjectNode config = (ObjectNode) Journal.JSON.readTree(dinkConfig);
-		String webhook = scheme + "://" + server + "/dink" + (token == null ? "" : "?token=" + token);
+		String webhook = scheme + "://" + server + prefix + "/dink" + (token == null ? "" : "?token=" + token);
 		config.put("discordWebhook", webhook);
 		// LOGIN and LOGOUT only go to the metadata webhook; the crew page uses them for who's online.
 		config.put("metadataWebhook", webhook);
