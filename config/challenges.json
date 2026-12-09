@@ -498,7 +498,7 @@
       "name": "Pharaoh's sceptre",
       "category": "Skilling",
       "description": "Get a Pharaoh's Sceptre",
-      "est_hours": 4.0,
+      "est_hours": 8.0,
       "tags": [
         "loot",
         "tier-2"
@@ -3187,7 +3187,7 @@
       "name": "Blood shards",
       "category": "Misc",
       "description": "Get 3 Blood Shards",
-      "est_hours": 8.0,
+      "est_hours": 20.0,
       "tags": [
         "loot",
         "tier-4"
@@ -3251,7 +3251,7 @@
       "name": "Herbiboar",
       "category": "Skilling",
       "description": "Catch 500 Herbiboars",
-      "est_hours": 6.0,
+      "est_hours": 9.0,
       "tags": [
         "boss",
         "tier-3"
@@ -3467,7 +3467,7 @@
       "name": "Any skilling pet",
       "category": "Skilling",
       "description": "Get any skilling pet. Pick your grind",
-      "est_hours": 30.0,
+      "est_hours": 70.0,
       "tags": [
         "pet",
         "tier-9"

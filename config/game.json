@@ -24,5 +24,5 @@
     { "key": "battleship_1", "name": "Battleship", "length": 4, "image": "battleship-1.png" },
     { "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png" }
   ],
-  "ends_at": null
+  "ends_at": "2027-01-03T23:59:00Z"
 }
