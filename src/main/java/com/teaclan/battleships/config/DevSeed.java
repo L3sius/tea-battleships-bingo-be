@@ -94,8 +94,8 @@ public class DevSeed implements ApplicationRunner {
 				loot(110, "B0aty", "Scorpia", "Malediction shard 3", 1),
 				dink(130, "Blue Captain", "PET", Map.of("petName", "Pet Chaos Elemental", "duplicate", false)),
 				dink(160, "Woox", "COMBAT_ACHIEVEMENT", Map.of("tier", "GRANDMASTER", "task", "Perfect Olm (Solo)")),
-				loot(180, "B0aty", "Demonic gorilla", "Zenyte shard", 1),
-				loot(190, "Woox", "Demonic gorilla", "Zenyte shard", 1),
+				loot(180, "B0aty", "Sarachnis", "Sarachnis cudgel", 1),
+				loot(190, "Woox", "Sarachnis", "Sarachnis cudgel", 1),
 				// Shots
 				fire(20, 1, "E5"),
 				fire(40, 1, "F5"),

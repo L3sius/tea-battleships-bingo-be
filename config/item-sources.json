@@ -2,6 +2,9 @@
   "Abyssal orphan": [
     "Unsired"
   ],
+  "Abyssal protector": [
+    "Rewards Guardian"
+  ],
   "Adamant boots": [
     "Gargoyle",
     "Grotesque Guardians",
@@ -96,6 +99,11 @@
   "Baby Mole": [
     "Giant Mole"
   ],
+  "Baby chinchompa": [
+    "Black chinchompa (Hunter)",
+    "Carnivorous chinchompa",
+    "Chinchompa (Hunter)"
+  ],
   "Ballista limbs": [
     "Demonic gorilla",
     "Tortured gorilla"
@@ -129,6 +137,28 @@
   ],
   "Baron": [
     "Duke Sucellus"
+  ],
+  "Beaver": [
+    "Bloodwood tree",
+    "Camphor tree",
+    "Camphor tree (Farming)",
+    "Engorged bloodwood tree",
+    "Ironwood tree",
+    "Ironwood tree (Farming)",
+    "Jatoba tree",
+    "Magic tree",
+    "Mahogany tree",
+    "Maple tree",
+    "Oak tree",
+    "Oak tree (2024 Christmas event)",
+    "Redwood tree",
+    "Rosewood tree",
+    "Rosewood tree (Farming)",
+    "Teak tree",
+    "Tree",
+    "Tree (2024 Christmas event)",
+    "Willow tree",
+    "Yew tree"
   ],
   "Beef": [
     "Brutus",
@@ -629,6 +659,22 @@
   "Hellpuppy": [
     "Cerberus"
   ],
+  "Herbi": [
+    "Herbiboar"
+  ],
+  "Heron": [
+    "Boat fishing spot (Piscatoris Fishing Colony)",
+    "Boat fishing spot (big net, harpoon)",
+    "Boat fishing spot (small net, bait)",
+    "Fishing Trawler",
+    "Fishing spot (cage, harpoon)",
+    "Fishing spot (karambwan)",
+    "Fishing spot (lantern)",
+    "Fishing spot (river)",
+    "Fishing spot (small net, bait)",
+    "Rod Fishing spot (anglerfish)",
+    "Rod Fishing spot (lure, bait)"
+  ],
   "Hill giant club": [
     "Chest (Obor's lair)"
   ],
@@ -948,6 +994,9 @@
   "Moxi": [
     "Amoxliatl"
   ],
+  "Mr McGroot": [
+    "Wyrmscraig Goat"
+  ],
   "Muphin": [
     "Phantom Muspah"
   ],
@@ -1079,8 +1128,91 @@
     "Supply crate (Wintertodt)",
     "Wintertodt"
   ],
+  "Quetzin": [
+    "Hunters' loot sack (expert)",
+    "Hunters' loot sack (master)"
+  ],
   "Ring of endurance (uncharged)": [
     "Grand Hallowed Coffin"
+  ],
+  "Rock golem": [
+    "Adamantite rocks",
+    "Amethyst crystals",
+    "Ascension rocks",
+    "Ash pile",
+    "Barronite rocks",
+    "Blurite rocks",
+    "Boulder (Volcanic Mine)",
+    "Calcified rocks",
+    "Clay rocks",
+    "Coal rocks",
+    "Copper rocks",
+    "Crashed Star",
+    "Gem rocks",
+    "Gold rocks",
+    "Granite rocks",
+    "Iron rocks",
+    "Limestone rock",
+    "Lovakite rocks",
+    "Mithril rocks",
+    "Rubium deposit",
+    "Rubium rocks",
+    "Runite rocks",
+    "Sandstone rocks",
+    "Silver rocks",
+    "Soft clay rocks",
+    "Sunstone monolith",
+    "Sunstone rocks",
+    "Tin rocks",
+    "Volcanic sulphur (rock)"
+  ],
+  "Rocky": [
+    "Al Kharid warrior",
+    "Bakery stall",
+    "Bandit (Bandit Camp)",
+    "Bandit (Pollnivneach)",
+    "Cannonball stall",
+    "Cave goblin (Dorgesh-Kaan)",
+    "Crafting stall",
+    "Crossbow stall",
+    "Elf (Thieving)",
+    "Farmer",
+    "Farmer (Tal Teklan)",
+    "Fish stall",
+    "Food Stall",
+    "Fremennik citizen",
+    "Fruit Stall",
+    "Fur stall",
+    "Gem stall",
+    "Gnome",
+    "Guard",
+    "H.A.M. Member",
+    "Hero",
+    "Knight of Ardougne",
+    "Magic Stall",
+    "Man",
+    "Market stall (wine)",
+    "Master Farmer",
+    "Menaphite Thug",
+    "Paladin",
+    "Pirate (Thieving)",
+    "Rogue",
+    "Scimitar Stall",
+    "Seed Stall",
+    "Shop Counter (ore)",
+    "Silk stall",
+    "Silver stall",
+    "Spice stall",
+    "Sq'irk tree",
+    "Tea stall",
+    "TzHaar-Hur",
+    "Veg stall",
+    "Villager",
+    "Vyre",
+    "Warrior (Thieving)",
+    "Watchman",
+    "Wealthy citizen",
+    "Woman"
   ],
   "Rondache": [
     "Fractured Archive"
@@ -1182,6 +1314,24 @@
   "Soulflame horn": [
     "Yama"
   ],
+  "Soup": [
+    "Barracuda salvage",
+    "Barracuda shipwreck",
+    "Fisherman's shipwreck",
+    "Fishy salvage",
+    "Fremennik salvage",
+    "Fremennik shipwreck",
+    "Large salvage",
+    "Large shipwreck",
+    "Martial salvage",
+    "Mercenary shipwreck",
+    "Merchant shipwreck",
+    "Opulent salvage",
+    "Pirate shipwreck",
+    "Plundered salvage",
+    "Small salvage",
+    "Small shipwreck"
+  ],
   "Spectral sigil": [
     "Corporeal Beast"
   ],
@@ -1219,6 +1369,9 @@
   "Tackle box": [
     "Reward pool (Tempoross)",
     "Tempoross"
+  ],
+  "Tangleroot": [
+    "Hespori"
   ],
   "Tanzanite fang": [
     "Zulrah"

@@ -2,7 +2,7 @@
   "challenges": [
     {
       "id": "unsired",
-      "name": "Unsired",
+      "name": "Sire's spawn",
       "category": "Slayer",
       "description": "Get 4 Unsired",
       "est_hours": 32.0,
@@ -30,7 +30,7 @@
     },
     {
       "id": "tormented-synapse",
-      "name": "Tormented Demon uniques",
+      "name": "Tormented souls",
       "category": "Slayer",
       "description": "Get 3 Tormented Demon uniques",
       "est_hours": 25.0,
@@ -66,13 +66,13 @@
     },
     {
       "id": "sunfire-armour",
-      "name": "Sunfire armour",
+      "name": "Sunfire fanatic",
       "category": "Bosses",
-      "description": "Get any Sunfire armour piece",
-      "est_hours": 10.0,
+      "description": "Get 2 Sunfire fanatic armour pieces",
+      "est_hours": 20.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Sunfire_fanatic_cuirass.png",
       "criterion": {
@@ -97,50 +97,73 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "ralos-or-echo-crystal",
-      "name": "Ralos or echo crystal",
+      "name": "Echoes of Ralos",
       "category": "Bosses",
-      "description": "Get one of these",
-      "est_hours": 10.0,
+      "description": "Get the Tonalztics of Ralos or 3 Echo crystals",
+      "est_hours": 15.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-8"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Echo_crystal.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Tonalztics of Ralos (uncharged)",
-              "sources": "any"
-            },
-            {
-              "name": "Echo crystal",
-              "sources": "any"
+        "kind": "any",
+        "parts": [
+          {
+            "name": "Tonalztics of Ralos",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Tonalztics_of_Ralos_%28uncharged%29.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Tonalztics of Ralos (uncharged)",
+                    "sources": "any"
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Echo crystals",
+            "n": 3,
+            "icon": "https://oldschool.runescape.wiki/images/Echo_crystal.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Echo crystal",
+                    "sources": "any"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
+        "kind": "each",
         "n": 1
       }
     },
     {
       "id": "yama-uniques",
-      "name": "Yama uniques",
+      "name": "Yama's toll",
       "category": "Bosses",
-      "description": "Get 6 Yama uniques",
-      "est_hours": 15.0,
+      "description": "Get 10 Yama uniques",
+      "est_hours": 25.0,
       "tags": [
         "loot",
-        "tier-8"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Soulflame_horn.png",
       "criterion": {
@@ -176,18 +199,18 @@
       },
       "goal": {
         "kind": "total",
-        "n": 6
+        "n": 10
       }
     },
     {
       "id": "oathplate-shards",
-      "name": "Oathplate shards",
+      "name": "Oathbreaker",
       "category": "Bosses",
-      "description": "Get 70 Oathplate shards",
-      "est_hours": 10.0,
+      "description": "Get 100 Oathplate shards",
+      "est_hours": 14.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-7"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Oathplate_shards_10.png",
       "criterion": {
@@ -204,12 +227,12 @@
       },
       "goal": {
         "kind": "total",
-        "n": 70
+        "n": 100
       }
     },
     {
       "id": "zulrah-uniques",
-      "name": "Zulrah uniques",
+      "name": "Snake charmer",
       "category": "Bosses",
       "description": "Get 2 Zulrah uniques",
       "est_hours": 10.0,
@@ -266,13 +289,13 @@
     },
     {
       "id": "doom-unique",
-      "name": "Doom unique",
+      "name": "Day of doom",
       "category": "Bosses",
-      "description": "Get 1 Doom unique",
-      "est_hours": 10.0,
+      "description": "Get 2 Doom of Mokhaiotl uniques",
+      "est_hours": 20.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Avernic_treads.png",
       "criterion": {
@@ -300,12 +323,12 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "hallowfell",
-      "name": "Hallowfell and granite dust",
+      "name": "Fallen angel",
       "category": "Bosses",
       "description": "Get 2 Hallowfell and 7,500 Granite dust from the Mad Angel",
       "est_hours": 12.0,
@@ -364,13 +387,13 @@
     },
     {
       "id": "toa-unique",
-      "name": "ToA unique",
+      "name": "Sands of Amascut",
       "category": "Raids",
-      "description": "Get 1 ToA unique",
-      "est_hours": 12.0,
+      "description": "Get 2 Tombs of Amascut uniques",
+      "est_hours": 24.0,
       "tags": [
         "loot",
-        "tier-6"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Tumeken%27s_shadow_%28uncharged%29.png",
       "criterion": {
@@ -414,14 +437,14 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "demonic-gorilla-uniques",
-      "name": "Demonic gorilla uniques",
+      "name": "Monkey madness",
       "category": "Slayer",
-      "description": "Get 5 Demonic Gorilla uniques",
+      "description": "Get 5 Demonic gorilla uniques",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -466,38 +489,10 @@
       }
     },
     {
-      "id": "zenyte-shards",
-      "name": "Zenyte shards",
-      "category": "Slayer",
-      "description": "Get 2 Zenyte Shards",
-      "est_hours": 10.0,
-      "tags": [
-        "loot",
-        "tier-5"
-      ],
-      "icon": "https://oldschool.runescape.wiki/images/Zenyte_shard.png",
-      "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Zenyte shard",
-              "sources": "any"
-            }
-          ]
-        }
-      },
-      "goal": {
-        "kind": "total",
-        "n": 2
-      }
-    },
-    {
       "id": "pharaoh-s-sceptre",
-      "name": "Pharaoh's sceptre",
+      "name": "Pharaoh's favour",
       "category": "Skilling",
-      "description": "Get a Pharaoh's Sceptre",
+      "description": "Get a Pharaoh's sceptre",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -527,13 +522,13 @@
     },
     {
       "id": "dagannoth-rings",
-      "name": "Dagannoth rings",
+      "name": "Kings' ransom",
       "category": "Bosses",
-      "description": "Get 5 DKS Rings",
-      "est_hours": 6.0,
+      "description": "Get 10 Dagannoth King rings",
+      "est_hours": 12.0,
       "tags": [
         "loot",
-        "tier-3"
+        "tier-7"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Berserker_ring.png",
       "criterion": {
@@ -562,18 +557,18 @@
       },
       "goal": {
         "kind": "total",
-        "n": 5
+        "n": 10
       }
     },
     {
       "id": "tob-unique",
-      "name": "ToB unique",
+      "name": "Blood money",
       "category": "Raids",
-      "description": "Get 1 ToB unique",
-      "est_hours": 10.0,
+      "description": "Get 2 Theatre of Blood uniques",
+      "est_hours": 20.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Scythe_of_Vitur_%28uncharged%29.png",
       "criterion": {
@@ -617,18 +612,18 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "cox-unique",
-      "name": "CoX unique",
+      "name": "Chambers of secrets",
       "category": "Raids",
-      "description": "Get 1 CoX unique",
-      "est_hours": 10.0,
+      "description": "Get 2 Chambers of Xeric uniques",
+      "est_hours": 20.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Dragon_hunter_crossbow.png",
       "criterion": {
@@ -692,12 +687,12 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "hueycoatl-unique",
-      "name": "Hueycoatl uniques",
+      "name": "Feathered serpent",
       "category": "Bosses",
       "description": "Get 5 Hueycoatl uniques",
       "est_hours": 4.0,
@@ -736,7 +731,7 @@
     },
     {
       "id": "gauntlet-seeds",
-      "name": "Gauntlet seeds",
+      "name": "Song of the elves",
       "category": "Bosses",
       "description": "Get 4 Gauntlet seeds",
       "est_hours": 13.0,
@@ -772,9 +767,9 @@
     },
     {
       "id": "revenant-loot",
-      "name": "Revenant weapon or artefacts",
+      "name": "Revenant raider",
       "category": "Wilderness",
-      "description": "Get a revenant weapon, or 2 ancient artefacts",
+      "description": "Get a Revenant weapon or 2 Ancient artefacts",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -972,7 +967,7 @@
     },
     {
       "id": "nightmare-unique",
-      "name": "Nightmare uniques",
+      "name": "Sweet dreams",
       "category": "Bosses",
       "description": "Get 2 Nightmare uniques",
       "est_hours": 20.0,
@@ -1031,7 +1026,7 @@
     },
     {
       "id": "mole-claws",
-      "name": "Mole claws",
+      "name": "Whack-a-mole",
       "category": "Bosses",
       "description": "Get 777 Mole claws. Not every claw weighs the same",
       "est_hours": 8.0,
@@ -1062,7 +1057,7 @@
     },
     {
       "id": "moons-of-peril-uniques",
-      "name": "Moons of Peril uniques",
+      "name": "Once in a blue moon",
       "category": "Bosses",
       "description": "Get 10 Moons of Peril uniques",
       "est_hours": 20.0,
@@ -1134,9 +1129,9 @@
     },
     {
       "id": "dragon-limbs-lump-or-metal-slice",
-      "name": "Dragon limbs, lump, slice or 400 dragons",
+      "name": "Dragon forge",
       "category": "Misc",
-      "description": "Get Dragon limbs, a lump or a slice, or kill 400 adamant or rune dragons",
+      "description": "Get Dragon limbs, a Dragon metal lump or a Dragon metal slice, or kill 400 Adamant or Rune dragons",
       "est_hours": 16.0,
       "tags": [
         "loot",
@@ -1197,7 +1192,7 @@
     },
     {
       "id": "grotesque-guardians-unique",
-      "name": "Grotesque Guardians unique and granite dust",
+      "name": "Stone cold",
       "category": "Slayer",
       "description": "Get a Grotesque Guardians unique and 15,000 Granite dust",
       "est_hours": 12.0,
@@ -1283,13 +1278,13 @@
     },
     {
       "id": "ward-shards",
-      "name": "Ward shards",
+      "name": "Ward off",
       "category": "Wilderness",
-      "description": "Get any 3 Odium or Malediction shards",
-      "est_hours": 5.0,
+      "description": "Get 4 Odium or Malediction shards",
+      "est_hours": 7.0,
       "tags": [
         "loot",
-        "tier-3"
+        "tier-4"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Odium_shard_1.png",
       "criterion": {
@@ -1350,18 +1345,18 @@
       },
       "goal": {
         "kind": "total",
-        "n": 3
+        "n": 4
       }
     },
     {
       "id": "slayer-uniques",
-      "name": "Slayer uniques",
+      "name": "Slayer's spoils",
       "category": "Slayer",
-      "description": "Get 3 slayer uniques",
-      "est_hours": 10.0,
+      "description": "Get 5 Slayer uniques",
+      "est_hours": 17.0,
       "tags": [
         "loot",
-        "tier-5"
+        "tier-8"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Abyssal_whip.png",
       "criterion": {
@@ -1467,14 +1462,14 @@
       },
       "goal": {
         "kind": "total",
-        "n": 3
+        "n": 5
       }
     },
     {
       "id": "kbd-heads",
-      "name": "KBD heads",
+      "name": "Off with their heads",
       "category": "Bosses",
-      "description": "Get 2 KBD Heads",
+      "description": "Get 2 KBD heads",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -1500,9 +1495,9 @@
     },
     {
       "id": "awakener-s-orbs",
-      "name": "Awakener's orbs",
+      "name": "Rude awakening",
       "category": "Bosses",
-      "description": "Get 10 Awakener's Orbs",
+      "description": "Get 10 Awakener's orbs",
       "est_hours": 14.0,
       "tags": [
         "loot",
@@ -1528,9 +1523,9 @@
     },
     {
       "id": "any-quartz",
-      "name": "Quartz",
+      "name": "Quartz rush",
       "category": "Bosses",
-      "description": "Get any 2 Quartz",
+      "description": "Get 2 Quartz",
       "est_hours": 11.0,
       "tags": [
         "loot",
@@ -1568,9 +1563,9 @@
     },
     {
       "id": "dt2-vestige",
-      "name": "DT2 vestige",
+      "name": "Desert treasure",
       "category": "Bosses",
-      "description": "Get a DT2 vestige, or a gold ring on the way to one",
+      "description": "Get a vestige or a Gold ring from the Desert Treasure II bosses",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -1617,9 +1612,9 @@
     },
     {
       "id": "slayer-rarities",
-      "name": "Slayer rarity",
+      "name": "Rare breed",
       "category": "Slayer",
-      "description": "Get a slayer rarity",
+      "description": "Get a Slayer rarity",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -1668,9 +1663,9 @@
     },
     {
       "id": "glacial-temotli",
-      "name": "Glacial temotli",
+      "name": "Nagua arsenal",
       "category": "Bosses",
-      "description": "Get 5 Glacial temotli",
+      "description": "Get a Glacial temotli, Sulphur blades and an Earthbound tecpatl",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -1685,22 +1680,35 @@
             {
               "name": "Glacial temotli",
               "sources": [
-                "Amoxliatl"
+                "Amoxliatl",
+                "Frost Nagua"
+              ]
+            },
+            {
+              "name": "Sulphur blades",
+              "sources": [
+                "Sulphur Nagua"
+              ]
+            },
+            {
+              "name": "Earthbound tecpatl",
+              "sources": [
+                "Earthen Nagua"
               ]
             }
           ]
         }
       },
       "goal": {
-        "kind": "total",
-        "n": 5
+        "kind": "each",
+        "n": 1
       }
     },
     {
       "id": "noxious-halberd-piece",
-      "name": "Noxious halberd piece",
+      "name": "Noxious fumes",
       "category": "Slayer",
-      "description": "Get any Nox Hally piece",
+      "description": "Get a Noxious halberd piece",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -1734,7 +1742,7 @@
     },
     {
       "id": "barrows-uniques",
-      "name": "Barrows uniques",
+      "name": "Grave robber",
       "category": "Bosses",
       "description": "Get 10 Barrows uniques",
       "est_hours": 8.0,
@@ -1856,14 +1864,14 @@
       "id": "cow-slippers",
       "name": "Blizzard",
       "category": "Clues",
-      "description": "Open a master casket there, then get 5 Cow slippers",
+      "description": "Open a master casket there, then get 10 Cow slippers",
       "riddles": [
         "That's no place for a cow!"
       ],
-      "est_hours": 16.0,
+      "est_hours": 26.0,
       "tags": [
         "clue",
-        "tier-8"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(master).png",
       "criterion": {
@@ -1886,7 +1894,7 @@
           },
           {
             "name": "Cow slippers",
-            "n": 5,
+            "n": 10,
             "icon": "https://oldschool.runescape.wiki/images/Cow_slippers_%281%29.png",
             "criterion": {
               "kind": "loot",
@@ -1910,7 +1918,7 @@
     },
     {
       "id": "bryophyta-or-obor",
-      "name": "Bryophyta, Obor or 3,000 giants",
+      "name": "Giant slayer",
       "category": "Bosses",
       "description": "Get Bryophyta's essence or a Hill giant club, or kill 3,000 Hill or Moss giants",
       "est_hours": 10.0,
@@ -1969,13 +1977,13 @@
     },
     {
       "id": "wilderness-boss-uniques",
-      "name": "Wilderness boss uniques",
+      "name": "Wild hunt",
       "category": "Wilderness",
-      "description": "Get 3 wilderness boss uniques",
-      "est_hours": 15.0,
+      "description": "Get 4 Wilderness boss uniques",
+      "est_hours": 20.0,
       "tags": [
         "loot",
-        "tier-8"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Voidwaker.png",
       "criterion": {
@@ -2092,14 +2100,14 @@
       },
       "goal": {
         "kind": "total",
-        "n": 3
+        "n": 4
       }
     },
     {
       "id": "cerberus-crystal",
-      "name": "Cerberus crystal",
+      "name": "Hellhound's hoard",
       "category": "Slayer",
-      "description": "Get any Cerberus Crystal",
+      "description": "Get a Cerberus crystal",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -2133,9 +2141,9 @@
     },
     {
       "id": "any-boss-pet",
-      "name": "Any boss pet",
+      "name": "Faithful follower",
       "category": "Bosses",
-      "description": "Get any boss pet. Pick your grind",
+      "description": "Get a boss pet",
       "est_hours": 10.0,
       "tags": [
         "pet",
@@ -2209,9 +2217,9 @@
     },
     {
       "id": "zilyana-unique",
-      "name": "Zilyana uniques",
+      "name": "Saradomin's grace",
       "category": "Bosses",
-      "description": "Get 2 Zilyana uniques",
+      "description": "Get 2 Commander Zilyana uniques",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -2252,9 +2260,9 @@
     },
     {
       "id": "graardor-unique",
-      "name": "Graardor uniques",
+      "name": "For Bandos!",
       "category": "Bosses",
-      "description": "Get 2 Graardor uniques",
+      "description": "Get 2 General Graardor uniques",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -2295,7 +2303,7 @@
     },
     {
       "id": "kree-arra-unique",
-      "name": "Kree'arra uniques",
+      "name": "Wings of Armadyl",
       "category": "Bosses",
       "description": "Get 2 Kree'arra uniques",
       "est_hours": 10.0,
@@ -2338,9 +2346,9 @@
     },
     {
       "id": "k-ril-unique",
-      "name": "K'ril uniques",
+      "name": "Zamorak's wrath",
       "category": "Bosses",
-      "description": "Get 2 K'ril uniques",
+      "description": "Get 2 K'ril Tsutsaroth uniques",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -2381,7 +2389,7 @@
     },
     {
       "id": "corporeal-beast-unique",
-      "name": "Corporeal Beast unique",
+      "name": "Spirit of the beast",
       "category": "Bosses",
       "description": "Get a Corporeal Beast unique",
       "est_hours": 10.0,
@@ -2432,7 +2440,7 @@
     },
     {
       "id": "kalphite-queen-unique",
-      "name": "Kalphite Queen unique",
+      "name": "Queen of the hive",
       "category": "Bosses",
       "description": "Get a Kalphite Queen unique",
       "est_hours": 3.5,
@@ -2539,7 +2547,7 @@
     },
     {
       "id": "kraken-unique",
-      "name": "Kraken uniques",
+      "name": "Release the Kraken",
       "category": "Slayer",
       "description": "Get 2 Kraken uniques",
       "est_hours": 15.0,
@@ -2584,7 +2592,7 @@
     },
     {
       "id": "maggot-king-unique",
-      "name": "Maggot King unique",
+      "name": "Lord of the flies",
       "category": "Bosses",
       "description": "Get a Maggot King unique",
       "est_hours": 8.0,
@@ -2619,7 +2627,7 @@
     },
     {
       "id": "venator-shard",
-      "name": "Venator shards",
+      "name": "Shards of the hunt",
       "category": "Bosses",
       "description": "Get 3 Venator shards",
       "est_hours": 15.0,
@@ -2736,9 +2744,9 @@
     },
     {
       "id": "sarachnis-cudgel",
-      "name": "Sarachnis cudgels",
+      "name": "Itsy bitsy",
       "category": "Bosses",
-      "description": "Get 2 Sarachnis Cudgels",
+      "description": "Get 2 Sarachnis cudgels",
       "est_hours": 4.0,
       "tags": [
         "loot",
@@ -2764,9 +2772,9 @@
     },
     {
       "id": "thermy-unique",
-      "name": "Thermy uniques",
+      "name": "Smoke signals",
       "category": "Slayer",
-      "description": "Get 2 Thermy uniques",
+      "description": "Get 2 Thermonuclear smoke devil uniques",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -2805,7 +2813,7 @@
     },
     {
       "id": "wintertodt-uniques",
-      "name": "Wintertodt uniques",
+      "name": "Fire in the cold",
       "category": "Skilling",
       "description": "Get 7 Wintertodt uniques",
       "est_hours": 9.0,
@@ -2866,7 +2874,7 @@
     },
     {
       "id": "tempoross-uniques",
-      "name": "Tempoross uniques",
+      "name": "Eye of the storm",
       "category": "Skilling",
       "description": "Get 7 Tempoross uniques. A duplicate's 25 Soaked pages count as one",
       "est_hours": 9.0,
@@ -2938,9 +2946,9 @@
     },
     {
       "id": "vorkath-s-heads",
-      "name": "Vorkath's heads",
+      "name": "Head hunter",
       "category": "Bosses",
-      "description": "Get 5 Vorkath's Heads",
+      "description": "Get 5 Vorkath's heads",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -2966,7 +2974,7 @@
     },
     {
       "id": "zalcano-unique",
-      "name": "Zalcano unique",
+      "name": "Crystal clear",
       "category": "Skilling",
       "description": "Get a Zalcano unique",
       "est_hours": 8.0,
@@ -3007,9 +3015,9 @@
     },
     {
       "id": "shellbane-gryphon-uniques",
-      "name": "Shellbane Gryphon uniques",
+      "name": "Shell shock",
       "category": "Slayer",
-      "description": "Get 2 Shellbane Gryphon uniques",
+      "description": "Get 2 Shellbane gryphon uniques",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -3042,7 +3050,7 @@
     },
     {
       "id": "skotizo-unique",
-      "name": "Skotizo unique",
+      "name": "Dark totem",
       "category": "Bosses",
       "description": "Get a Skotizo unique",
       "est_hours": 8.0,
@@ -3077,9 +3085,9 @@
     },
     {
       "id": "scurrius-spines",
-      "name": "Scurrius' spines",
+      "name": "Rat race",
       "category": "Bosses",
-      "description": "Get 10 Scurrius' Spines",
+      "description": "Get 10 Scurrius' spines",
       "est_hours": 12.0,
       "tags": [
         "loot",
@@ -3105,7 +3113,7 @@
     },
     {
       "id": "nex-unique",
-      "name": "Nex unique",
+      "name": "Frozen fortress",
       "category": "Bosses",
       "description": "Get a Nex unique",
       "est_hours": 10.0,
@@ -3156,9 +3164,9 @@
     },
     {
       "id": "dragon-metal-sheets",
-      "name": "Dragon metal sheets",
+      "name": "Sheet metal",
       "category": "Misc",
-      "description": "Get 10 Dragon Metal Sheets",
+      "description": "Get 10 Dragon metal sheets",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -3184,9 +3192,9 @@
     },
     {
       "id": "blood-shards",
-      "name": "Blood shards",
+      "name": "Bloodlust",
       "category": "Misc",
-      "description": "Get 3 Blood Shards",
+      "description": "Get 3 Blood shards",
       "est_hours": 20.0,
       "tags": [
         "loot",
@@ -3212,9 +3220,9 @@
     },
     {
       "id": "elder-chaos-outfit",
-      "name": "Elder chaos robes",
+      "name": "Chaos theory",
       "category": "Wilderness",
-      "description": "Get any 3 Elder chaos robe pieces",
+      "description": "Get 3 Elder chaos robe pieces",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -3248,9 +3256,9 @@
     },
     {
       "id": "herbiboar",
-      "name": "Herbiboar",
+      "name": "Boar hunt",
       "category": "Skilling",
-      "description": "Catch 500 Herbiboars",
+      "description": "Catch the Herbiboar 500 times",
       "est_hours": 9.0,
       "tags": [
         "boss",
@@ -3270,9 +3278,9 @@
     },
     {
       "id": "rooftop-laps",
-      "name": "Rooftop laps",
+      "name": "Roof runner",
       "category": "Skilling",
-      "description": "Run 1,000 laps on any rooftop courses",
+      "description": "Run 1,000 rooftop laps",
       "est_hours": 13.0,
       "tags": [
         "boss",
@@ -3300,7 +3308,7 @@
     },
     {
       "id": "ape-atoll-laps",
-      "name": "Ape Atoll laps",
+      "name": "Monkey business",
       "category": "Skilling",
       "description": "Run 500 laps of the Ape Atoll course",
       "est_hours": 6.0,
@@ -3322,9 +3330,9 @@
     },
     {
       "id": "colossal-wyrm-laps",
-      "name": "Colossal Wyrm laps",
+      "name": "Tail runner",
       "category": "Skilling",
-      "description": "Run 500 laps of the Colossal Wyrm course, basic or advanced",
+      "description": "Run 500 laps of the Colossal Wyrm course",
       "est_hours": 12.0,
       "tags": [
         "boss",
@@ -3345,7 +3353,7 @@
     },
     {
       "id": "gotr-uniques",
-      "name": "Guardians of the Rift uniques",
+      "name": "Through the rift",
       "category": "Skilling",
       "description": "Get 5 Guardians of the Rift uniques",
       "est_hours": 8.0,
@@ -3408,9 +3416,9 @@
     },
     {
       "id": "broken-dragon-pickaxe",
-      "name": "Broken dragon pickaxe or ore packs",
+      "name": "Into the volcano",
       "category": "Skilling",
-      "description": "Get a broken dragon pickaxe, or open 150 Volcanic Mine ore packs",
+      "description": "Get a Broken dragon pickaxe or open 150 Volcanic Mine ore packs",
       "est_hours": 26.0,
       "tags": [
         "loot",
@@ -3464,9 +3472,9 @@
     },
     {
       "id": "any-skilling-pet",
-      "name": "Any skilling pet",
+      "name": "Labour of love",
       "category": "Skilling",
-      "description": "Get any skilling pet. Pick your grind",
+      "description": "Get a skilling pet",
       "est_hours": 70.0,
       "tags": [
         "pet",
@@ -3498,7 +3506,7 @@
     },
     {
       "id": "aranea-boots",
-      "name": "Aranea boots and venom sacs",
+      "name": "Web walker",
       "category": "Slayer",
       "description": "Get the Aranea boots and 1,000 Araxyte venom sacs",
       "est_hours": 14.0,
@@ -3553,9 +3561,9 @@
     },
     {
       "id": "horn-of-plenty",
-      "name": "Horn of Plenty and gryphon feathers",
+      "name": "Feather duster",
       "category": "Slayer",
-      "description": "Get the Horn of Plenty and 1,500 Gryphon feathers (not from the Shellbane Gryphon)",
+      "description": "Get the Horn of Plenty and 1,500 Gryphon feathers, not from the Shellbane gryphon",
       "est_hours": 20.0,
       "tags": [
         "loot",
@@ -3621,9 +3629,9 @@
     },
     {
       "id": "brimstone-keys",
-      "name": "Brimstone keys",
+      "name": "Fire and brimstone",
       "category": "Slayer",
-      "description": "Get 50 Brimstone Keys",
+      "description": "Get 50 Brimstone keys",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -3649,9 +3657,9 @@
     },
     {
       "id": "larran-s-keys",
-      "name": "Larran's keys",
+      "name": "Key to the wild",
       "category": "Wilderness",
-      "description": "Get 50 Larran's Keys",
+      "description": "Get 50 Larran's keys",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -3677,9 +3685,9 @@
     },
     {
       "id": "brimstone-ring-pieces",
-      "name": "Brimstone ring pieces",
+      "name": "Ring of fire",
       "category": "Slayer",
-      "description": "Get any 3 Brimstone ring pieces",
+      "description": "Get 3 Brimstone ring pieces",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -3713,9 +3721,9 @@
     },
     {
       "id": "slayer-boots",
-      "name": "Slayer boots",
+      "name": "Boot camp",
       "category": "Slayer",
-      "description": "Get all Slayer Boots",
+      "description": "Get every pair of boots from Bronze to Dragon",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -3769,7 +3777,7 @@
     },
     {
       "id": "tzhaar-uniques",
-      "name": "TzHaar uniques",
+      "name": "Volcanic glass",
       "category": "Misc",
       "description": "Get 10 TzHaar uniques",
       "est_hours": 6.0,
@@ -3821,7 +3829,7 @@
     },
     {
       "id": "bis-capes",
-      "name": "Best-in-slot capes",
+      "name": "Cape crusader",
       "category": "Misc",
       "description": "Kill TzKal-Zuk and Sol Heredit, and get a Mage Arena II cape component",
       "est_hours": 12.0,
@@ -3896,9 +3904,9 @@
     },
     {
       "id": "broken-zombie-gear",
-      "name": "Broken zombie gear",
+      "name": "Night of the dead",
       "category": "Misc",
-      "description": "Get the Broken Zombie Axe and Helmet",
+      "description": "Get the Broken zombie axe and Broken zombie helmet",
       "est_hours": 4.0,
       "tags": [
         "loot",
@@ -3928,9 +3936,9 @@
     },
     {
       "id": "champion-scroll",
-      "name": "Champion scroll",
+      "name": "Champions' challenge",
       "category": "Misc",
-      "description": "Get any Champion Scroll",
+      "description": "Get a Champion scroll",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -3992,9 +4000,9 @@
     },
     {
       "id": "dt2-clue-tiers",
-      "name": "DT2 clue tiers",
+      "name": "Scrolls of the forgotten",
       "category": "Bosses",
-      "description": "Get one of each clue tier from the DT2 bosses",
+      "description": "Get an easy, medium, hard and elite clue scroll from the Desert Treasure II bosses",
       "est_hours": 4.0,
       "tags": [
         "loot",
@@ -4064,9 +4072,9 @@
     },
     {
       "id": "dragon-cannon-barrels",
-      "name": "Dragon cannon barrels",
+      "name": "Big guns",
       "category": "Misc",
-      "description": "Get 2 Dragon Cannon Barrels",
+      "description": "Get 2 Dragon cannon barrels",
       "est_hours": 8.0,
       "tags": [
         "loot",
@@ -4092,7 +4100,7 @@
     },
     {
       "id": "broken-dragon-hooks",
-      "name": "Broken dragon hooks",
+      "name": "Hook, line and sinker",
       "category": "Misc",
       "description": "Get 2 Broken dragon hooks",
       "est_hours": 16.0,
@@ -4122,7 +4130,7 @@
     },
     {
       "id": "ba-granite-shield",
-      "name": "BA granite shield",
+      "name": "Shield wall",
       "category": "Misc",
       "description": "Get a Granite shield from Barbarian Assault",
       "est_hours": 8.0,
@@ -4152,9 +4160,9 @@
     },
     {
       "id": "scythe-justi-or-sang",
-      "name": "Scythe, justi or sang",
+      "name": "Verzik's vault",
       "category": "Raids",
-      "description": "Get one of these ToB uniques",
+      "description": "Get a Scythe of Vitur, Justiciar piece or Sanguinesti staff",
       "est_hours": 16.0,
       "tags": [
         "loot",
@@ -4196,9 +4204,9 @@
     },
     {
       "id": "avernic-or-rapier",
-      "name": "Avernic or rapier",
+      "name": "Blood and steel",
       "category": "Raids",
-      "description": "Get one of these ToB uniques",
+      "description": "Get an Avernic defender hilt or Ghrazi rapier",
       "est_hours": 16.0,
       "tags": [
         "loot",
@@ -4228,9 +4236,9 @@
     },
     {
       "id": "dex-buckler-dinhs-maul-or-tbow",
-      "name": "Dex, buckler, Dinh's, maul or tbow",
+      "name": "Twisted fate",
       "category": "Raids",
-      "description": "Get one of these CoX uniques",
+      "description": "Get a Dexterous prayer scroll, Twisted buckler, Dinh's bulwark, Elder maul or Twisted bow",
       "est_hours": 16.0,
       "tags": [
         "loot",
@@ -4272,9 +4280,9 @@
     },
     {
       "id": "arcane-dhcb-ancestral-or-kodai",
-      "name": "Arcane, dhcb, ancestral or kodai",
+      "name": "Ancestral power",
       "category": "Raids",
-      "description": "Get one of these CoX uniques",
+      "description": "Get an Arcane prayer scroll, Dragon hunter crossbow, Ancestral piece or Kodai insignia",
       "est_hours": 16.0,
       "tags": [
         "loot",
@@ -4320,9 +4328,9 @@
     },
     {
       "id": "shadow-lightbearer-or-masori-mask",
-      "name": "Shadow, lightbearer or Masori mask",
+      "name": "Tumeken's light",
       "category": "Raids",
-      "description": "Get one of these ToA uniques",
+      "description": "Get Tumeken's shadow, a Lightbearer or a Masori mask",
       "est_hours": 18.0,
       "tags": [
         "loot",
@@ -4356,9 +4364,9 @@
     },
     {
       "id": "masori-body-chaps-ward-or-fang",
-      "name": "Masori body, chaps, ward or fang",
+      "name": "Elidinis' blessing",
       "category": "Raids",
-      "description": "Get one of these ToA uniques",
+      "description": "Get a Masori body, Masori chaps, Elidinis' ward or Osmumten's fang",
       "est_hours": 18.0,
       "tags": [
         "loot",
@@ -4396,13 +4404,13 @@
     },
     {
       "id": "tfa-unique",
-      "name": "TFA unique",
+      "name": "Lost library",
       "category": "Raids",
-      "description": "Get 1 Fractured Archive unique",
-      "est_hours": 12.0,
+      "description": "Get 2 Fractured Archive uniques",
+      "est_hours": 24.0,
       "tags": [
         "loot",
-        "tier-6"
+        "tier-9"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Ascension_crossbows.png",
       "criterion": {
@@ -4438,14 +4446,14 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
       "id": "rondache-or-zoryas-tome",
-      "name": "Rondache or Zorya's tome",
+      "name": "Shield of knowledge",
       "category": "Raids",
-      "description": "Get one of these Fractured Archive uniques",
+      "description": "Get a Rondache or Zorya's tome",
       "est_hours": 21.0,
       "tags": [
         "loot",
@@ -4475,9 +4483,9 @@
     },
     {
       "id": "horn-crossbows-or-obligator",
-      "name": "Horn, crossbows or obligator",
+      "name": "Ascension",
       "category": "Raids",
-      "description": "Get one of these Fractured Archive uniques",
+      "description": "Get the Horn of Bran, Ascension crossbows or an Obligator",
       "est_hours": 31.0,
       "tags": [
         "loot",
@@ -4511,9 +4519,9 @@
     },
     {
       "id": "mokhaiotl-waystones",
-      "name": "Mokhaiotl waystones",
+      "name": "Deep delve",
       "category": "Bosses",
-      "description": "Get 67 Mokhaiotl Waystones",
+      "description": "Get 67 Mokhaiotl waystones",
       "est_hours": 14.0,
       "tags": [
         "loot",
@@ -4539,9 +4547,9 @@
     },
     {
       "id": "virtus-or-axe-piece",
-      "name": "Virtus piece or 2 axe pieces",
+      "name": "Virtue and vice",
       "category": "Bosses",
-      "description": "Get a Virtus piece, or any 2 axe pieces",
+      "description": "Get a Virtus piece or 2 Soulreaper axe pieces",
       "est_hours": 10.0,
       "tags": [
         "loot",
@@ -4614,7 +4622,7 @@
     },
     {
       "id": "forthos-dungeon",
-      "name": "Forthos Dungeon",
+      "name": "Dungeon crawler",
       "category": "Misc",
       "description": "Kill 100 of each Forthos Dungeon monster",
       "est_hours": 5.0,
@@ -4699,9 +4707,9 @@
     },
     {
       "id": "bottled-storm",
-      "name": "Bottled storm",
+      "name": "Lightning in a bottle",
       "category": "Misc",
-      "description": "Get a Bottled Storm",
+      "description": "Get a Bottled storm",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -4727,9 +4735,9 @@
     },
     {
       "id": "mystic-sets",
-      "name": "All three mystic sets",
+      "name": "Mystic wardrobe",
       "category": "Misc",
-      "description": "Get every piece of the blue, light and dark mystic sets as monster drops. Impling catches and jars don't count",
+      "description": "Get the blue, light and dark mystic sets from monster drops",
       "est_hours": 50.0,
       "tags": [
         "loot",
@@ -4880,9 +4888,9 @@
     },
     {
       "id": "fremennik-salvage-helms",
-      "name": "Fremennik salvage helms",
+      "name": "Helms of the north",
       "category": "Skilling",
-      "description": "Get all five Fremennik Isles helms from Fremennik salvage",
+      "description": "Get all 5 Fremennik helms from Fremennik salvage",
       "est_hours": 6.0,
       "tags": [
         "loot",
@@ -4934,9 +4942,9 @@
     },
     {
       "id": "shipwreck-curios",
-      "name": "Shipwreck curios",
+      "name": "Davy Jones' locker",
       "category": "Skilling",
-      "description": "Get 3 shipwreck curios. Every kind of salvage has one, so any wreck will do",
+      "description": "Get 3 Shipwreck curios",
       "est_hours": 60.0,
       "tags": [
         "loot",
@@ -5006,9 +5014,9 @@
     },
     {
       "id": "trophy-fish",
-      "name": "Trophy fish",
+      "name": "Big catch",
       "category": "Skilling",
-      "description": "Catch any trophy fish while deep sea trawling",
+      "description": "Catch a trophy fish while deep sea trawling",
       "est_hours": 5.0,
       "tags": [
         "loot",
@@ -5066,9 +5074,9 @@
     },
     {
       "id": "hunters-loot-sacks",
-      "name": "Hunter's loot sacks",
+      "name": "Hunter's haul",
       "category": "Skilling",
-      "description": "Open 200 Hunter's Loot Sacks",
+      "description": "Open 200 Hunters' loot sacks",
       "est_hours": 12.0,
       "tags": [
         "loot",
@@ -5098,7 +5106,7 @@
     },
     {
       "id": "vale-totems-uniques",
-      "name": "Vale Totems uniques",
+      "name": "Spirits of the vale",
       "category": "Skilling",
       "description": "Get 10 Vale Totems uniques",
       "est_hours": 33.0,
@@ -5140,9 +5148,9 @@
     },
     {
       "id": "ring-of-endurance",
-      "name": "Ring of endurance or grand coffins",
+      "name": "Hallowed ground",
       "category": "Skilling",
-      "description": "Get a Ring of endurance, or loot 75 Grand Hallowed Coffins",
+      "description": "Get a Ring of endurance or loot 75 Grand Hallowed Coffins",
       "est_hours": 12.0,
       "tags": [
         "loot",
@@ -5198,9 +5206,9 @@
     },
     {
       "id": "wealthy-citizens",
-      "name": "Wealthy citizens and easy caskets",
+      "name": "Sticky fingers",
       "category": "Skilling",
-      "description": "Pickpocket Wealthy Citizens 10,000 times and open 50 easy caskets",
+      "description": "Pickpocket 10,000 Wealthy citizens and open 50 easy caskets",
       "est_hours": 22.0,
       "tags": [
         "loot",
@@ -5247,7 +5255,7 @@
     },
     {
       "id": "bird-houses",
-      "name": "Bird house runs",
+      "name": "Bird watching",
       "category": "Skilling",
       "description": "Empty 1,000 bird houses",
       "est_hours": 12.0,
@@ -5283,7 +5291,7 @@
     },
     {
       "id": "farming-guild",
-      "name": "Farming Guild",
+      "name": "Green thumb",
       "category": "Skilling",
       "description": "Get 3 Magic seeds from seed packs and kill Hespori 5 times",
       "est_hours": 11.0,
@@ -5336,7 +5344,7 @@
       "id": "cryptic-black-ice",
       "name": "Black ice",
       "category": "Clues",
-      "description": "Open an elite casket beside them, then get 200 Nex kills",
+      "description": "Open an elite casket beside them, then kill Nex 200 times",
       "riddles": [
         "High in the cold she answered a dragon-slayer with a riddle of her own, and the post still climbs up to find her."
       ],
@@ -5830,6 +5838,56 @@
               "kind": "kill_count",
               "bosses": [
                 "Leviathan"
+              ]
+            }
+          }
+        ]
+      },
+      "goal": {
+        "kind": "each",
+        "n": 1
+      }
+    },
+    {
+      "id": "cryptic-permafrost",
+      "name": "Permafrost",
+      "category": "Clues",
+      "description": "Open an elite casket there, then kill Amoxliatl 500 times",
+      "riddles": [
+        "Is it a spider or is it a shadow?"
+      ],
+      "est_hours": 10.0,
+      "tags": [
+        "clue",
+        "tier-6"
+      ],
+      "icon": "https://oldschool.runescape.wiki/images/Clue_scroll_(elite).png",
+      "criterion": {
+        "kind": "all",
+        "parts": [
+          {
+            "name": "Elite casket in the right place",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28elite%29.png",
+            "criterion": {
+              "kind": "clue",
+              "tier": "elite",
+              "filter": {
+                "by": "region",
+                "region_ids": [
+                  8348
+                ]
+              }
+            }
+          },
+          {
+            "name": "Amoxliatl kills",
+            "n": 500,
+            "icon": "https://oldschool.runescape.wiki/images/Moxi.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Amoxliatl"
               ]
             }
           }
