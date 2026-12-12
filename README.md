@@ -39,7 +39,7 @@ Event files in `config/` (snake_case keys; an unknown key fails startup):
 
 ## Deploying
 
-On the clan droplet at `https://tea-osrs.com/api/`, next to the frontend. Setup, updates, backups and rollback are in [deploy/README.md](deploy/README.md).
+On the clan droplet at `https://tea-osrs.com/api/`, next to the frontend. Every push to `master` is built, tested and deployed by GitHub Actions (`.github/workflows/deploy.yml`). Setup, updates, backups and rollback are in [deploy/README.md](deploy/README.md).
 
 ## Discord announcements
 

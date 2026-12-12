@@ -1,0 +1,65 @@
+# Every push to master is built, tested and put live at tea-osrs.com/api. A failed check deploys nothing. On the
+# droplet, deploy/battleships-api-release.sh copies the database first, refuses a config that drops a task, shop item
+# or ship once the game has started, and rolls back if the new version doesn't come up (deploy/README.md).
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Deploy even if the config drops a task, shop item or ship mid-game (check it on a copy of the database first)
+        type: boolean
+        default: false
+
+# One deploy at a time, in push order; a newer push waits rather than cutting one off half-way.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Compiles with warnings as errors, runs the tests and builds the jar. gradlew isn't executable in git.
+      - name: Build and test
+        run: sh ./gradlew build --console=plain
+
+      - name: Package the release
+        run: |
+          echo "RELEASE=$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_SHA::12}" >> "$GITHUB_ENV"
+          mkdir release
+          cp build/libs/tea-battleships-bingo-be.jar release/app.jar
+          cp -r config release/config
+          rm -rf release/config/examples
+
+      # The key may only run battleships-api-release on the droplet (deploy/setup-droplet.sh).
+      - name: Deploy
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          FORCE: ${{ inputs.force && ' force' || '' }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy ~/.ssh/known_hosts
+          tar -czf - -C release app.jar config | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes \
+            battleships-api-deploy@161.35.173.209 "deploy $RELEASE$FORCE"
+
+      - name: Check the live API
+        run: curl -fsS https://tea-osrs.com/api/rules > /dev/null
