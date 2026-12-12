@@ -238,7 +238,7 @@ Spends one bullet. The result arrives as a `shot_fired` event and in `/state`. R
 { "target": "C4" }
 ```
 
-Buys `item` at Port Sarim and uses it at once. `target` is needed only by items whose `target` isn't `none`, and `category` (a task category, any case) only by a whiteout; send no body, or `{}`, for the rest. A whiteout is refused when the enemy has no open task in the category or it's already whited out. Running only. Refused when the item isn't sold, the team has bought all its stock, the team lacks the gold (or, for a barrage, a bullet), or the target doesn't suit the item. A refusal costs nothing. The outcome arrives as a `port_sarim` event and in `/state`'s `ledger`; a barrage's shots also arrive as `shot_fired`.
+Buys `item` at Port Sarim and uses it at once. `target` is needed only by items whose `target` isn't `none`, and `category` (a task category, any case) only by a whiteout; send no body, or `{}`, for the rest. A whiteout is refused when the enemy has no open task in the category or it's already whited out. Running only. Refused when the item isn't sold, the team has bought all its stock, the team lacks the gold (or, for a barrage, a bullet), or the target doesn't suit the item. A refusal costs nothing. The outcome arrives as a `port_sarim` event and in `/state`'s `ledger`; a barrage's shots also arrive as `shot_fired`, all in one update. They all carry the time of the purchase, and a team's single shots never share a time, so clients play shots from one team with the same `at` as one barrage.
 
 ## Admin
 

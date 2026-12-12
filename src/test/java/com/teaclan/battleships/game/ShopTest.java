@@ -622,6 +622,20 @@ class ShopTest {
 	}
 
 	@Test
+	void aBarragesShotsShareTheTimeItWasBought() {
+		setUp(0, 100);
+		earn(0, "sire-50", "dagannoth-task");
+		fire(0, "E5");
+		now = T0.plusSeconds(60);
+		buy(0, Item.BARRAGE, "C3");
+		// The frontend plays a team's shots with the same time as one barrage (docs/api.md), so they must not drift.
+		List<Shot> barrage = s.team(0).shots().stream().filter(x -> x.at().equals(now)).toList();
+		assertThat(barrage).extracting(x -> x.coord().label())
+				.containsExactlyInAnyOrder("C3", "C2", "B3", "D3", "C4");
+		assertThat(s.team(0).shots()).hasSize(6);
+	}
+
+	@Test
 	void aBarrageCanSinkAShip() {
 		setUp(0, 100);
 		earn(0, "sire-50");
