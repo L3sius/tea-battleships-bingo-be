@@ -93,7 +93,7 @@ class ApiTest {
 		// Nobody sees a fleet that is still afloat.
 		mvc.perform(get("/state")).andExpect(jsonPath("$.teams[1].fleet[0].sunk").value(false))
 				.andExpect(jsonPath("$.teams[1].fleet[0].cells").doesNotExist());
-		// The tasks and the shop stay secret until the start, from the public and the teams alike.
+		// The tasks stay secret until the start, from the public and the teams alike. Port Sarim's stock doesn't.
 		mvc.perform(get("/rules")).andExpect(jsonPath("$.tasks").value(0));
 		mvc.perform(get("/teams/0/tasks")).andExpect(jsonPath("$").isEmpty());
 		mvc.perform(get("/team/me").header("X-Team-Code", red)).andExpect(jsonPath("$.tasks").isEmpty());

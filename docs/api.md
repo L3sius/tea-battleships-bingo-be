@@ -31,7 +31,7 @@ Tasks, bullets and Dink activity are public. Each task is one bullet and shots a
 
 ### `GET /rules`
 
-Fixed for the whole event, except that the tasks and Port Sarim's items stay secret until the game starts: during setup `tasks` is 0 and `shop.items` is empty. `game_started` is the cue to fetch it again.
+Fixed for the whole event, except that the tasks stay secret until the game starts: during setup `tasks` is 0. `game_started` is the cue to fetch it again. Port Sarim's items are listed from the first day, but nothing can be bought until the start.
 
 ```json
 {

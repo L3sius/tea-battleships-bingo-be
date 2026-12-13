@@ -63,17 +63,18 @@ public final class Views {
 	}
 
 	/**
-	 * The tasks and Port Sarim's items stay secret until the game starts, so nobody plans or stockpiles before the
-	 * fleets are out. Until then every public and team view leaves them out; the admin's views don't.
+	 * The tasks stay secret until the game starts, so nobody plans or grinds them before the fleets are out. Until
+	 * then every public and team view leaves them out; the admin's views don't. Port Sarim's items are public from
+	 * the first day: the whole stock was known anyway, and buying still waits for the start.
 	 */
 	public static boolean secretUntilStart(GameState s) {
 		return s.phase() == GameState.Phase.SETUP;
 	}
 
-	/** Before the start ({@code secret}) the task count is 0 and the shop sells nothing. */
+	/** Before the start ({@code secret}) the task count is 0. The shop's items are always listed. */
 	public static RulesView rules(Rules r, boolean secret) {
 		Shop shop = r.shop();
-		List<ItemView> items = secret ? List.of() : shop.items().entrySet().stream().map(e -> {
+		List<ItemView> items = shop.items().entrySet().stream().map(e -> {
 			Shop.Item i = e.getKey();
 			Shop.Stock s = e.getValue();
 			return new ItemView(i, i.target(), i == Shop.Item.BARRAGE, s.price(), s.stock(), s.size(), s.hours(),
