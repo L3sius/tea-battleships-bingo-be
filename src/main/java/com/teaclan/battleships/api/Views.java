@@ -63,9 +63,10 @@ public final class Views {
 	}
 
 	/**
-	 * The tasks stay secret until the game starts, so nobody plans or grinds them before the fleets are out. Until
-	 * then every public and team view leaves them out; the admin's views don't. Port Sarim's items are public from
-	 * the first day: the whole stock was known anyway, and buying still waits for the start.
+	 * Before the game starts only a preview of the tasks is out: every public and team view leaves the secret ones
+	 * out (see {@link Challenge#secret()}), and the rules give no task count. The admin's views show them all. Port
+	 * Sarim's items are public from the first day: the whole stock was known anyway, and buying still waits for the
+	 * start.
 	 */
 	public static boolean secretUntilStart(GameState s) {
 		return s.phase() == GameState.Phase.SETUP;
@@ -254,17 +255,19 @@ public final class Views {
 		}).toList();
 	}
 
-	/** Every task with the team's progress, in config order. */
-	public static List<TaskView> tasks(Rules r, Team t) {
+	/** The team's tasks with their progress, in config order: before the start, only the preview's. */
+	public static List<TaskView> tasks(GameState s, Rules r, Team t) {
+		boolean preview = secretUntilStart(s);
 		Map<String, TaskProgress> progress = t.tasks();
 		return r.tasks().values().stream()
+				.filter(c -> !preview || !c.secret())
 				.map(c -> task(t.task(c).forPlayers(), progress.get(c.id()), t.sabotaged().contains(c.id())))
 				.toList();
 	}
 
 	public static MeView me(GameState s, Rules r, Team t, long seq) {
 		List<OwnShip> ships = ownShips(r, t);
-		List<TaskView> tasks = secretUntilStart(s) ? List.of() : tasks(r, t);
+		List<TaskView> tasks = tasks(s, r, t);
 		boolean setup = s.phase() == GameState.Phase.SETUP;
 		boolean running = s.phase() == GameState.Phase.RUNNING;
 		boolean paired = s.teams().size() == 2;

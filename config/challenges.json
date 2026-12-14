@@ -1862,6 +1862,7 @@
     },
     {
       "id": "cow-slippers",
+      "secret": true,
       "name": "Blizzard",
       "category": "Clues",
       "description": "Open a master casket there, then get 10 Cow slippers",
@@ -2491,6 +2492,7 @@
     },
     {
       "id": "steel-rings",
+      "secret": true,
       "name": "First frost",
       "category": "Clues",
       "description": "Open a beginner casket there, then get 5 Steel rings",
@@ -2655,6 +2657,7 @@
     },
     {
       "id": "twinflame-staff",
+      "secret": true,
       "name": "Thaw",
       "category": "Clues",
       "description": "Open a hard casket at the first spot and an elite casket at the second, then get both staff crowns",
@@ -2813,6 +2816,7 @@
     },
     {
       "id": "wintertodt-uniques",
+      "secret": true,
       "name": "Fire in the cold",
       "category": "Skilling",
       "description": "Get 7 Wintertodt uniques",
@@ -2874,6 +2878,7 @@
     },
     {
       "id": "tempoross-uniques",
+      "secret": true,
       "name": "Eye of the storm",
       "category": "Skilling",
       "description": "Get 7 Tempoross uniques. A duplicate's 25 Soaked pages count as one",
@@ -3353,6 +3358,7 @@
     },
     {
       "id": "gotr-uniques",
+      "secret": true,
       "name": "Through the rift",
       "category": "Skilling",
       "description": "Get 5 Guardians of the Rift uniques",
@@ -3416,6 +3422,7 @@
     },
     {
       "id": "broken-dragon-pickaxe",
+      "secret": true,
       "name": "Into the volcano",
       "category": "Skilling",
       "description": "Get a Broken dragon pickaxe or open 150 Volcanic Mine ore packs",
@@ -4130,6 +4137,7 @@
     },
     {
       "id": "ba-granite-shield",
+      "secret": true,
       "name": "Shield wall",
       "category": "Misc",
       "description": "Get a Granite shield from Barbarian Assault",
@@ -4888,6 +4896,7 @@
     },
     {
       "id": "fremennik-salvage-helms",
+      "secret": true,
       "name": "Helms of the north",
       "category": "Skilling",
       "description": "Get all 5 Fremennik helms from Fremennik salvage",
@@ -4942,6 +4951,7 @@
     },
     {
       "id": "shipwreck-curios",
+      "secret": true,
       "name": "Davy Jones' locker",
       "category": "Skilling",
       "description": "Get 3 Shipwreck curios",
@@ -5074,6 +5084,7 @@
     },
     {
       "id": "hunters-loot-sacks",
+      "secret": true,
       "name": "Hunter's haul",
       "category": "Skilling",
       "description": "Open 200 Hunters' loot sacks",
@@ -5106,6 +5117,7 @@
     },
     {
       "id": "vale-totems-uniques",
+      "secret": true,
       "name": "Spirits of the vale",
       "category": "Skilling",
       "description": "Get 10 Vale Totems uniques",
@@ -5206,6 +5218,7 @@
     },
     {
       "id": "wealthy-citizens",
+      "secret": true,
       "name": "Sticky fingers",
       "category": "Skilling",
       "description": "Pickpocket 10,000 Wealthy citizens and open 50 easy caskets",
@@ -5291,6 +5304,7 @@
     },
     {
       "id": "farming-guild",
+      "secret": true,
       "name": "Green thumb",
       "category": "Skilling",
       "description": "Get 3 Magic seeds from seed packs and kill Hespori 5 times",
@@ -5342,6 +5356,7 @@
     },
     {
       "id": "cryptic-black-ice",
+      "secret": true,
       "name": "Black ice",
       "category": "Clues",
       "description": "Open an elite casket beside them, then kill Nex 200 times",
@@ -5392,6 +5407,7 @@
     },
     {
       "id": "cryptic-cold-snap",
+      "secret": true,
       "name": "Cold snap",
       "category": "Clues",
       "description": "Open a hard casket beside them, then kill 300 Fossil Island wyverns",
@@ -5450,6 +5466,7 @@
     },
     {
       "id": "cryptic-snowed-under",
+      "secret": true,
       "name": "Snowed under",
       "category": "Clues",
       "description": "Open a medium casket beside them, then subdue the Wintertodt 250 times",
@@ -5500,6 +5517,7 @@
     },
     {
       "id": "cryptic-frostbite",
+      "secret": true,
       "name": "Frostbite",
       "category": "Clues",
       "description": "Open a hard casket beside them, then complete the Corrupted Gauntlet 60 times",
@@ -5550,6 +5568,7 @@
     },
     {
       "id": "cryptic-thin-ice",
+      "secret": true,
       "name": "Thin ice",
       "category": "Clues",
       "description": "Open a hard casket beside them, then kill Duke Sucellus 300 times",
@@ -5600,6 +5619,7 @@
     },
     {
       "id": "cryptic-whiteout",
+      "secret": true,
       "name": "Whiteout",
       "category": "Clues",
       "description": "Open a master casket beside them, then kill the Whisperer 150 times",
@@ -5650,6 +5670,7 @@
     },
     {
       "id": "cryptic-hailstorm",
+      "secret": true,
       "name": "Hailstorm",
       "category": "Clues",
       "description": "Open an elite casket beside them, then kill the Phantom Muspah 150 times",
@@ -5700,6 +5721,7 @@
     },
     {
       "id": "cryptic-deep-freeze",
+      "secret": true,
       "name": "Deep freeze",
       "category": "Clues",
       "description": "Open a hard casket beside them, then defeat the Royal Titans 400 times",
@@ -5750,6 +5772,7 @@
     },
     {
       "id": "cryptic-cold-front",
+      "secret": true,
       "name": "Cold front",
       "category": "Clues",
       "description": "Open a hard casket beside them, then kill Vorkath 250 times",
@@ -5800,6 +5823,7 @@
     },
     {
       "id": "cryptic-pack-ice",
+      "secret": true,
       "name": "Pack ice",
       "category": "Clues",
       "description": "Open a hard casket beside them, then kill the Leviathan 250 times",
@@ -5850,6 +5874,7 @@
     },
     {
       "id": "cryptic-permafrost",
+      "secret": true,
       "name": "Permafrost",
       "category": "Clues",
       "description": "Open an elite casket there, then kill Amoxliatl 500 times",

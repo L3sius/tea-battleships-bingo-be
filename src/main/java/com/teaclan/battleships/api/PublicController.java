@@ -41,14 +41,14 @@ public class PublicController {
 	}
 
 	/**
-	 * A team's whole task list with its progress. Public: anyone may follow (and count) a team's tasks. Empty until
-	 * the game starts.
+	 * A team's whole task list with its progress. Public: anyone may follow (and count) a team's tasks. Only the
+	 * preview until the game starts.
 	 */
 	@GetMapping("/teams/{id}/tasks")
 	public List<Views.TaskView> tasks(@PathVariable int id) {
 		return game.read(s -> {
 			GameState.Team t = team(s, id);
-			return Views.secretUntilStart(s) ? List.of() : Views.tasks(game.rules(), t);
+			return Views.tasks(s, game.rules(), t);
 		});
 	}
 

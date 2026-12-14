@@ -58,6 +58,7 @@
     },
     {
       "id": "beginner-clue-9-cabbage",
+      "secret": true,
       "name": "Cabbages",
       "description": "Get exactly 9 cabbage from a beginner casket",
       "est_hours": 4.0,

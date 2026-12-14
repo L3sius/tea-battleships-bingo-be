@@ -31,7 +31,7 @@ Tasks, bullets and Dink activity are public. Each task is one bullet and shots a
 
 ### `GET /rules`
 
-Fixed for the whole event, except that the tasks stay secret until the game starts: during setup `tasks` is 0. `game_started` is the cue to fetch it again. Port Sarim's items are listed from the first day, but nothing can be bought until the start.
+Fixed for the whole event, except that the task count stays secret until the game starts: during setup `tasks` is 0. `game_started` is the cue to fetch it again. Port Sarim's items are listed from the first day, but nothing can be bought until the start.
 
 ```json
 {
@@ -123,7 +123,7 @@ Both boards as spectators see them.
 
 ### `GET /teams/{id}/tasks`
 
-That team's whole task list with progress, shaped like `/team/me`'s `tasks`. Empty until the game starts. 404 for an unknown team.
+That team's whole task list with progress, shaped like `/team/me`'s `tasks`. Only the preview until the game starts (see `/team/me`). 404 for an unknown team.
 
 ### `GET /feed?team=&counted=&kind=&before=&limit=200`
 
@@ -188,7 +188,7 @@ Every call takes `X-Team-Code`. One code per team: captains use it to place ship
 
 ### `GET /team/me`
 
-The login check, and everything only this team may see. `tasks` is empty until the game starts.
+The login check, and everything only this team may see. Until the game starts `tasks` is a preview: tasks marked `secret` in `challenges.json` are left out (clue tasks, and tasks paid out by opening a stored reward, which teams could stack up beforehand). `game_started` brings the rest.
 
 ```json
 {

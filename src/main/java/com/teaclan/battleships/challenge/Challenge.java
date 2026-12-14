@@ -13,7 +13,9 @@ import java.util.Set;
  * used yet. {@code icon} is an image URL (usually the OSRS wiki's) for the task list; it is this event's addition to
  * Tweetea's format and may be left out. {@code riddles} are a cryptic clue task's riddles, one per casket, shown apart
  * from the description so players can tell the puzzle from the steps; empty for other tasks. {@code category}
- * groups the task list on the site ("Bosses", "Raids", "Slayer"); null leaves a task ungrouped.
+ * groups the task list on the site ("Bosses", "Raids", "Slayer"); null leaves a task ungrouped. {@code secret} keeps a
+ * task out of the preview shown before the start: clue tasks, whose riddles are the challenge, and tasks paid out by
+ * opening a stored reward (caskets, crates, packs), which Dink cannot date, so teams could stack them up beforehand.
  */
 public record Challenge(
 		String id,
@@ -26,9 +28,11 @@ public record Challenge(
 		Object effort,
 		String icon,
 		List<String> riddles,
-		String category) {
+		String category,
+		Boolean secret) {
 
 	public Challenge {
+		secret = Boolean.TRUE.equals(secret);
 		tags = tags == null ? List.of() : List.copyOf(tags);
 		// Copied without List.copyOf, which would throw on a null riddle before problems() can name it.
 		riddles = riddles == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(riddles));
@@ -107,16 +111,16 @@ public record Challenge(
 					.map(p -> new Criterion.Part(p.name(), p.criterion(), p.n() * 2, p.icon()))
 					.toList();
 			Criterion c = criterion instanceof Criterion.All ? new Criterion.All(twice) : new Criterion.Any(twice);
-			return new Challenge(id, name, description, estHours, tags, c, goal, effort, icon, riddles, category);
+			return new Challenge(id, name, description, estHours, tags, c, goal, effort, icon, riddles, category, secret);
 		}
 		Goal g = goal instanceof Goal.Each ? new Goal.Each(goal.n() * 2) : new Goal.Total(goal.n() * 2);
-		return new Challenge(id, name, description, estHours, tags, criterion, g, effort, icon, riddles, category);
+		return new Challenge(id, name, description, estHours, tags, criterion, g, effort, icon, riddles, category, secret);
 	}
 
 	/** What players may see. */
 	public Challenge forPlayers() {
 		return new Challenge(id, name, description, estHours, tags, criterion.withoutRegions(), goal, effort, icon,
-				riddles, category);
+				riddles, category, secret);
 	}
 
 	/** Everything the JSON parser cannot check. Empty when the challenge is sound. */

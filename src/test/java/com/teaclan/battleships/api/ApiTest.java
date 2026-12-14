@@ -93,14 +93,19 @@ class ApiTest {
 		// Nobody sees a fleet that is still afloat.
 		mvc.perform(get("/state")).andExpect(jsonPath("$.teams[1].fleet[0].sunk").value(false))
 				.andExpect(jsonPath("$.teams[1].fleet[0].cells").doesNotExist());
-		// The tasks stay secret until the start, from the public and the teams alike. Port Sarim's stock doesn't.
+		// Until the start only the preview is out, to the public and the teams alike: no secret task and no count.
+		// Port Sarim's stock is out anyway.
+		int all = TestData.challenges().byId().size();
 		mvc.perform(get("/rules")).andExpect(jsonPath("$.tasks").value(0));
-		mvc.perform(get("/teams/0/tasks")).andExpect(jsonPath("$").isEmpty());
-		mvc.perform(get("/team/me").header("X-Team-Code", red)).andExpect(jsonPath("$.tasks").isEmpty());
+		mvc.perform(get("/teams/0/tasks")).andExpect(jsonPath("$.length()").value(all - 1))
+				.andExpect(jsonPath("$[?(@.id == 'beginner-clue-9-cabbage')]").isEmpty());
+		mvc.perform(get("/team/me").header("X-Team-Code", red)).andExpect(jsonPath("$.tasks.length()").value(all - 1))
+				.andExpect(jsonPath("$.tasks[?(@.id == 'beginner-clue-9-cabbage')]").isEmpty());
 		mvc.perform(admin("""
 				{"type": "start_game"}""")).andExpect(status().isOk());
-		mvc.perform(get("/rules")).andExpect(jsonPath("$.tasks").value(TestData.challenges().byId().size()));
-		mvc.perform(get("/team/me").header("X-Team-Code", red)).andExpect(jsonPath("$.tasks").isNotEmpty());
+		mvc.perform(get("/rules")).andExpect(jsonPath("$.tasks").value(all));
+		mvc.perform(get("/teams/0/tasks")).andExpect(jsonPath("$.length()").value(all));
+		mvc.perform(get("/team/me").header("X-Team-Code", red)).andExpect(jsonPath("$.tasks.length()").value(all));
 		mvc.perform(put("/team/ships/dingy_1").header("X-Team-Code", red).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"bow\":\"J10\",\"orientation\":\"h\"}")).andExpect(status().isUnprocessableContent());
 
