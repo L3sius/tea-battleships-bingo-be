@@ -34,10 +34,6 @@ public record Coord(int col, int row) {
 		return (char) ('A' + col) + Integer.toString(row + 1);
 	}
 
-	public Coord step(Orientation o, int n) {
-		return o == Orientation.H ? new Coord(col + n, row) : new Coord(col, row + n);
-	}
-
 	@Override
 	public String toString() {
 		return label();

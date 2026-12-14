@@ -36,7 +36,8 @@ Fixed for the whole event, except that the task count stays secret until the gam
 ```json
 {
   "board": { "width": 10, "height": 10, "rows": ["##########", "..."] },
-  "fleet": [{ "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png" }],
+  "fleet": [{ "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png", "shape": ["#####"] },
+            { "key": "tugboat_1", "name": "Tugboat", "length": 5, "image": null, "shape": ["#..", "#..", "###"] }],
   "endsAt": "2027-02-01T20:00:00Z",
   "tasks": 40,
   "shop": {
@@ -50,6 +51,8 @@ Fixed for the whole event, except that the task count stays secret until the gam
 ```
 
 `rows` is the config's drawing: `#` is a playable cell, anything else is not. Boards need not be rectangular.
+
+A ship's `shape` is its footprint at rotation 0, a row per string: `#` is a cell of the ship, `.` a gap (a plus is `[".#.", "###", ".#."]`). A straight ship is one row, lying across. `length` is how many cells it covers, and `image` (or null) shows the ship in that pose.
 
 `shop` is Port Sarim (from `config/shop.json`; without that file there is no shop and `items` is empty):
 
@@ -92,7 +95,7 @@ Both boards as spectators see them.
     "sabotaged": ["sire-50", "vorkath-head"],
     "stock": [{ "item": "sonar", "left": 1 }],
     "completedTasks": [{ "task": "kq-dragon-pickaxe", "name": "Dragon Pickaxe", "by": "Alice", "at": "...", "bullets": 1, "plundered": 0 }],
-    "fleet": [{ "key": "dingy_1", "name": "Dingy", "length": 1, "image": "dingy-1.png", "sunk": true, "cells": ["A1"], "sunkAt": "..." }],
+    "fleet": [{ "key": "dingy_1", "name": "Dingy", "length": 1, "image": "dingy-1.png", "shape": ["#"], "sunk": true, "cells": ["A1"], "rotation": 0, "sunkAt": "..." }],
     "shotsReceived": [{ "coord": "A1", "result": "sunk", "ship": "dingy_1", "at": "...", "seed": 123 }]
   }],
   "ledger": [{ "kind": "bought", "team": 0, "at": "...", "item": "sonar", "coord": "H8",
@@ -102,7 +105,7 @@ Both boards as spectators see them.
 ```
 
 - `winner` is a team id, or null while playing and after a draw.
-- `fleet[].cells` and `sunkAt` are null until the ship sinks.
+- `fleet[].cells`, `rotation` and `sunkAt` are null until the ship sinks.
 - `shotsReceived` are the enemy's shots at this team's board. `ship` is set only on `sunk`. `result` is `miss`, `hit`, `sunk` or `decoy`; a decoy hit reads `hit` until it is revealed.
 - `seed` picks the shot animation (`seed % animationCount`), so every viewer sees the same one.
 - `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone. `bullets` is what the completion paid the team (2 with double down, 0 when plunder took it) and `plundered` how many the enemy's plunder took from it.
@@ -195,8 +198,8 @@ The login check, and everything only this team may see. Until the game starts `t
   "seq": 42, "team": 0, "name": "Red", "phase": "running",
   "canPlaceShips": false, "canFire": true,
   "bullets": 2, "bulletsEarned": 5, "gold": 42,
-  "ships": [{ "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png",
-              "bow": "A9", "orientation": "h", "cells": ["A9", "B9", "C9", "D9", "E9"], "hits": ["B9"], "sunk": false }],
+  "ships": [{ "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png", "shape": ["#####"],
+              "at": "A9", "rotation": 0, "cells": ["A9", "B9", "C9", "D9", "E9"], "hits": ["B9"], "sunk": false }],
   "decoys": [{ "coord": "F9", "hit": false, "revealed": false }],
   "shotsFired": [{ "coord": "C4", "result": "miss", "ship": null, "at": "...", "seed": 99 }],
   "tasks": [{ "id": "malediction-ward", "name": "Malediction ward", "description": "...", "riddles": [], "category": "Wilderness",
@@ -208,17 +211,17 @@ The login check, and everything only this team may see. Until the game starts `t
 }
 ```
 
-- An unplaced ship has `bow`, `orientation` and `cells` null.
+- An unplaced ship has `at`, `rotation` and `cells` null.
 - `decoys` are private to the team: `hit` once the enemy fired at one, `revealed` once everyone can see it was a decoy.
 - `tasks` lists every task, completed or not. `riddles` are a cryptic clue task's riddles, one per casket, kept apart from `description` (the steps); empty for other tasks. `category` groups the task list ("Bosses", "Raids", "Slayer" and so on), or is null. `icon` is an image URL (the OSRS wiki's) or null. `counts` is progress per key (item, boss, or part of a compound task), so the site can show what is still missing. `parts` lists everything that would move the task, including what hasn't dropped yet: `kind` is `item`, `boss`, `monster` (slayer task), `pet` (on a pet task, or a boss's pet that counts as one of its uniques), `combat_achievement`, `part` (of a compound task, which needs every part) or `option` (of an alternatives task, which any one option finishes; its `target` is 1 and `done` stays 0 until then); `sources` is null when any source counts. `need` is how many of that part the task wants on its own ("each of the three shards"), or null when any mix counts towards `target` ("any 5 uniques", repeats included). `icon` is an image URL on the parts and options of compound tasks, else null, and `items` lists the items (and pets) such a part takes, when it takes items: the site finds item and pet images by name. It's empty for open-ended tasks, such as any drop worth X. `crew` is what each member added, most first (ties in the order they first helped), alts counted for their main: `counts` is keyed by the finest thing each drop matched, the item even inside a compound task's part (`"Ancient relic"`, not `"Ancient artefacts"`), else the boss, pet or part name, or `"value"`/`"clue"` for open-ended tasks; `total` sums them. Only drops Dink sent count: a task an admin ticked off shows its `completedBy` with an empty `crew`. Rebuilt from the journal, so it covers the whole game. `sabotaged` is true when the enemy doubled the task: `target` and every `need` are already doubled, while `description` still names the usual counts.
 
 ### `PUT /team/ships/{key}`
 
 ```json
-{ "bow": "A9", "orientation": "h" }
+{ "at": "A9", "rotation": 90 }
 ```
 
-`h` runs right from the bow, `v` runs down. Placing a ship that is already placed moves it. Ships may touch but not overlap, and every cell must be on the board. Setup only.
+`at` is the top-left corner of the ship's footprint, which can be a gap (a plus has no cell there). `rotation` turns the ship's `shape` 0, 90, 180 or 270 degrees clockwise; anything else, or none, is refused. A straight ship at 0 runs right from `at` and at 90 runs down. Placing a ship that is already placed moves it. Ships may touch but not overlap, and every cell must be on the board. Setup only.
 
 ### `DELETE /team/ships/{key}`
 
@@ -257,7 +260,7 @@ One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`
 | `remove_member` | `team`, `name` | Any time. |
 | `add_account` | `team`, `member`, `rsn` | Any time. Mains and alts. An RSN can belong to one member only, across both teams. |
 | `remove_account` | `team`, `rsn` | Any time. |
-| `place_ship` | `team`, `ship`, `bow`, `orientation` | Setup. |
+| `place_ship` | `team`, `ship`, `at`, `rotation` | Setup. |
 | `remove_ship` | `team`, `ship` | Setup. |
 | `start_game` | | Setup, with both teams and both fleets complete. |
 | `end_game` | | Running. Scores the game as if the end time had passed. |

@@ -279,16 +279,16 @@ public final class GameState {
 
 	public static final class PlacedShip {
 		final String key;
-		final Coord bow;
-		final Orientation orientation;
+		final Coord at;
+		final int rotation;
 		final List<Coord> cells;
 		final Set<Coord> hits = new LinkedHashSet<>();
 		Instant sunkAt;
 
-		PlacedShip(String key, Coord bow, Orientation orientation, List<Coord> cells) {
+		PlacedShip(String key, Coord at, int rotation, List<Coord> cells) {
 			this.key = key;
-			this.bow = bow;
-			this.orientation = orientation;
+			this.at = at;
+			this.rotation = rotation;
 			this.cells = List.copyOf(cells);
 		}
 
@@ -296,12 +296,14 @@ public final class GameState {
 			return key;
 		}
 
-		public Coord bow() {
-			return bow;
+		/** The top-left corner of the ship's footprint, as placed. */
+		public Coord at() {
+			return at;
 		}
 
-		public Orientation orientation() {
-			return orientation;
+		/** Degrees clockwise from the ship's shape. */
+		public int rotation() {
+			return rotation;
 		}
 
 		public List<Coord> cells() {

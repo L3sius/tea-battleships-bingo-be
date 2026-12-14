@@ -17,7 +17,6 @@ import com.teaclan.battleships.engine.GameService;
 import com.teaclan.battleships.game.Command;
 import com.teaclan.battleships.game.Coord;
 import com.teaclan.battleships.game.GameState;
-import com.teaclan.battleships.game.Orientation;
 
 /**
  * Team actions, authorised by the code in {@code X-Team-Code}. One code per team: captains use it to place ships
@@ -34,7 +33,8 @@ public class TeamController {
 		this.game = game;
 	}
 
-	public record PlaceShipRequest(Coord bow, Orientation orientation) {
+	/** {@code at} is the top-left corner of the ship's footprint; {@code rotation} 0, 90, 180 or 270. */
+	public record PlaceShipRequest(Coord at, Integer rotation) {
 	}
 
 	public record FireRequest(Coord coord) {
@@ -53,7 +53,9 @@ public class TeamController {
 	public Map<String, Long> placeShip(@RequestHeader(name = CODE, required = false) String code,
 			@PathVariable String ship, @RequestBody PlaceShipRequest req) {
 		int team = teamId(code);
-		return Map.of("seq", game.apply(new Command.PlaceShip(team, ship, req.bow(), req.orientation())));
+		return Map.of("seq", game.apply(new Command.PlaceShip(team, ship, req.at(),
+				// A missing rotation is no rotation the game accepts, so it is refused like a bad one.
+				req.rotation() == null ? -1 : req.rotation())));
 	}
 
 	@DeleteMapping("/ships/{ship}")

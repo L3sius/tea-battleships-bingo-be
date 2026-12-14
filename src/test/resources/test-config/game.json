@@ -19,7 +19,8 @@
     { "key": "submarine_1", "name": "Submarine", "length": 3, "image": "submarine-1.png" },
     { "key": "destroyer_1", "name": "Destroyer", "length": 3, "image": "destroyer-1.png" },
     { "key": "battleship_1", "name": "Battleship", "length": 4, "image": "battleship-1.png" },
-    { "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png" }
+    { "key": "carrier_1", "name": "Carrier", "length": 5, "image": "carrier-1.png" },
+    { "key": "tugboat_1", "name": "Tugboat", "length": 5, "image": null, "shape": ["#..", "#..", "###"] }
   ],
   "ends_at": null
 }

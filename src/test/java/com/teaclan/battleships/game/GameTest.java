@@ -50,8 +50,8 @@ class GameTest {
 
 	private void placeAll() {
 		for (int team = 0; team < 2; team++) {
-			apply(new Command.PlaceShip(team, "boat", Coord.parse("A1"), Orientation.H));
-			apply(new Command.PlaceShip(team, "dinghy", Coord.parse("A2"), Orientation.H));
+			apply(new Command.PlaceShip(team, "boat", Coord.parse("A1"), 0));
+			apply(new Command.PlaceShip(team, "dinghy", Coord.parse("A2"), 0));
 		}
 	}
 
@@ -81,14 +81,14 @@ class GameTest {
 
 	@Test
 	void shipsMustStayOnTheBoardAndNotOverlapButMayTouch() {
-		assertThatThrownBy(() -> apply(new Command.PlaceShip(0, "boat", Coord.parse("F1"), Orientation.H)))
+		assertThatThrownBy(() -> apply(new Command.PlaceShip(0, "boat", Coord.parse("F1"), 0)))
 				.hasMessageContaining("leave the board");
-		apply(new Command.PlaceShip(0, "boat", Coord.parse("A1"), Orientation.H));
-		assertThatThrownBy(() -> apply(new Command.PlaceShip(0, "dinghy", Coord.parse("B1"), Orientation.H)))
+		apply(new Command.PlaceShip(0, "boat", Coord.parse("A1"), 0));
+		assertThatThrownBy(() -> apply(new Command.PlaceShip(0, "dinghy", Coord.parse("B1"), 0)))
 				.hasMessageContaining("overlap");
-		apply(new Command.PlaceShip(0, "dinghy", Coord.parse("C1"), Orientation.H));
+		apply(new Command.PlaceShip(0, "dinghy", Coord.parse("C1"), 0));
 		// Moving a ship onto its own old cells is fine.
-		apply(new Command.PlaceShip(0, "boat", Coord.parse("A1"), Orientation.V));
+		apply(new Command.PlaceShip(0, "boat", Coord.parse("A1"), 90));
 		assertThat(s.team(0).ships().get("boat").cells()).containsExactly(Coord.parse("A1"), Coord.parse("A2"));
 	}
 
@@ -103,11 +103,11 @@ class GameTest {
 
 	@Test
 	void theGameStartsOnlyWithEveryShipPlaced() {
-		apply(new Command.PlaceShip(0, "boat", Coord.parse("A1"), Orientation.H));
+		apply(new Command.PlaceShip(0, "boat", Coord.parse("A1"), 0));
 		assertThatThrownBy(() -> apply(new Command.StartGame())).hasMessageContaining("has not placed");
 		start();
 		assertThat(s.phase()).isEqualTo(Phase.RUNNING);
-		assertThatThrownBy(() -> apply(new Command.PlaceShip(0, "boat", Coord.parse("A3"), Orientation.H)))
+		assertThatThrownBy(() -> apply(new Command.PlaceShip(0, "boat", Coord.parse("A3"), 0)))
 				.as("fleets are fixed once the game runs")
 				.isInstanceOf(Rejected.class);
 	}

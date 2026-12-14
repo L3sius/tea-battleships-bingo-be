@@ -88,7 +88,7 @@ class ApiTest {
 		mvc.perform(admin("""
 				{"type": "start_game"}""")).andExpect(status().isUnprocessableContent())
 				.andExpect(jsonPath("$.error").value("Red has not placed carrier_1"));
-		place(red, "carrier_1", "D7", "h");
+		place(red, "carrier_1", "D7", 0);
 
 		// Nobody sees a fleet that is still afloat.
 		mvc.perform(get("/state")).andExpect(jsonPath("$.teams[1].fleet[0].sunk").value(false))
@@ -107,7 +107,7 @@ class ApiTest {
 		mvc.perform(get("/teams/0/tasks")).andExpect(jsonPath("$.length()").value(all));
 		mvc.perform(get("/team/me").header("X-Team-Code", red)).andExpect(jsonPath("$.tasks.length()").value(all));
 		mvc.perform(put("/team/ships/dingy_1").header("X-Team-Code", red).contentType(MediaType.APPLICATION_JSON)
-				.content("{\"bow\":\"J10\",\"orientation\":\"h\"}")).andExpect(status().isUnprocessableContent());
+				.content("{\"at\":\"J10\",\"rotation\":0}")).andExpect(status().isUnprocessableContent());
 
 		// A Dink drop earns Red a bullet; Dink's multipart format and its token are both checked.
 		String pickaxe = """
@@ -218,13 +218,24 @@ class ApiTest {
 		String[][] fleet = {{"dingy_1", "G1"}, {"dingy_2", "A4"}, {"speedboat_1", "B3"}, {"speedboat_2", "H4"},
 				{"submarine_1", "E2"}, {"destroyer_1", "E3"}, {"battleship_1", "D5"}, {"carrier_1", "D6"}};
 		for (String[] ship : fleet) {
-			place(code, ship[0], ship[1], "h");
+			place(code, ship[0], ship[1], 0);
 		}
+		// The tug is an L: turned a quarter, its long arm runs across the top.
+		place(code, "tugboat_1", "A8", 90);
+		mvc.perform(get("/team/me").header("X-Team-Code", code))
+				.andExpect(jsonPath("$.ships[?(@.key == 'tugboat_1')].cells[*]")
+						.value(org.hamcrest.Matchers.contains("A8", "B8", "C8", "A9", "A10")))
+				.andExpect(jsonPath("$.ships[?(@.key == 'tugboat_1')].rotation").value(org.hamcrest.Matchers.contains(90)));
+		// A rotation that isn't a quarter turn, or none at all, is refused.
+		mvc.perform(put("/team/ships/tugboat_1").header("X-Team-Code", code).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"at\":\"A8\",\"rotation\":45}")).andExpect(status().isUnprocessableContent());
+		mvc.perform(put("/team/ships/tugboat_1").header("X-Team-Code", code).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"at\":\"A8\"}")).andExpect(status().isUnprocessableContent());
 	}
 
-	private void place(String code, String ship, String bow, String orientation) throws Exception {
+	private void place(String code, String ship, String at, int rotation) throws Exception {
 		mvc.perform(put("/team/ships/" + ship).header("X-Team-Code", code).contentType(MediaType.APPLICATION_JSON)
-				.content("{\"bow\":\"" + bow + "\",\"orientation\":\"" + orientation + "\"}"))
+				.content("{\"at\":\"" + at + "\",\"rotation\":" + rotation + "}"))
 				.andExpect(status().isOk());
 	}
 }

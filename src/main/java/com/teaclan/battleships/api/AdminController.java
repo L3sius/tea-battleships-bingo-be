@@ -25,7 +25,6 @@ import com.teaclan.battleships.engine.Store;
 import com.teaclan.battleships.game.Command;
 import com.teaclan.battleships.game.Coord;
 import com.teaclan.battleships.game.GameState;
-import com.teaclan.battleships.game.Orientation;
 
 /** The admin panel, authorised by {@code X-Admin-Code}. */
 @RestController
@@ -88,7 +87,7 @@ public class AdminController {
 		record RemoveAccount(int team, String rsn) implements Action {
 		}
 
-		record PlaceShip(int team, String ship, Coord bow, Orientation orientation) implements Action {
+		record PlaceShip(int team, String ship, Coord at, Integer rotation) implements Action {
 		}
 
 		record RemoveShip(int team, String ship) implements Action {
@@ -138,7 +137,8 @@ public class AdminController {
 			case Action.RemoveMember a -> new Command.RemoveMember(a.team(), a.name());
 			case Action.AddAccount a -> new Command.AddAccount(a.team(), a.member(), a.rsn());
 			case Action.RemoveAccount a -> new Command.RemoveAccount(a.team(), a.rsn());
-			case Action.PlaceShip a -> new Command.PlaceShip(a.team(), a.ship(), a.bow(), a.orientation());
+			case Action.PlaceShip a ->
+				new Command.PlaceShip(a.team(), a.ship(), a.at(), a.rotation() == null ? -1 : a.rotation());
 			case Action.RemoveShip a -> new Command.RemoveShip(a.team(), a.ship());
 			case Action.StartGame a -> new Command.StartGame();
 			case Action.EndGame a -> new Command.EndGame();

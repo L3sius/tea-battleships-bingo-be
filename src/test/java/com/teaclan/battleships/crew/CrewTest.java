@@ -23,7 +23,6 @@ import com.teaclan.battleships.game.Command;
 import com.teaclan.battleships.game.Coord;
 import com.teaclan.battleships.game.Game;
 import com.teaclan.battleships.game.GameState;
-import com.teaclan.battleships.game.Orientation;
 import com.teaclan.battleships.game.Rules;
 import com.teaclan.battleships.game.Shop;
 
@@ -117,8 +116,8 @@ class CrewTest {
 				new Command.AddMember(0, "Alice"), new Command.AddAccount(0, "Alice", "Alice"),
 				new Command.AddAccount(0, "Alice", "Alice Alt"),
 				new Command.AddMember(1, "Bob"), new Command.AddAccount(1, "Bob", "Bob"),
-				new Command.PlaceShip(0, "boat", Coord.parse("A1"), Orientation.H),
-				new Command.PlaceShip(1, "boat", Coord.parse("A1"), Orientation.H),
+				new Command.PlaceShip(0, "boat", Coord.parse("A1"), 0),
+				new Command.PlaceShip(1, "boat", Coord.parse("A1"), 0),
 				new Command.StartGame(),
 				new Command.Observe("Alice Alt", loot("Molanisk", drop("Mole claw", 1, 0))));
 		setup.forEach(c -> Game.handle(s, rules, c, start));
@@ -164,8 +163,8 @@ class CrewTest {
 		List<Command> setup = List.of(
 				new Command.CreateTeam("Red", "red-hash"), new Command.CreateTeam("Blue", "blue-hash"),
 				new Command.AddMember(1, "Bob"), new Command.AddAccount(1, "Bob", "Bob"),
-				new Command.PlaceShip(0, "boat", Coord.parse("A1"), Orientation.H),
-				new Command.PlaceShip(1, "boat", Coord.parse("A1"), Orientation.H),
+				new Command.PlaceShip(0, "boat", Coord.parse("A1"), 0),
+				new Command.PlaceShip(1, "boat", Coord.parse("A1"), 0),
 				new Command.StartGame(),
 				new Command.Buy(0, "whiteout", null, 1, true, "Slayer"));
 		setup.forEach(c -> Game.handle(s, rules, c, NOW));

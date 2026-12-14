@@ -28,7 +28,6 @@ import com.teaclan.battleships.game.GameState.PlacedShip;
 import com.teaclan.battleships.game.GameState.Shot;
 import com.teaclan.battleships.game.GameState.Team;
 import com.teaclan.battleships.game.GameState.TaskProgress;
-import com.teaclan.battleships.game.Orientation;
 import com.teaclan.battleships.game.Rules;
 import com.teaclan.battleships.game.Shop;
 
@@ -115,9 +114,12 @@ public final class Views {
 	public record CompletedTask(String task, String name, String by, Instant at, int bullets, int plundered) {
 	}
 
-	/** Afloat or sunk, nothing in between: {@code cells} appear only once the ship is sunk. */
-	public record PublicShip(String key, String name, int length, String image, boolean sunk, List<Coord> cells,
-			Instant sunkAt) {
+	/**
+	 * Afloat or sunk, nothing in between: {@code cells} and {@code rotation} appear only once the ship is sunk.
+	 * {@code shape} is the footprint at rotation 0, the same for every team.
+	 */
+	public record PublicShip(String key, String name, int length, String image, List<String> shape, boolean sunk,
+			List<Coord> cells, Integer rotation, Instant sunkAt) {
 	}
 
 	public record ShotView(Coord coord, Shot.Result result, String ship, Instant at, long seed) {
@@ -156,8 +158,8 @@ public final class Views {
 		List<PublicShip> fleet = fleet(r, t).stream().map(spec -> {
 			PlacedShip p = placed.get(spec.key());
 			boolean sunk = p != null && p.sunk();
-			return new PublicShip(spec.key(), spec.name(), spec.length(), spec.image(), sunk,
-					sunk ? p.cells() : null, sunk ? p.sunkAt() : null);
+			return new PublicShip(spec.key(), spec.name(), spec.length(), spec.image(), spec.shape(), sunk,
+					sunk ? p.cells() : null, sunk ? p.rotation() : null, sunk ? p.sunkAt() : null);
 		}).toList();
 		List<ShotView> received = s.teams().size() < 2 ? List.of() : shots(s.enemyOf(t).shots(), t.revealedDecoys());
 		boolean running = s.phase() == GameState.Phase.RUNNING;
@@ -195,9 +197,12 @@ public final class Views {
 	public record DecoyView(Coord coord, boolean hit, boolean revealed) {
 	}
 
-	/** A ship of the caller's own fleet. {@code bow}, {@code orientation} and {@code cells} are null until placed. */
-	public record OwnShip(String key, String name, int length, String image, Coord bow, Orientation orientation,
-			List<Coord> cells, List<Coord> hits, boolean sunk) {
+	/**
+	 * A ship of the caller's own fleet. {@code shape} is its footprint at rotation 0 (see {@link Rules.ShipSpec}).
+	 * {@code at}, {@code rotation} and {@code cells} are null until placed.
+	 */
+	public record OwnShip(String key, String name, int length, String image, List<String> shape, Coord at,
+			Integer rotation, List<Coord> cells, List<Coord> hits, boolean sunk) {
 	}
 
 	/**
@@ -248,10 +253,10 @@ public final class Views {
 		return fleet(r, t).stream().map(spec -> {
 			PlacedShip p = placed.get(spec.key());
 			return p == null
-					? new OwnShip(spec.key(), spec.name(), spec.length(), spec.image(), null, null, null, List.of(),
-							false)
-					: new OwnShip(spec.key(), spec.name(), spec.length(), spec.image(), p.bow(), p.orientation(),
-							p.cells(), p.cells().stream().filter(p.hits()::contains).toList(), p.sunk());
+					? new OwnShip(spec.key(), spec.name(), spec.length(), spec.image(), spec.shape(), null, null, null,
+							List.of(), false)
+					: new OwnShip(spec.key(), spec.name(), spec.length(), spec.image(), spec.shape(), p.at(),
+							p.rotation(), p.cells(), p.cells().stream().filter(p.hits()::contains).toList(), p.sunk());
 		}).toList();
 	}
 

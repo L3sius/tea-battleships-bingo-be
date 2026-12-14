@@ -1,5 +1,7 @@
 package com.teaclan.battleships.game;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
@@ -55,8 +57,24 @@ public sealed interface Command {
 	record RemoveAccount(int team, String rsn) implements Command {
 	}
 
-	/** Placing a ship that is already placed moves it. */
-	record PlaceShip(int team, String ship, Coord bow, Orientation orientation) implements Command {
+	/**
+	 * Placing a ship that is already placed moves it. {@code at} is the top-left corner of its footprint and
+	 * {@code rotation} the degrees it turns clockwise from its shape: 0, 90, 180 or 270.
+	 */
+	record PlaceShip(int team, String ship, Coord at, int rotation) implements Command {
+		/**
+		 * Also reads entries journaled before ships had shapes, which named the {@code bow} and an {@code orientation}
+		 * of {@code h} or {@code v}. A straight ship's bow is its top-left corner, and running down is a quarter turn.
+		 */
+		@JsonCreator
+		static PlaceShip read(@JsonProperty("team") int team, @JsonProperty("ship") String ship,
+				@JsonProperty("at") Coord at, @JsonProperty("rotation") Integer rotation, @JsonProperty("bow") Coord bow,
+				@JsonProperty("orientation") String orientation) {
+			if (at == null && bow != null) {
+				return new PlaceShip(team, ship, bow, "v".equals(orientation) ? 90 : 0);
+			}
+			return new PlaceShip(team, ship, at, rotation == null ? 0 : rotation);
+		}
 	}
 
 	record RemoveShip(int team, String ship) implements Command {

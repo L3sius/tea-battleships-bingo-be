@@ -25,8 +25,85 @@ public record Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> ta
 		this(board, fleet, tasks, endsAt, Shop.NONE);
 	}
 
-	/** One ship every team places. {@code key} is unique; {@code name} and {@code image} may repeat. */
-	public record ShipSpec(String key, String name, int length, String image) {
+	/**
+	 * One ship every team places. {@code key} is unique; {@code name} and {@code image} may repeat. {@code length} is
+	 * how many cells it covers. {@code shape} draws its footprint at rotation 0, a row per string with {@code #} for a
+	 * cell and {@code .} for a gap (a plus is {@code .#.}, {@code ###}, {@code .#.}); left out, the ship is a straight
+	 * line of {@code length} lying across. Its image shows the ship in that pose.
+	 */
+	public record ShipSpec(String key, String name, int length, String image, List<String> shape) {
+		public static final List<Integer> ROTATIONS = List.of(0, 90, 180, 270);
+
+		public ShipSpec {
+			if (shape == null || shape.isEmpty()) {
+				shape = List.of("#".repeat(Math.max(length, 0)));
+			} else {
+				shape = List.copyOf(shape);
+			}
+		}
+
+		/** A straight ship. */
+		public ShipSpec(String key, String name, int length, String image) {
+			this(key, name, length, image, null);
+		}
+
+		/**
+		 * The cells the ship covers with the top-left corner of its footprint at {@code at}, turned {@code rotation}
+		 * degrees clockwise from its shape, in reading order. A corner can be a gap (a plus has none of its own).
+		 */
+		public List<Coord> cells(Coord at, int rotation) {
+			List<String> grid = shape;
+			for (int turns = Math.floorMod(rotation / 90, 4); turns > 0; turns--) {
+				grid = turned(grid);
+			}
+			List<Coord> out = new ArrayList<>();
+			for (int r = 0; r < grid.size(); r++) {
+				for (int c = 0; c < grid.get(r).length(); c++) {
+					if (grid.get(r).charAt(c) == '#') {
+						out.add(new Coord(at.col() + c, at.row() + r));
+					}
+				}
+			}
+			return out;
+		}
+
+		/** A quarter turn clockwise: the bottom row becomes the first column. */
+		private static List<String> turned(List<String> grid) {
+			int rows = grid.size();
+			List<String> out = new ArrayList<>();
+			for (int c = 0; c < grid.getFirst().length(); c++) {
+				StringBuilder row = new StringBuilder();
+				for (int r = rows - 1; r >= 0; r--) {
+					row.append(grid.get(r).charAt(c));
+				}
+				out.add(row.toString());
+			}
+			return out;
+		}
+
+		List<String> problems() {
+			List<String> out = new ArrayList<>();
+			int width = shape.getFirst().length();
+			if (width == 0 || shape.stream().anyMatch(r -> r.length() != width || !r.matches("[#.]+"))) {
+				out.add("ship " + key + " needs a shape of equal rows of # and .");
+				return out;
+			}
+			if (width > Coord.MAX_SIDE || shape.size() > Coord.MAX_SIDE) {
+				out.add("ship " + key + " is too big");
+			}
+			long cells = shape.stream().mapToLong(r -> r.chars().filter(ch -> ch == '#').count()).sum();
+			if (cells != length) {
+				out.add("ship " + key + " has length " + length + " but its shape covers " + cells + " cells");
+			}
+			// The footprint's corner is where the ship is placed, so a blank edge row or column would shift it.
+			boolean blankEdge = !shape.getFirst().contains("#") || !shape.getLast().contains("#")
+					|| shape.stream().noneMatch(r -> r.charAt(0) == '#')
+					|| shape.stream().noneMatch(r -> r.charAt(width - 1) == '#');
+			if (blankEdge) {
+				out.add("ship " + key + " has a blank edge in its shape");
+			}
+			return out;
+		}
 	}
 
 	/** The one-cell boat Port Sarim's lifeboat launches. Not in any fleet config, so its key is reserved. */
@@ -46,8 +123,10 @@ public record Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> ta
 			} else if (!keys.add(s.key())) {
 				problems.add("duplicate ship key " + s.key());
 			}
-			if (s.length() < 1 || s.length() > Coord.MAX_SIDE) {
+			if (s.length() < 1) {
 				problems.add("ship " + s.key() + " has a bad length");
+			} else {
+				problems.addAll(s.problems());
 			}
 		}
 		if (fleet.isEmpty()) {

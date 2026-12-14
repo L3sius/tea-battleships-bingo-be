@@ -18,7 +18,6 @@ import com.teaclan.battleships.engine.GameService;
 import com.teaclan.battleships.engine.Journal;
 import com.teaclan.battleships.game.Command;
 import com.teaclan.battleships.game.Coord;
-import com.teaclan.battleships.game.Orientation;
 import com.teaclan.battleships.game.Rejected;
 
 /**
@@ -59,12 +58,12 @@ public class DevSeed implements ApplicationRunner {
 			return;
 		}
 
-		fleet(start, 0, "dingy_1 A1 h", "dingy_2 J10 h", "speedboat_1 C3 h", "speedboat_2 H1 v", "speedboat_3 F1 h",
-				"submarine_1 A6 v", "submarine_2 D7 h", "destroyer_1 E5 h", "destroyer_2 H4 v", "battleship_1 J3 v",
-				"carrier_1 C9 h");
-		fleet(start, 1, "dingy_1 E1 h", "dingy_2 B10 h", "speedboat_1 A3 v", "speedboat_2 G7 h", "speedboat_3 G10 h",
-				"submarine_1 C5 h", "submarine_2 A7 v", "destroyer_1 I1 v", "destroyer_2 F4 h", "battleship_1 D2 h",
-				"carrier_1 J4 v");
+		fleet(start, 0, "dingy_1 A1 0", "dingy_2 J10 0", "speedboat_1 C3 0", "speedboat_2 H1 90", "submarine_1 A6 90",
+				"destroyer_1 E5 0", "battleship_1 J3 90", "carrier_1 C9 0", "icebreaker_1 C6 0", "barge_1 F1 0",
+				"catamaran_1 G7 0", "tugboat_1 A2 0");
+		fleet(start, 1, "dingy_1 E1 0", "dingy_2 B10 0", "speedboat_1 A3 90", "speedboat_2 G7 0", "submarine_1 C5 0",
+				"destroyer_1 I1 90", "battleship_1 D2 0", "carrier_1 J4 90", "icebreaker_1 A6 0", "barge_1 E8 0",
+				"catamaran_1 G9 180", "tugboat_1 F3 90");
 		at(start.plusSeconds(60), new Command.StartGame());
 
 		List<Step> steps = new ArrayList<>(List.of(
@@ -122,12 +121,11 @@ public class DevSeed implements ApplicationRunner {
 		}
 	}
 
-	/** Each ship is "key cell orientation", such as "dingy_1 A1 h". */
+	/** Each ship is "key corner rotation", such as "dingy_1 A1 0". */
 	private void fleet(Instant when, int team, String... ships) {
 		for (String ship : ships) {
 			String[] parts = ship.split(" ");
-			Orientation o = parts[2].equals("h") ? Orientation.H : Orientation.V;
-			at(when, new Command.PlaceShip(team, parts[0], Coord.parse(parts[1]), o));
+			at(when, new Command.PlaceShip(team, parts[0], Coord.parse(parts[1]), Integer.parseInt(parts[2])));
 		}
 	}
 

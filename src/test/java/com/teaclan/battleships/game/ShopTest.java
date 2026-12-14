@@ -56,8 +56,8 @@ class ShopTest {
 		apply(new Command.CreateTeam("Red", "red-hash"));
 		apply(new Command.CreateTeam("Blue", "blue-hash"));
 		for (int team = 0; team < 2; team++) {
-			apply(new Command.PlaceShip(team, "boat", Coord.parse("A1"), Orientation.H));
-			apply(new Command.PlaceShip(team, "dinghy", Coord.parse("A2"), Orientation.H));
+			apply(new Command.PlaceShip(team, "boat", Coord.parse("A1"), 0));
+			apply(new Command.PlaceShip(team, "dinghy", Coord.parse("A2"), 0));
 		}
 		apply(new Command.AddMember(1, "Bob"));
 		apply(new Command.AddAccount(1, "Bob", "Bob"));

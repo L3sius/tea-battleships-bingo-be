@@ -164,16 +164,17 @@ public final class Game {
 		if (spec == null) {
 			throw new Rejected("unknown ship " + c.ship());
 		}
-		if (c.bow() == null || c.orientation() == null) {
-			throw new Rejected("a ship needs a bow coordinate and an orientation");
+		if (c.at() == null) {
+			throw new Rejected("a ship needs a cell to go at");
 		}
-		List<Coord> cells = new ArrayList<>();
-		for (int i = 0; i < spec.length(); i++) {
-			Coord cell = c.bow().step(c.orientation(), i);
+		if (!Rules.ShipSpec.ROTATIONS.contains(c.rotation())) {
+			throw new Rejected("a ship turns by 0, 90, 180 or 270 degrees");
+		}
+		List<Coord> cells = spec.cells(c.at(), c.rotation());
+		for (Coord cell : cells) {
 			if (!rules.board().contains(cell)) {
 				throw new Rejected(spec.name() + " would leave the board at " + cell);
 			}
-			cells.add(cell);
 		}
 		// Ships may touch, but not overlap. The ship being moved does not block itself.
 		for (PlacedShip other : t.ships.values()) {
@@ -181,7 +182,7 @@ public final class Game {
 				throw new Rejected(spec.name() + " would overlap " + rules.ship(other.key).name());
 			}
 		}
-		t.ships.put(spec.key(), new PlacedShip(spec.key(), c.bow(), c.orientation(), cells));
+		t.ships.put(spec.key(), new PlacedShip(spec.key(), c.at(), c.rotation(), cells));
 		events.add(new Event.TeamUpdated(t.id));
 	}
 
@@ -600,7 +601,7 @@ public final class Game {
 		Coord at = pick.get(rng.nextInt(pick.size()));
 		owner.lifeboats--;
 		owner.ships.put(Rules.LIFEBOAT.key(),
-				new PlacedShip(Rules.LIFEBOAT.key(), at, Orientation.H, List.of(at)));
+				new PlacedShip(Rules.LIFEBOAT.key(), at, 0, List.of(at)));
 		log(new Entry("lifeboat", owner.id, now, Shop.Item.LIFEBOAT, null, null, null, null, null, wreck.key, null,
 				seed));
 		events.add(new Event.TeamUpdated(owner.id));
