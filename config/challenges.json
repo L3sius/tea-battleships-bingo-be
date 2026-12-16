@@ -4,8 +4,8 @@
       "id": "unsired",
       "name": "Sire's spawn",
       "category": "Slayer",
-      "description": "Get 4 Unsired",
-      "est_hours": 32.0,
+      "description": "Get 5 Unsired",
+      "est_hours": 40.0,
       "tags": [
         "loot",
         "tier-9"
@@ -25,7 +25,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 4
+        "n": 5
       }
     },
     {
@@ -68,8 +68,8 @@
       "id": "sunfire-armour",
       "name": "Sunfire fanatic",
       "category": "Bosses",
-      "description": "Get 2 Sunfire fanatic armour pieces",
-      "est_hours": 20.0,
+      "description": "Get 3 Sunfire fanatic armour pieces",
+      "est_hours": 30.0,
       "tags": [
         "loot",
         "tier-9"
@@ -97,7 +97,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
@@ -330,8 +330,8 @@
       "id": "hallowfell",
       "name": "Fallen angel",
       "category": "Bosses",
-      "description": "Get 2 Hallowfell and 7,500 Granite dust from the Mad Angel",
-      "est_hours": 12.0,
+      "description": "Get 3 Hallowfell and 15,000 Granite dust from the Mad Angel",
+      "est_hours": 20.0,
       "tags": [
         "loot",
         "tier-6"
@@ -342,7 +342,7 @@
         "parts": [
           {
             "name": "Hallowfell",
-            "n": 2,
+            "n": 3,
             "icon": "https://oldschool.runescape.wiki/images/Hallowfell.png",
             "criterion": {
               "kind": "loot",
@@ -361,7 +361,7 @@
           },
           {
             "name": "Granite dust",
-            "n": 7500,
+            "n": 15000,
             "icon": "https://oldschool.runescape.wiki/images/Granite_dust.png",
             "criterion": {
               "kind": "loot",
@@ -444,8 +444,8 @@
       "id": "demonic-gorilla-uniques",
       "name": "Monkey madness",
       "category": "Slayer",
-      "description": "Get 5 Demonic gorilla uniques",
-      "est_hours": 10.0,
+      "description": "Get 7 Demonic gorilla uniques",
+      "est_hours": 14.0,
       "tags": [
         "loot",
         "tier-5"
@@ -485,7 +485,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 5
+        "n": 7
       }
     },
     {
@@ -524,8 +524,8 @@
       "id": "dagannoth-rings",
       "name": "Kings' ransom",
       "category": "Bosses",
-      "description": "Get 10 Dagannoth King rings",
-      "est_hours": 12.0,
+      "description": "Get 20 Dagannoth King rings",
+      "est_hours": 24.0,
       "tags": [
         "loot",
         "tier-7"
@@ -557,7 +557,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 10
+        "n": 20
       }
     },
     {
@@ -694,8 +694,8 @@
       "id": "hueycoatl-unique",
       "name": "Feathered serpent",
       "category": "Bosses",
-      "description": "Get 5 Hueycoatl uniques",
-      "est_hours": 4.0,
+      "description": "Get 10 Hueycoatl uniques",
+      "est_hours": 8.0,
       "tags": [
         "loot",
         "tier-2"
@@ -726,43 +726,64 @@
       },
       "goal": {
         "kind": "total",
-        "n": 5
+        "n": 10
       }
     },
     {
       "id": "gauntlet-seeds",
       "name": "Song of the elves",
       "category": "Bosses",
-      "description": "Get 4 Gauntlet seeds",
-      "est_hours": 13.0,
+      "description": "Get 8 Gauntlet seeds or Youngllef",
+      "est_hours": 24.0,
       "tags": [
         "loot",
         "tier-7"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Crystal_armour_seed.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Crystal armour seed",
-              "sources": "any"
-            },
-            {
-              "name": "Crystal weapon seed",
-              "sources": "any"
-            },
-            {
-              "name": "Enhanced crystal weapon seed",
-              "sources": "any"
+        "kind": "any",
+        "parts": [
+          {
+            "name": "Gauntlet seeds",
+            "n": 8,
+            "icon": "https://oldschool.runescape.wiki/images/Crystal_armour_seed.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Crystal armour seed",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Crystal weapon seed",
+                    "sources": "any"
+                  },
+                  {
+                    "name": "Enhanced crystal weapon seed",
+                    "sources": "any"
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Youngllef",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Youngllef.png",
+            "criterion": {
+              "kind": "pet",
+              "pets": [
+                "Youngllef"
+              ]
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
-        "n": 4
+        "kind": "each",
+        "n": 1
       }
     },
     {
@@ -969,7 +990,7 @@
       "id": "nightmare-unique",
       "name": "Sweet dreams",
       "category": "Bosses",
-      "description": "Get 2 Nightmare uniques",
+      "description": "Get 2 uniques from the Nightmare or Phosani's Nightmare",
       "est_hours": 20.0,
       "tags": [
         "loot",
@@ -1028,8 +1049,8 @@
       "id": "mole-claws",
       "name": "Whack-a-mole",
       "category": "Bosses",
-      "description": "Get 777 Mole claws. Not every claw weighs the same",
-      "est_hours": 8.0,
+      "description": "Get 1,000 Mole claws. Not every claw weighs the same",
+      "est_hours": 10.0,
       "tags": [
         "loot",
         "tier-4"
@@ -1052,7 +1073,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 777
+        "n": 1000
       }
     },
     {
@@ -1352,8 +1373,8 @@
       "id": "slayer-uniques",
       "name": "Slayer's spoils",
       "category": "Slayer",
-      "description": "Get 5 Slayer uniques",
-      "est_hours": 17.0,
+      "description": "Get 10 Slayer uniques",
+      "est_hours": 34.0,
       "tags": [
         "loot",
         "tier-8"
@@ -1462,7 +1483,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 5
+        "n": 10
       }
     },
     {
@@ -1497,8 +1518,8 @@
       "id": "awakener-s-orbs",
       "name": "Rude awakening",
       "category": "Bosses",
-      "description": "Get 10 Awakener's orbs",
-      "est_hours": 14.0,
+      "description": "Get 20 Awakener's orbs",
+      "est_hours": 28.0,
       "tags": [
         "loot",
         "tier-7"
@@ -1518,15 +1539,15 @@
       },
       "goal": {
         "kind": "total",
-        "n": 10
+        "n": 20
       }
     },
     {
       "id": "any-quartz",
       "name": "Quartz rush",
       "category": "Bosses",
-      "description": "Get 2 Quartz",
-      "est_hours": 11.0,
+      "description": "Get an Ice, Smoke, Shadow and Blood quartz, each from its own Desert Treasure II boss",
+      "est_hours": 26.0,
       "tags": [
         "loot",
         "tier-6"
@@ -1539,26 +1560,34 @@
           "items": [
             {
               "name": "Ice quartz",
-              "sources": "any"
+              "sources": [
+                "Duke Sucellus"
+              ]
             },
             {
               "name": "Smoke quartz",
-              "sources": "any"
+              "sources": [
+                "The Leviathan"
+              ]
             },
             {
               "name": "Shadow quartz",
-              "sources": "any"
+              "sources": [
+                "The Whisperer"
+              ]
             },
             {
               "name": "Blood quartz",
-              "sources": "any"
+              "sources": [
+                "Vardorvis"
+              ]
             }
           ]
         }
       },
       "goal": {
-        "kind": "total",
-        "n": 2
+        "kind": "each",
+        "n": 1
       }
     },
     {
@@ -2551,8 +2580,8 @@
       "id": "kraken-unique",
       "name": "Release the Kraken",
       "category": "Slayer",
-      "description": "Get 2 Kraken uniques",
-      "est_hours": 15.0,
+      "description": "Get 4 Kraken uniques",
+      "est_hours": 30.0,
       "tags": [
         "loot",
         "tier-8"
@@ -2589,15 +2618,15 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 4
       }
     },
     {
       "id": "maggot-king-unique",
       "name": "Lord of the flies",
       "category": "Bosses",
-      "description": "Get a Maggot King unique",
-      "est_hours": 8.0,
+      "description": "Get 2 Maggot King uniques",
+      "est_hours": 16.0,
       "tags": [
         "loot",
         "tier-4"
@@ -2624,7 +2653,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 2
       }
     },
     {
@@ -3022,8 +3051,8 @@
       "id": "shellbane-gryphon-uniques",
       "name": "Shell shock",
       "category": "Slayer",
-      "description": "Get 2 Shellbane gryphon uniques",
-      "est_hours": 6.0,
+      "description": "Get 4 Shellbane gryphon uniques",
+      "est_hours": 12.0,
       "tags": [
         "loot",
         "tier-3"
@@ -3050,7 +3079,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 4
       }
     },
     {
