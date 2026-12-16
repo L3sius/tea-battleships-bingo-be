@@ -389,8 +389,8 @@
       "id": "toa-unique",
       "name": "Sands of Amascut",
       "category": "Raids",
-      "description": "Get 2 Tombs of Amascut uniques",
-      "est_hours": 24.0,
+      "description": "Get 3 Tombs of Amascut uniques",
+      "est_hours": 36.0,
       "tags": [
         "loot",
         "tier-9"
@@ -437,7 +437,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
@@ -564,8 +564,8 @@
       "id": "tob-unique",
       "name": "Blood money",
       "category": "Raids",
-      "description": "Get 2 Theatre of Blood uniques",
-      "est_hours": 20.0,
+      "description": "Get 3 Theatre of Blood uniques",
+      "est_hours": 30.0,
       "tags": [
         "loot",
         "tier-9"
@@ -612,15 +612,15 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
       "id": "cox-unique",
       "name": "Chambers of secrets",
       "category": "Raids",
-      "description": "Get 2 Chambers of Xeric uniques",
-      "est_hours": 20.0,
+      "description": "Get 3 Chambers of Xeric uniques",
+      "est_hours": 30.0,
       "tags": [
         "loot",
         "tier-9"
@@ -687,7 +687,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
@@ -1059,8 +1059,8 @@
       "id": "moons-of-peril-uniques",
       "name": "Once in a blue moon",
       "category": "Bosses",
-      "description": "Get 10 Moons of Peril uniques",
-      "est_hours": 20.0,
+      "description": "Get 12 Moons of Peril uniques",
+      "est_hours": 24.0,
       "tags": [
         "loot",
         "tier-9"
@@ -1124,15 +1124,15 @@
       },
       "goal": {
         "kind": "total",
-        "n": 10
+        "n": 12
       }
     },
     {
       "id": "dragon-limbs-lump-or-metal-slice",
       "name": "Dragon forge",
       "category": "Misc",
-      "description": "Get Dragon limbs, a Dragon metal lump or a Dragon metal slice, or kill 400 Adamant or Rune dragons",
-      "est_hours": 16.0,
+      "description": "Get Dragon limbs, a Dragon metal lump or a Dragon metal slice, or kill 1,000 Adamant or Rune dragons",
+      "est_hours": 28.0,
       "tags": [
         "loot",
         "tier-7"
@@ -1168,7 +1168,7 @@
           },
           {
             "name": "Adamant or rune dragon kills",
-            "n": 400,
+            "n": 1000,
             "icon": "https://oldschool.runescape.wiki/images/Dragon_metal_slice.png",
             "criterion": {
               "kind": "loot",
@@ -1469,8 +1469,8 @@
       "id": "kbd-heads",
       "name": "Off with their heads",
       "category": "Bosses",
-      "description": "Get 2 KBD heads",
-      "est_hours": 8.0,
+      "description": "Get 3 KBD heads",
+      "est_hours": 12.0,
       "tags": [
         "loot",
         "tier-4"
@@ -1490,7 +1490,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
@@ -1708,8 +1708,8 @@
       "id": "noxious-halberd-piece",
       "name": "Noxious fumes",
       "category": "Slayer",
-      "description": "Get a Noxious halberd piece",
-      "est_hours": 6.0,
+      "description": "Get 3 Noxious halberd pieces",
+      "est_hours": 18.0,
       "tags": [
         "loot",
         "tier-3"
@@ -1737,15 +1737,15 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 3
       }
     },
     {
       "id": "barrows-uniques",
       "name": "Grave robber",
       "category": "Bosses",
-      "description": "Get 10 Barrows uniques",
-      "est_hours": 8.0,
+      "description": "Get 12 Barrows uniques",
+      "est_hours": 10.0,
       "tags": [
         "loot",
         "tier-4"
@@ -1857,7 +1857,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 10
+        "n": 12
       }
     },
     {
@@ -2108,8 +2108,8 @@
       "id": "cerberus-crystal",
       "name": "Hellhound's hoard",
       "category": "Slayer",
-      "description": "Get a Cerberus crystal",
-      "est_hours": 10.0,
+      "description": "Get 3 Cerberus crystals",
+      "est_hours": 30.0,
       "tags": [
         "loot",
         "tier-5"
@@ -2137,7 +2137,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 1
+        "n": 3
       }
     },
     {
@@ -2220,8 +2220,8 @@
       "id": "zilyana-unique",
       "name": "Saradomin's grace",
       "category": "Bosses",
-      "description": "Get 2 Commander Zilyana uniques",
-      "est_hours": 6.0,
+      "description": "Get 3 Commander Zilyana uniques",
+      "est_hours": 9.0,
       "tags": [
         "loot",
         "tier-3"
@@ -2256,15 +2256,15 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
       "id": "graardor-unique",
       "name": "For Bandos!",
       "category": "Bosses",
-      "description": "Get 2 General Graardor uniques",
-      "est_hours": 10.0,
+      "description": "Get 3 General Graardor uniques",
+      "est_hours": 15.0,
       "tags": [
         "loot",
         "tier-5"
@@ -2299,15 +2299,15 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
       "id": "kree-arra-unique",
       "name": "Wings of Armadyl",
       "category": "Bosses",
-      "description": "Get 2 Kree'arra uniques",
-      "est_hours": 10.0,
+      "description": "Get 3 Kree'arra uniques",
+      "est_hours": 15.0,
       "tags": [
         "loot",
         "tier-5"
@@ -2342,15 +2342,15 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
       "id": "k-ril-unique",
       "name": "Zamorak's wrath",
       "category": "Bosses",
-      "description": "Get 2 K'ril Tsutsaroth uniques",
-      "est_hours": 6.0,
+      "description": "Get 3 K'ril Tsutsaroth uniques",
+      "est_hours": 9.0,
       "tags": [
         "loot",
         "tier-3"
@@ -2385,7 +2385,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
@@ -2819,8 +2819,8 @@
       "secret": true,
       "name": "Fire in the cold",
       "category": "Skilling",
-      "description": "Get 7 Wintertodt uniques",
-      "est_hours": 9.0,
+      "description": "Get 10 Wintertodt uniques",
+      "est_hours": 13.0,
       "tags": [
         "loot",
         "tier-5"
@@ -2873,7 +2873,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 7
+        "n": 10
       }
     },
     {
@@ -2881,8 +2881,8 @@
       "secret": true,
       "name": "Eye of the storm",
       "category": "Skilling",
-      "description": "Get 7 Tempoross uniques. A duplicate's 25 Soaked pages count as one",
-      "est_hours": 9.0,
+      "description": "Get 10 Tempoross uniques. A duplicate's 25 Soaked pages count as one",
+      "est_hours": 13.0,
       "tags": [
         "loot",
         "tier-5"
@@ -2946,7 +2946,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 7
+        "n": 10
       }
     },
     {
@@ -3092,28 +3092,49 @@
       "id": "scurrius-spines",
       "name": "Rat race",
       "category": "Bosses",
-      "description": "Get 10 Scurrius' spines",
-      "est_hours": 12.0,
+      "description": "Get 20 Scurrius' spines or Scurry",
+      "est_hours": 22.0,
       "tags": [
         "loot",
         "tier-6"
       ],
       "icon": "https://oldschool.runescape.wiki/images/Scurrius%27_spine.png",
       "criterion": {
-        "kind": "loot",
-        "filter": {
-          "by": "items",
-          "items": [
-            {
-              "name": "Scurrius' spine",
-              "sources": "any"
+        "kind": "any",
+        "parts": [
+          {
+            "name": "Scurrius' spines",
+            "n": 20,
+            "icon": "https://oldschool.runescape.wiki/images/Scurrius%27_spine.png",
+            "criterion": {
+              "kind": "loot",
+              "filter": {
+                "by": "items",
+                "items": [
+                  {
+                    "name": "Scurrius' spine",
+                    "sources": "any"
+                  }
+                ]
+              }
             }
-          ]
-        }
+          },
+          {
+            "name": "Scurry",
+            "n": 1,
+            "icon": "https://oldschool.runescape.wiki/images/Scurry.png",
+            "criterion": {
+              "kind": "pet",
+              "pets": [
+                "Scurry"
+              ]
+            }
+          }
+        ]
       },
       "goal": {
-        "kind": "total",
-        "n": 10
+        "kind": "each",
+        "n": 1
       }
     },
     {
@@ -3361,8 +3382,8 @@
       "secret": true,
       "name": "Through the rift",
       "category": "Skilling",
-      "description": "Get 5 Guardians of the Rift uniques",
-      "est_hours": 8.0,
+      "description": "Get 10 Guardians of the Rift uniques",
+      "est_hours": 16.0,
       "tags": [
         "loot",
         "tier-4"
@@ -3417,7 +3438,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 5
+        "n": 10
       }
     },
     {
@@ -3638,8 +3659,8 @@
       "id": "brimstone-keys",
       "name": "Fire and brimstone",
       "category": "Slayer",
-      "description": "Get 50 Brimstone keys",
-      "est_hours": 6.0,
+      "description": "Get 100 Brimstone keys",
+      "est_hours": 12.0,
       "tags": [
         "loot",
         "tier-3"
@@ -3659,15 +3680,15 @@
       },
       "goal": {
         "kind": "total",
-        "n": 50
+        "n": 100
       }
     },
     {
       "id": "larran-s-keys",
       "name": "Key to the wild",
       "category": "Wilderness",
-      "description": "Get 50 Larran's keys",
-      "est_hours": 6.0,
+      "description": "Get 100 Larran's keys",
+      "est_hours": 12.0,
       "tags": [
         "loot",
         "tier-3"
@@ -3687,7 +3708,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 50
+        "n": 100
       }
     },
     {
@@ -4414,8 +4435,8 @@
       "id": "tfa-unique",
       "name": "Lost library",
       "category": "Raids",
-      "description": "Get 2 Fractured Archive uniques",
-      "est_hours": 24.0,
+      "description": "Get 3 Fractured Archive uniques",
+      "est_hours": 36.0,
       "tags": [
         "loot",
         "tier-9"
@@ -4454,7 +4475,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 2
+        "n": 3
       }
     },
     {
@@ -4632,8 +4653,8 @@
       "id": "forthos-dungeon",
       "name": "Dungeon crawler",
       "category": "Misc",
-      "description": "Kill 100 of each Forthos Dungeon monster",
-      "est_hours": 5.0,
+      "description": "Kill 200 of each Forthos Dungeon monster and Sarachnis 200 times",
+      "est_hours": 16.0,
       "tags": [
         "loot",
         "tier-3"
@@ -4644,7 +4665,7 @@
         "parts": [
           {
             "name": "Undead Druid kills",
-            "n": 100,
+            "n": 200,
             "icon": "https://oldschool.runescape.wiki/images/Undead_Druid.png",
             "criterion": {
               "kind": "loot",
@@ -4660,7 +4681,7 @@
           },
           {
             "name": "Temple Spider kills",
-            "n": 100,
+            "n": 200,
             "icon": "https://oldschool.runescape.wiki/images/Temple_Spider.png",
             "criterion": {
               "kind": "loot",
@@ -4676,7 +4697,7 @@
           },
           {
             "name": "Red dragon kills",
-            "n": 100,
+            "n": 200,
             "icon": "https://oldschool.runescape.wiki/images/Red_dragon.png",
             "criterion": {
               "kind": "loot",
@@ -4692,7 +4713,7 @@
           },
           {
             "name": "Baby red dragon kills",
-            "n": 100,
+            "n": 200,
             "icon": "https://oldschool.runescape.wiki/images/Baby_red_dragon_%281%29.png",
             "criterion": {
               "kind": "loot",
@@ -4704,6 +4725,17 @@
                   "Baby red dragon"
                 ]
               }
+            }
+          },
+          {
+            "name": "Sarachnis kills",
+            "n": 200,
+            "icon": "https://oldschool.runescape.wiki/images/Sraracha.png",
+            "criterion": {
+              "kind": "kill_count",
+              "bosses": [
+                "Sarachnis"
+              ]
             }
           }
         ]
@@ -4897,10 +4929,10 @@
     {
       "id": "fremennik-salvage-helms",
       "secret": true,
-      "name": "Helms of the north",
+      "name": "Viking warrior",
       "category": "Skilling",
-      "description": "Get all 5 Fremennik helms from Fremennik salvage",
-      "est_hours": 6.0,
+      "description": "Get all 5 Fremennik helms from Fremennik salvage, and the Mithril, Adamant and Rune longswords and Adamant 2h sword from Martial salvage",
+      "est_hours": 9.0,
       "tags": [
         "loot",
         "tier-3"
@@ -4939,6 +4971,30 @@
               "name": "Fremennik helm",
               "sources": [
                 "Fremennik salvage"
+              ]
+            },
+            {
+              "name": "Mithril longsword",
+              "sources": [
+                "Martial salvage"
+              ]
+            },
+            {
+              "name": "Adamant longsword",
+              "sources": [
+                "Martial salvage"
+              ]
+            },
+            {
+              "name": "Adamant 2h sword",
+              "sources": [
+                "Martial salvage"
+              ]
+            },
+            {
+              "name": "Rune longsword",
+              "sources": [
+                "Martial salvage"
               ]
             }
           ]
@@ -5087,8 +5143,8 @@
       "secret": true,
       "name": "Hunter's haul",
       "category": "Skilling",
-      "description": "Open 200 Hunters' loot sacks",
-      "est_hours": 12.0,
+      "description": "Open 400 Hunters' loot sacks",
+      "est_hours": 24.0,
       "tags": [
         "loot",
         "tier-6"
@@ -5112,7 +5168,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 200
+        "n": 400
       }
     },
     {
@@ -5120,8 +5176,8 @@
       "secret": true,
       "name": "Spirits of the vale",
       "category": "Skilling",
-      "description": "Get 10 Vale Totems uniques",
-      "est_hours": 33.0,
+      "description": "Get 15 Vale Totems uniques",
+      "est_hours": 50.0,
       "tags": [
         "loot",
         "tier-9"
@@ -5155,7 +5211,7 @@
       },
       "goal": {
         "kind": "total",
-        "n": 10
+        "n": 15
       }
     },
     {
@@ -5221,8 +5277,8 @@
       "secret": true,
       "name": "Sticky fingers",
       "category": "Skilling",
-      "description": "Pickpocket 10,000 Wealthy citizens and open 50 easy caskets",
-      "est_hours": 22.0,
+      "description": "Pickpocket 20,000 Wealthy citizens and open 100 easy caskets",
+      "est_hours": 44.0,
       "tags": [
         "loot",
         "tier-9"
@@ -5233,7 +5289,7 @@
         "parts": [
           {
             "name": "Wealthy Citizens pickpocketed",
-            "n": 10000,
+            "n": 20000,
             "icon": "https://oldschool.runescape.wiki/images/Coin_pouch_%28man_%26_woman%29.png",
             "criterion": {
               "kind": "loot",
@@ -5249,7 +5305,7 @@
           },
           {
             "name": "Easy caskets",
-            "n": 50,
+            "n": 100,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28easy%29.png",
             "criterion": {
               "kind": "clue",
@@ -5307,8 +5363,8 @@
       "secret": true,
       "name": "Green thumb",
       "category": "Skilling",
-      "description": "Get 3 Magic seeds from seed packs and kill Hespori 5 times",
-      "est_hours": 11.0,
+      "description": "Get 5 Magic seeds from seed packs and kill Hespori 10 times",
+      "est_hours": 20.0,
       "tags": [
         "loot",
         "tier-6"
@@ -5319,7 +5375,7 @@
         "parts": [
           {
             "name": "Magic seeds",
-            "n": 3,
+            "n": 5,
             "icon": "https://oldschool.runescape.wiki/images/Magic_seed.png",
             "criterion": {
               "kind": "loot",
@@ -5338,7 +5394,7 @@
           },
           {
             "name": "Hespori kills",
-            "n": 5,
+            "n": 10,
             "icon": "https://oldschool.runescape.wiki/images/Hespori_seed.png",
             "criterion": {
               "kind": "kill_count",
@@ -5359,11 +5415,11 @@
       "secret": true,
       "name": "Black ice",
       "category": "Clues",
-      "description": "Open an elite casket beside them, then kill Nex 200 times",
+      "description": "Open an elite casket beside them, then kill Nex 500 times",
       "riddles": [
         "High in the cold she answered a dragon-slayer with a riddle of her own, and the post still climbs up to find her."
       ],
-      "est_hours": 36.0,
+      "est_hours": 90.0,
       "tags": [
         "clue",
         "tier-9"
@@ -5389,7 +5445,7 @@
           },
           {
             "name": "Nex kills",
-            "n": 200,
+            "n": 500,
             "icon": "https://oldschool.runescape.wiki/images/Nexling.png",
             "criterion": {
               "kind": "kill_count",
@@ -5410,11 +5466,11 @@
       "secret": true,
       "name": "Cold snap",
       "category": "Clues",
-      "description": "Open a hard casket beside them, then kill 300 Fossil Island wyverns",
+      "description": "Open a hard casket beside them, then kill 600 Fossil Island wyverns",
       "riddles": [
         "GSZPPIZW"
       ],
-      "est_hours": 7.0,
+      "est_hours": 14.0,
       "tags": [
         "clue",
         "tier-4"
@@ -5440,7 +5496,7 @@
           },
           {
             "name": "Fossil Island wyvern kills",
-            "n": 300,
+            "n": 600,
             "icon": "https://oldschool.runescape.wiki/images/Wyvern_visage.png",
             "criterion": {
               "kind": "loot",
@@ -5469,11 +5525,11 @@
       "secret": true,
       "name": "Snowed under",
       "category": "Clues",
-      "description": "Open a medium casket beside them, then subdue the Wintertodt 250 times",
+      "description": "Open a medium casket beside them, then subdue the Wintertodt 500 times",
       "riddles": [
         "He promised the kingdom horses and sold it wooden ones. Lose a hat from a holiday long gone, and he will find you another."
       ],
-      "est_hours": 11.0,
+      "est_hours": 22.0,
       "tags": [
         "clue",
         "tier-6"
@@ -5499,7 +5555,7 @@
           },
           {
             "name": "Wintertodt subdued",
-            "n": 250,
+            "n": 500,
             "icon": "https://oldschool.runescape.wiki/images/Phoenix.png",
             "criterion": {
               "kind": "kill_count",
@@ -5520,11 +5576,11 @@
       "secret": true,
       "name": "Frostbite",
       "category": "Clues",
-      "description": "Open a hard casket beside them, then complete the Corrupted Gauntlet 60 times",
+      "description": "Open a hard casket beside them, then complete the Corrupted Gauntlet 100 times",
       "riddles": [
         "QEH IEHKEV"
       ],
-      "est_hours": 10.0,
+      "est_hours": 17.0,
       "tags": [
         "clue",
         "tier-6"
@@ -5550,7 +5606,7 @@
           },
           {
             "name": "Corrupted Gauntlet completions",
-            "n": 60,
+            "n": 100,
             "icon": "https://oldschool.runescape.wiki/images/Corrupted_Youngllef.png",
             "criterion": {
               "kind": "kill_count",
@@ -5571,11 +5627,11 @@
       "secret": true,
       "name": "Thin ice",
       "category": "Clues",
-      "description": "Open a hard casket beside them, then kill Duke Sucellus 300 times",
+      "description": "Open a hard casket beside them, then kill Duke Sucellus 500 times",
       "riddles": [
         "The fourth to wear his crown, he would tax the snow if it paid. His people sail away, and he blames the neighbours and their hairy cattle."
       ],
-      "est_hours": 10.0,
+      "est_hours": 17.0,
       "tags": [
         "clue",
         "tier-6"
@@ -5601,7 +5657,7 @@
           },
           {
             "name": "Duke Sucellus kills",
-            "n": 300,
+            "n": 500,
             "icon": "https://oldschool.runescape.wiki/images/Baron.png",
             "criterion": {
               "kind": "kill_count",
@@ -5622,11 +5678,11 @@
       "secret": true,
       "name": "Whiteout",
       "category": "Clues",
-      "description": "Open a master casket beside them, then kill the Whisperer 150 times",
+      "description": "Open a master casket beside them, then kill the Whisperer 500 times",
       "riddles": [
         "His name says he is your equal; his trade says he already knows how this ends. He will mind your bags while you think it over."
       ],
-      "est_hours": 11.0,
+      "est_hours": 37.0,
       "tags": [
         "clue",
         "tier-6"
@@ -5652,7 +5708,7 @@
           },
           {
             "name": "Whisperer kills",
-            "n": 150,
+            "n": 500,
             "icon": "https://oldschool.runescape.wiki/images/Wisp.png",
             "criterion": {
               "kind": "kill_count",
@@ -5673,11 +5729,11 @@
       "secret": true,
       "name": "Hailstorm",
       "category": "Clues",
-      "description": "Open an elite casket beside them, then kill the Phantom Muspah 150 times",
+      "description": "Open an elite casket beside them, then kill the Phantom Muspah 500 times",
       "riddles": [
         "Grand master of a flame that has never gone out, she takes what you have twice and pays you in paper."
       ],
-      "est_hours": 11.0,
+      "est_hours": 37.0,
       "tags": [
         "clue",
         "tier-6"
@@ -5703,7 +5759,7 @@
           },
           {
             "name": "Phantom Muspah kills",
-            "n": 150,
+            "n": 500,
             "icon": "https://oldschool.runescape.wiki/images/Muphin_%28ranged%29.png",
             "criterion": {
               "kind": "kill_count",
@@ -5724,11 +5780,11 @@
       "secret": true,
       "name": "Deep freeze",
       "category": "Clues",
-      "description": "Open a hard casket beside them, then defeat the Royal Titans 400 times",
+      "description": "Open a hard casket beside them, then defeat the Royal Titans 500 times",
       "riddles": [
         "Calls himself a god, but he was just a furry."
       ],
-      "est_hours": 10.0,
+      "est_hours": 13.0,
       "tags": [
         "clue",
         "tier-6"
@@ -5754,7 +5810,7 @@
           },
           {
             "name": "Royal Titans kills",
-            "n": 400,
+            "n": 500,
             "icon": "https://oldschool.runescape.wiki/images/Bran.png",
             "criterion": {
               "kind": "kill_count",
@@ -5775,11 +5831,11 @@
       "secret": true,
       "name": "Cold front",
       "category": "Clues",
-      "description": "Open a hard casket beside them, then kill Vorkath 250 times",
+      "description": "Open a hard casket beside them, then kill Vorkath 500 times",
       "riddles": [
         "OLD UNION"
       ],
-      "est_hours": 10.0,
+      "est_hours": 20.0,
       "tags": [
         "clue",
         "tier-6"
@@ -5805,7 +5861,7 @@
           },
           {
             "name": "Vorkath kills",
-            "n": 250,
+            "n": 500,
             "icon": "https://oldschool.runescape.wiki/images/Vorki.png",
             "criterion": {
               "kind": "kill_count",
@@ -5826,11 +5882,11 @@
       "secret": true,
       "name": "Pack ice",
       "category": "Clues",
-      "description": "Open a hard casket beside them, then kill the Leviathan 250 times",
+      "description": "Open a hard casket beside them, then kill the Leviathan 500 times",
       "riddles": [
         "His boat springs a leak every trip, yet he will lend you the gear to walk the sea floor if you are light enough."
       ],
-      "est_hours": 10.0,
+      "est_hours": 20.0,
       "tags": [
         "clue",
         "tier-6"
@@ -5856,7 +5912,7 @@
           },
           {
             "name": "Leviathan kills",
-            "n": 250,
+            "n": 500,
             "icon": "https://oldschool.runescape.wiki/images/Lil%27viathan.png",
             "criterion": {
               "kind": "kill_count",
@@ -5877,11 +5933,11 @@
       "secret": true,
       "name": "Permafrost",
       "category": "Clues",
-      "description": "Open an elite casket there, then kill Amoxliatl 500 times",
+      "description": "Open an elite casket there, then kill Amoxliatl 1,000 times",
       "riddles": [
         "Is it a spider or is it a shadow?"
       ],
-      "est_hours": 10.0,
+      "est_hours": 20.0,
       "tags": [
         "clue",
         "tier-6"
@@ -5907,7 +5963,7 @@
           },
           {
             "name": "Amoxliatl kills",
-            "n": 500,
+            "n": 1000,
             "icon": "https://oldschool.runescape.wiki/images/Moxi.png",
             "criterion": {
               "kind": "kill_count",
