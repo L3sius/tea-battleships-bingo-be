@@ -196,6 +196,16 @@ class MatcherTest {
 				.containsExactly(new Contribution("Ore packs", 1));
 		assertThat(contributions(pick, loot("Kalphite Queen", drop("Dragon pickaxe (broken)", 1, 0)))).isEmpty();
 
+		// Wintertodt loot has arrived from both the supply crate and, since the rework, the reward cart.
+		var wintertodt = tasks.get("wintertodt-uniques").criterion();
+		for (String source : List.of("Supply crate (Wintertodt)", "Reward cart (Wintertodt)"))
+			assertThat(contributions(wintertodt, loot(source, drop("Dragon axe", 1, 0)))).hasSize(1);
+		assertThat(contributions(wintertodt, loot("Dagannoth Rex", drop("Dragon axe", 1, 0)))).isEmpty();
+
+		// RuneLite names the high gamble's loot this, and Dink sends it only with lootIncludeGambles on.
+		assertThat(contributions(tasks.get("ba-granite-shield").criterion(),
+				loot("Barbarian Assault high gamble", drop("Granite shield", 1, 0)))).hasSize(1);
+
 		assertThat(contributions(tasks.get("trophy-fish").criterion(),
 				loot("Deep sea trawling", drop("Swift marlin", 1, 0)))).hasSize(1);
 		assertThat(contributions(tasks.get("any-skilling-pet").criterion(), new Observation.Pet("Giant Squirrel")))

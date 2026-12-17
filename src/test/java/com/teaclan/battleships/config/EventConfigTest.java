@@ -39,6 +39,13 @@ class EventConfigTest {
 	}
 
 	@Test
+	void theShippedDinkConfigSendsGambleLoot() {
+		// Without it Dink skips the high gamble's LOOT, and the Granite shield task can never count.
+		assertThat(com.teaclan.battleships.engine.Journal.JSON.readTree(EventConfig.dinkConfig(TestData.SHIPPED_CONFIG))
+				.get("lootIncludeGambles").asBoolean()).isTrue();
+	}
+
+	@Test
 	void onlyPetTasksMayCountAPet() {
 		ChallengeSet set = EventConfig.FILES.readValue("""
 				{ "challenges": [

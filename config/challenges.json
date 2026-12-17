@@ -2891,7 +2891,8 @@
             {
               "name": "Dragon axe",
               "sources": [
-                "Supply crate (Wintertodt)"
+                "Supply crate (Wintertodt)",
+                "Reward cart (Wintertodt)"
               ]
             }
           ]
@@ -4205,7 +4206,7 @@
             {
               "name": "Granite shield",
               "sources": [
-                "Barbarian Assault"
+                "Barbarian Assault high gamble"
               ]
             }
           ]

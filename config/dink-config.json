@@ -90,7 +90,7 @@
   "lootIcons": false,
   "lootImageMinValue": 0,
   "lootIncludeClueScrolls": false,
-  "lootIncludeGambles": false,
+  "lootIncludeGambles": true,
   "lootIncludePlayer": false,
   "lootNotifMessage": "%USERNAME% has looted: \n\n%LOOT%\nFrom: %SOURCE%",
   "lootRarityThreshold": 0,
