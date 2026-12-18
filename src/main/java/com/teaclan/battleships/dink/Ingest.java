@@ -27,6 +27,12 @@ public final class Ingest {
 	public record Ignore(String reason) implements Verdict {
 	}
 
+	/**
+	 * A pet Dink couldn't name: none of the messages it names pets from showed up (often the in-game collection log
+	 * notification is off). It can't count, but it's kept apart from other unused posts so it can be credited by hand.
+	 */
+	public static final String NAMELESS_PET = "pet without a name";
+
 	private final IngestConfig cfg;
 
 	public Ingest(IngestConfig cfg) {
@@ -47,7 +53,7 @@ public final class Ingest {
 			return new Ignore(e.getMessage());
 		}
 		if (obs == null) {
-			return new Ignore("unused notification type");
+			return new Ignore("PET".equals(p.type()) ? NAMELESS_PET : "unused notification type");
 		}
 		String source = obs.lootSource();
 		if (source != null) {

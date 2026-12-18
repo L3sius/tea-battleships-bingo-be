@@ -148,6 +148,11 @@ public class GameService {
 		Observation obs;
 		switch (ingest.accept(payload, row.receivedAt(), store)) {
 			case Ingest.Ignore(var reason) -> {
+				if (Ingest.NAMELESS_PET.equals(reason)) {
+					String who = state.memberOf(payload.playerName()).map(GameState.Member::name).orElse("not on a team");
+					log.warn("{} (member: {}) got a pet Dink could not name, inbox row {}: credit it by hand",
+							payload.playerName(), who, row.id());
+				}
 				return reason;
 			}
 			case Ingest.Observe o -> {

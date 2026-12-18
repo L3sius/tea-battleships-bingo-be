@@ -89,7 +89,7 @@ class IngestTest {
 	void unusablePayloadsAreIgnoredWithAReason() {
 		assertIgnored(payload("LEVEL", "{}"), "unused");
 		assertIgnored(payload("PET", """
-				{"duplicate": false}"""), "unused");
+				{"duplicate": false}"""), Ingest.NAMELESS_PET);
 		assertIgnored(loot("Tarnished ring"), "excluded");
 		assertIgnored(loot("LARRAN'S BIG CHEST"), "excluded");
 		assertIgnored(payload("LOOT", """
