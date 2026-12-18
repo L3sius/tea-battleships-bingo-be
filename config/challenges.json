@@ -712,7 +712,8 @@
             },
             {
               "name": "Hueycoatl hide",
-              "sources": "any"
+              "sources": "any",
+              "min_quantity": 1
             },
             {
               "name": "Tome of Earth (empty)",

@@ -206,6 +206,11 @@ class MatcherTest {
 		assertThat(contributions(tasks.get("ba-granite-shield").criterion(),
 				loot("Barbarian Assault high gamble", drop("Granite shield", 1, 0)))).hasSize(1);
 
+		// Hueycoatl hides drop in stacks, but a stack is one unique.
+		assertThat(contributions(tasks.get("hueycoatl-unique").criterion(),
+				loot("The Hueycoatl", drop("Hueycoatl hide", 3, 401457))))
+				.containsExactly(new Contribution("Hueycoatl hide", 1));
+
 		assertThat(contributions(tasks.get("trophy-fish").criterion(),
 				loot("Deep sea trawling", drop("Swift marlin", 1, 0)))).hasSize(1);
 		assertThat(contributions(tasks.get("any-skilling-pet").criterion(), new Observation.Pet("Giant Squirrel")))
