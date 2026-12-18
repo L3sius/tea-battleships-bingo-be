@@ -84,7 +84,8 @@ rm -rf config && mv "$new/config" config
 systemctl restart battleships
 
 up() {
-  for _ in $(seq 30); do
+  # Allow 3 minutes: on the busy one-CPU droplet, startup and the journal replay can take over a minute.
+  for _ in $(seq 90); do
     curl -sf http://127.0.0.1:8090/rules >/dev/null && return 0
     sleep 2
   done
