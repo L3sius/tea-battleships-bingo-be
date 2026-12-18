@@ -36,6 +36,9 @@ public class TeabotNotifier {
 		this.props = props;
 		if (props.enabled()) {
 			log.info("announcing to channel {} through {}", props.channel(), props.url());
+			if (props.deathsChannel() != null) {
+				log.info("announcing deaths to channel {}", props.deathsChannel());
+			}
 		}
 	}
 
@@ -45,15 +48,24 @@ public class TeabotNotifier {
 
 	/** Queues the announcements of an update that happened {@code at}. */
 	public void announce(List<Announcements.Announcement> announcements, Instant at) {
+		announce(announcements, at, props.channel());
+	}
+
+	/** Queues team members' deaths, which go to their own channel when one is set. */
+	public void announceDeaths(List<Announcements.Announcement> deaths, Instant at) {
+		announce(deaths, at, props.deathsChannelOrMain());
+	}
+
+	private void announce(List<Announcements.Announcement> announcements, Instant at, String channel) {
 		if (!props.enabled() || announcements.isEmpty() || at.isBefore(Instant.now().minus(STALE))) {
 			return;
 		}
-		announcements.forEach(a -> sender.execute(() -> post(a)));
+		announcements.forEach(a -> sender.execute(() -> post(a, channel)));
 	}
 
-	void post(Announcements.Announcement a) {
+	void post(Announcements.Announcement a, String channel) {
 		// Discord IDs are past 2^53; a BigInteger is written as a plain JSON number either way.
-		Map<String, Object> input = Map.of("channel", new BigInteger(props.channel()), "title", a.title(),
+		Map<String, Object> input = Map.of("channel", new BigInteger(channel), "title", a.title(),
 				"body", a.body(), "colour", a.colour());
 		HttpRequest request = HttpRequest.newBuilder(URI.create(props.url() + "/api/v1/actions/announcements.post"))
 				.timeout(Duration.ofSeconds(10))

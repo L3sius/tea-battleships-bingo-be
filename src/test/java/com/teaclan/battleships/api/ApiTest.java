@@ -177,7 +177,7 @@ class ApiTest {
 
 		// A restart replays the journal into the same game.
 		GameService restarted = new GameService(game.rules(), ingest, store, tx, new Broadcaster(),
-				new PresenceTracker(store), new TeabotNotifier(new TeabotProperties(null, null, null)));
+				new PresenceTracker(store), new TeabotNotifier(new TeabotProperties(null, null, null, null)));
 		String before = Journal.JSON.writeValueAsString(game.read(s -> Views.state(s, game.rules(), 0)));
 		String after = Journal.JSON.writeValueAsString(restarted.read(s -> Views.state(s, game.rules(), 0)));
 		assertThat(after).isEqualTo(before);

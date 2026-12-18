@@ -129,7 +129,7 @@ public class GameService {
 				return;
 			}
 			out.forEach(this::publish);
-			notifier.announce(news, row.receivedAt());
+			notifier.announceDeaths(news, row.receivedAt());
 		}
 	}
 

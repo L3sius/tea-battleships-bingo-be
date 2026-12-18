@@ -48,8 +48,18 @@ class TeabotNotifierTest {
 	}
 
 	private TeabotNotifier notifier() {
+		return notifier(null);
+	}
+
+	private TeabotNotifier notifier(String deathsChannel) {
 		return new TeabotNotifier(new TeabotProperties("http://127.0.0.1:" + server.getAddress().getPort() + "/",
-				"teabot_1_secret", "1234567890123456789"));
+				"teabot_1_secret", "1234567890123456789", deathsChannel));
+	}
+
+	private String channelOfNextPost() throws InterruptedException {
+		Received r = received.poll(5, TimeUnit.SECONDS);
+		assertThat(r).isNotNull();
+		return Journal.JSON.readTree(r.body()).get("input").get("channel").toString();
 	}
 
 	private static final Announcements.Announcement HIT = new Announcements.Announcement("Red fires at C4", "Hit!",
@@ -72,6 +82,21 @@ class TeabotNotifierTest {
 	}
 
 	@Test
+	void deathsGoToTheirOwnChannelWhenOneIsSet() throws InterruptedException {
+		TeabotNotifier notifier = notifier("1583526332107858072");
+		notifier.announceDeaths(List.of(HIT), Instant.now());
+		assertThat(channelOfNextPost()).isEqualTo("1583526332107858072");
+		notifier.announce(List.of(HIT), Instant.now());
+		assertThat(channelOfNextPost()).isEqualTo("1234567890123456789");
+	}
+
+	@Test
+	void withoutADeathsChannelDeathsGoWithTheRest() throws InterruptedException {
+		notifier().announceDeaths(List.of(HIT), Instant.now());
+		assertThat(channelOfNextPost()).isEqualTo("1234567890123456789");
+	}
+
+	@Test
 	void oldUpdatesAreHistoryNotNews() throws InterruptedException {
 		notifier().announce(List.of(HIT), Instant.now().minus(TeabotNotifier.STALE).minusSeconds(1));
 		assertThat(received.poll(500, TimeUnit.MILLISECONDS)).isNull();
@@ -79,8 +104,8 @@ class TeabotNotifierTest {
 
 	@Test
 	void offWithoutAllThreeSettings() {
-		assertThat(new TeabotProperties("http://x", "t", null).enabled()).isFalse();
-		assertThat(new TeabotProperties("http://x", " ", "1").enabled()).isFalse();
-		assertThat(new TeabotProperties("http://x", "t", "1").enabled()).isTrue();
+		assertThat(new TeabotProperties("http://x", "t", null, null).enabled()).isFalse();
+		assertThat(new TeabotProperties("http://x", " ", "1", null).enabled()).isFalse();
+		assertThat(new TeabotProperties("http://x", "t", "1", null).enabled()).isTrue();
 	}
 }
