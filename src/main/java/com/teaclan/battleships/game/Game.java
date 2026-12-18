@@ -310,8 +310,10 @@ public final class Game {
 			}
 			TaskProgress p = progress(t, task);
 			int before = p.done;
+			Map<String, Integer> was = Map.copyOf(p.counts);
 			Matcher.addInto(p.counts, found);
 			found.forEach(f -> p.credit(m.name, f.item(), f.amount()));
+			p.gain(m.name, task.gains(was, p.counts));
 			p.done = task.done(p.counts);
 			// What the drop did for the task: steps of its target, or the raw amount when the target counts
 			// something finer (a mole claw towards 777) or the drop only filled part of a step.
@@ -386,9 +388,11 @@ public final class Game {
 			throw new Rejected(key + " already has all " + base.name() + " needs");
 		}
 		String by = c.member() == null || c.member().isBlank() ? null : member(t, c.member()).name;
+		Map<String, Integer> was = Map.copyOf(p.counts);
 		p.counts.merge(key, c.amount(), Integer::sum);
 		if (by != null) {
 			p.credit(by, key, c.amount());
+			p.gain(by, task.gains(was, p.counts));
 		}
 		p.done = task.done(p.counts);
 		if (p.done >= task.target()) {

@@ -50,6 +50,11 @@ class DevSeedTest {
 		// Some tasks are part done.
 		assertThat(count(s -> s.team(0).tasks().get("zulrah-uniques").completions())).isEqualTo(1);
 		assertThat(count(s -> s.team(0).tasks().get("ward-shards").done())).isEqualTo(1);
+		// A teammate lands the last piece of each side's three-piece God Wars task.
+		String bandos = game.read(s -> s.team(0).tasks().get("graardor-unique").completedBy());
+		String armadyl = game.read(s -> s.team(1).tasks().get("kree-arra-unique").completedBy());
+		assertThat(bandos).isEqualTo("Zezima");
+		assertThat(armadyl).isEqualTo("Woox");
 		// The shipped shop affords every sample purchase: a sonar, a shield and a snow blind.
 		List<String> bought = game.read(s -> s.ledger().stream()
 				.filter(e -> e.kind().equals("bought"))

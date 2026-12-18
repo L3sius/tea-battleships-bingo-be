@@ -220,9 +220,10 @@ public final class Views {
 	/**
 	 * What one member added to a task. {@code counts} is keyed by the finest thing each drop matched: the item, even
 	 * inside a compound task's part, else the boss, pet or key it counted under ("value" for any drop worth X).
-	 * {@code total} sums them. Members come most first.
+	 * {@code total} sums them. Members come most first. {@code share} is how much of the task the member's drops did,
+	 * from 0 to 1, with every part weighing the same (see {@link Challenge#share}).
 	 */
-	public record TaskCredit(String name, int total, Map<String, Integer> counts) {
+	public record TaskCredit(String name, int total, Map<String, Integer> counts, double share) {
 	}
 
 	/**
@@ -297,20 +298,27 @@ public final class Views {
 		Map<String, Integer> counts = p != null ? p.counts() : blankCounts(c);
 		return new TaskView(c.id(), c.name(), c.description(), c.riddles(), c.icon(), c.category(), c.tags(),
 				c.target(), p == null ? 0 : p.done(),
-				counts, parts(c.criterion(), c.goal(), counts), crew(p), p != null && p.completions() > 0,
+				counts, parts(c.criterion(), c.goal(), counts), crew(c, p), p != null && p.completions() > 0,
 				p == null ? null : p.completedBy(), p == null ? null : p.completedAt(), sabotaged);
 	}
 
 	/** Who added what, most first; ties keep the order they first helped. */
-	private static List<TaskCredit> crew(TaskProgress p) {
+	private static List<TaskCredit> crew(Challenge c, TaskProgress p) {
 		if (p == null) {
 			return List.of();
 		}
+		Map<String, Map<String, Double>> gains = p.gains();
+		Map<String, Integer> counts = p.counts();
 		return p.crew().entrySet().stream()
 				.map(e -> new TaskCredit(e.getKey(), e.getValue().values().stream().mapToInt(Integer::intValue).sum(),
-						e.getValue()))
+						e.getValue(), share(c.share(gains.getOrDefault(e.getKey(), Map.of()), counts))))
 				.sorted(Comparator.comparingInt(TaskCredit::total).reversed())
 				.toList();
+	}
+
+	/** Rounded, so the sums of doubles don't send 0.30000000000000004 over the wire. */
+	private static double share(double s) {
+		return Math.round(s * 10000) / 10000.0;
 	}
 
 	static List<TaskPart> parts(Criterion criterion, Goal goal, Map<String, Integer> counts) {

@@ -334,6 +334,8 @@ public final class GameState {
 		 * compound task's part), else the boss, pet or key it counted under. In the order they first helped.
 		 */
 		final Map<String, Map<String, Integer>> crew = new LinkedHashMap<>();
+		/** How much of the task each member's drops did, by roster name, then by key; see {@link Challenge#gains}. */
+		final Map<String, Map<String, Double>> gains = new LinkedHashMap<>();
 		int done;
 		int completions;
 		Instant completedAt;
@@ -356,6 +358,18 @@ public final class GameState {
 
 		void credit(String member, String item, int amount) {
 			crew.computeIfAbsent(member, k -> new LinkedHashMap<>()).merge(item, amount, Integer::sum);
+		}
+
+		void gain(String member, Map<String, Double> gained) {
+			Map<String, Double> mine = gains.computeIfAbsent(member, k -> new LinkedHashMap<>());
+			gained.forEach((key, g) -> mine.merge(key, g, Double::sum));
+		}
+
+		/** What each member gained; see {@link #gains}. Copies. */
+		public Map<String, Map<String, Double>> gains() {
+			Map<String, Map<String, Double>> out = new LinkedHashMap<>();
+			gains.forEach((member, keys) -> out.put(member, new LinkedHashMap<>(keys)));
+			return out;
 		}
 
 		public int done() {

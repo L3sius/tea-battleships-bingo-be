@@ -4,6 +4,7 @@ import static com.teaclan.battleships.TestData.drop;
 import static com.teaclan.battleships.TestData.loot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.groups.Tuple.tuple;
 
 import java.time.Instant;
@@ -221,6 +222,46 @@ class GameTest {
 		apply(coffin);
 		apply(coffin);
 		assertThat(s.team(1).tasks().get("ring-or-coffins").crew()).containsOnly(Map.entry("Bob", Map.of("Grand coffins", 2)));
+	}
+
+	@Test
+	void aMembersShareWeighsEveryPartTheSame() {
+		start();
+		apply(new Command.AddMember(1, "Carol"));
+		apply(new Command.AddAccount(1, "Carol", "Carol"));
+		// The slayer task and the casket are two parts of three; five kills, though more drops, are the third.
+		// The first Dagannoth task finishes the task that asks for only that.
+		apply(new Command.Observe("Carol", new Observation.Slayer("Dagannoth")));
+		apply(new Command.Observe("Carol", new Observation.Slayer("Dagannoth")));
+		apply(new Command.Observe("Carol", new Observation.Clue(ClueTier.HARD, List.of(), null)));
+		for (int i = 0; i < 5; i++) {
+			apply(new Command.Observe("Bob", new Observation.KillCount("Abyssal Sire", null)));
+		}
+		var p = s.team(1).tasks().get("sire-chest-day");
+		var task = TestData.challenge("sire-chest-day");
+		assertThat(p.completedBy()).isEqualTo("Bob");
+		assertThat(task.share(p.gains().get("Bob"), p.counts())).isCloseTo(1 / 3.0, within(1e-9));
+		assertThat(task.share(p.gains().get("Carol"), p.counts())).isCloseTo(2 / 3.0, within(1e-9));
+	}
+
+	@Test
+	void onAnAlternativesTaskOnlyTheOptionThatFinishedItCounts() {
+		start();
+		apply(new Command.AddMember(1, "Carol"));
+		apply(new Command.AddAccount(1, "Carol", "Carol"));
+		var coffin = new Command.Observe("Bob",
+				TestData.loot("Hallowed Sepulchre Grand Coffin", TestData.drop("Coins", 500, 1)));
+		apply(coffin);
+		apply(coffin);
+		var task = TestData.challenge("ring-or-coffins");
+		var p = s.team(1).tasks().get("ring-or-coffins");
+		assertThat(task.share(p.gains().get("Bob"), p.counts())).as("closest option while none is done")
+				.isCloseTo(2 / 3.0, within(1e-9));
+		apply(new Command.Observe("Carol", loot("Barrows", drop("Ring of endurance", 1, 0))));
+		p = s.team(1).tasks().get("ring-or-coffins");
+		assertThat(p.completedBy()).isEqualTo("Carol");
+		assertThat(task.share(p.gains().get("Carol"), p.counts())).isEqualTo(1.0);
+		assertThat(task.share(p.gains().get("Bob"), p.counts())).isZero();
 	}
 
 	@Test

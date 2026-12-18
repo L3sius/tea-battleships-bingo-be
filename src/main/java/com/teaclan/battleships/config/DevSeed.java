@@ -26,7 +26,9 @@ import com.teaclan.battleships.game.Rejected;
  *
  * <p>{@code battleships.dev-seed=running} (the default) plays out the first six hours of a game: fleets placed, Dink
  * drops that complete tasks or only move them along, an admin completion, and shots both ways, so both teams have
- * bullets left and tasks in every state, plus a few Port Sarim purchases. {@code setup} stops before placement, for
+ * bullets left and tasks in every state, plus a few Port Sarim purchases. A teammate lands the last piece of a task
+ * someone else did most of (Carried and Yoinked on the Statistics page), and everyone logs in and out, Zezima on an
+ * alt as well, for the hours played. {@code setup} stops before placement, for
  * trying ship placement. Drops name tasks from {@code config/challenges.json}, so the game it builds depends on that
  * file.
  */
@@ -54,6 +56,7 @@ public class DevSeed implements ApplicationRunner {
 		at(start, new Command.CreateTeam("Blue", Codes.hash("blue")));
 		roster(start, 0, "Red Captain", "Zezima", "Lynx Titan");
 		roster(start, 1, "Blue Captain", "Woox", "B0aty");
+		at(start, new Command.AddAccount(0, "Zezima", "Iron Zezima"));
 		if (!"running".equals(mode)) {
 			return;
 		}
@@ -76,7 +79,7 @@ public class DevSeed implements ApplicationRunner {
 				loot(70, "Lynx Titan", "Chaos Fanatic", "Odium shard 1", 1),
 				loot(100, "Red Captain", "General Graardor", "Bandos tassets", 1),
 				loot(102, "Red Captain", "General Graardor", "Bandos boots", 1),
-				loot(104, "Red Captain", "General Graardor", "Bandos chestplate", 1),
+				loot(104, "Zezima", "General Graardor", "Bandos chestplate", 1),
 				loot(120, "Lynx Titan", "Callisto", "Tyrannical ring", 1),
 				dink(140, "Zezima", "CLUE", Map.of("clueType", "Elite", "numberCompleted", 88,
 						"items", List.of(Map.of("name", "Coins", "quantity", 41250, "priceEach", 1)))),
@@ -89,7 +92,7 @@ public class DevSeed implements ApplicationRunner {
 				loot(15, "Woox", "Theatre of Blood", "Avernic defender hilt", 1),
 				loot(35, "B0aty", "Kree'arra", "Armadyl helmet", 1),
 				loot(38, "B0aty", "Kree'arra", "Armadyl chestplate", 1),
-				loot(39, "B0aty", "Kree'arra", "Armadyl chainskirt", 1),
+				loot(39, "Woox", "Kree'arra", "Armadyl chainskirt", 1),
 				dink(60, "Blue Captain", "SLAYER", Map.of("slayerTask", "Abyssal demons", "slayerCompleted", "212")),
 				loot(80, "Woox", "Barrows", "Dharok's helm", 1),
 				loot(110, "B0aty", "Scorpia", "Malediction shard 3", 1),
@@ -97,6 +100,14 @@ public class DevSeed implements ApplicationRunner {
 				dink(160, "Woox", "COMBAT_ACHIEVEMENT", Map.of("tier", "GRANDMASTER", "task", "Perfect Olm (Solo)")),
 				loot(180, "B0aty", "Sarachnis", "Sarachnis cudgel", 1),
 				loot(190, "Woox", "Sarachnis", "Sarachnis cudgel", 1),
+				// Logins and logouts. Zezima's alt overlaps the main; Lynx Titan crashes and comes back, still on now.
+				login(0, "Zezima"), logout(160, "Zezima"), login(120, "Iron Zezima"), logout(240, "Iron Zezima"),
+				login(5, "Red Captain"), logout(215, "Red Captain"),
+				login(20, "Lynx Titan"), login(300, "Lynx Titan"),
+				loot(345, "Lynx Titan", "Goblin", "Bones", 1),
+				login(10, "Woox"), logout(350, "Woox"),
+				login(30, "B0aty"), logout(200, "B0aty"),
+				login(50, "Blue Captain"), logout(140, "Blue Captain"),
 				// Shots
 				fire(20, 1, "E5"),
 				fire(40, 1, "F5"),
@@ -154,6 +165,14 @@ public class DevSeed implements ApplicationRunner {
 	private Step loot(int minute, String rsn, String source, String item, int quantity) {
 		return dink(minute, rsn, "LOOT", Map.of("source", source, "category", "NPC",
 				"items", List.of(Map.of("name", item, "quantity", quantity, "priceEach", 1_500_000))));
+	}
+
+	private Step login(int minute, String rsn) {
+		return dink(minute, rsn, "LOGIN", Map.of("world", 420));
+	}
+
+	private Step logout(int minute, String rsn) {
+		return dink(minute, rsn, "LOGOUT", Map.of());
 	}
 
 	private Step dink(int minute, String rsn, String type, Map<String, Object> extra) {

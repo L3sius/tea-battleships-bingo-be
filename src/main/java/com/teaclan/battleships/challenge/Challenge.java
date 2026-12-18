@@ -2,7 +2,10 @@ package com.teaclan.battleships.challenge;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -80,6 +83,74 @@ public record Challenge(
 			case Goal.Total(var n) -> counts.values().stream().mapToInt(Integer::intValue).sum() < n;
 			case Goal.Each(var n) -> counts.getOrDefault(key, 0) < n;
 		};
+	}
+
+	/** The key an open-ended goal's gains go under: only the sum counts, not which key moved it. */
+	public static final String WHOLE_KEY = "*";
+
+	/**
+	 * How much of the task a change from {@code before} to {@code after} did, by key, each from 0 to 1 of the whole
+	 * task. Unlike {@link #progress}, every part and listed key weighs the same however many it needs, so 3 Hallowfell
+	 * count as much as 15,000 Granite dust. An alternatives task's options each count on their own, as if the task
+	 * were only that option; {@link #share} picks the one that matters. Anything past what a key or part needs gains
+	 * nothing.
+	 */
+	public Map<String, Double> gains(Map<String, Integer> before, Map<String, Integer> after) {
+		Map<String, Double> out = new LinkedHashMap<>();
+		List<Criterion.Part> parts = criterion.parts();
+		if (parts != null) {
+			double weight = criterion instanceof Criterion.Any ? 1 : 1.0 / parts.size();
+			for (Criterion.Part p : parts) {
+				int moved = Math.min(after.getOrDefault(p.name(), 0), p.n())
+						- Math.min(before.getOrDefault(p.name(), 0), p.n());
+				if (moved > 0) {
+					out.put(p.name(), weight * moved / p.n());
+				}
+			}
+			return out;
+		}
+		switch (goal) {
+			case Goal.Total(var n) -> {
+				int moved = Math.min(sum(after), n) - Math.min(sum(before), n);
+				if (moved > 0 && n > 0) {
+					out.put(WHOLE_KEY, moved / (double) n);
+				}
+			}
+			case Goal.Each(var n) -> {
+				List<String> keys = criterion.keys();
+				int size = keys == null || keys.isEmpty() ? 1 : keys.size();
+				Set<String> touched = new LinkedHashSet<>(after.keySet());
+				for (String k : touched) {
+					int moved = Math.min(after.getOrDefault(k, 0), n) - Math.min(before.getOrDefault(k, 0), n);
+					if (moved > 0 && n > 0) {
+						out.put(k, moved / (double) n / size);
+					}
+				}
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * A member's share of the task, from 0 to 1, given what {@link #gains} credited them. On an alternatives task only
+	 * the option that finished it counts (the closest one while none has), so packs opened on the way to a pickaxe
+	 * someone else got count for nothing.
+	 */
+	public double share(Map<String, Double> gained, Map<String, Integer> counts) {
+		if (criterion instanceof Criterion.Any(var parts)) {
+			Criterion.Part finishing = parts.stream()
+					.filter(p -> counts.getOrDefault(p.name(), 0) >= p.n())
+					.findFirst()
+					.orElseGet(() -> parts.stream()
+							.max(Comparator.comparingDouble(p -> counts.getOrDefault(p.name(), 0) / (double) p.n()))
+							.orElse(null));
+			return finishing == null ? 0 : gained.getOrDefault(finishing.name(), 0.0);
+		}
+		return gained.values().stream().mapToDouble(Double::doubleValue).sum();
+	}
+
+	private static int sum(Map<String, Integer> counts) {
+		return counts.values().stream().mapToInt(Integer::intValue).sum();
 	}
 
 	/** How far along the task is, from 0 to 1. Alternatives go by their closest part. */

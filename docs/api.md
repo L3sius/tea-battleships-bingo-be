@@ -161,6 +161,19 @@ Every player on both teams: whether they're playing, what they did in the last h
 - `helps` lists the team's open tasks the activity moves, most specific first: fewest places to work on it, then closest to done, then pool order. Places come from the task's sources and bosses, plus `config/item-sources.json` (written from the wiki by `scripts/item-sources.mjs`) for items that count from any source. Tasks open to any source at all ("any drop worth 1m") are never listed.
 - `credits` are the player's latest drops that moved a task, newest first, at most three; `amount` is how far the task moved.
 
+### `GET /hours`
+
+Hours each player and team played during the game. Public. Cached for a minute; poll it.
+
+```json
+{ "since": "...", "until": "...", "teams": [{ "id": 0, "name": "Red", "seconds": 5400,
+  "players": [{ "name": "Lynx Titan", "seconds": 5400 }] }] }
+```
+
+- `since` is the start and `until` the end, or now while the game runs; both null during setup, when every count is 0.
+- A session runs from a Dink LOGIN, or the first post without one, to the LOGOUT. A session with no LOGOUT (a crash) ends 10 minutes after its last post, or at the next LOGIN if sooner; one still open runs to now unless it has been quiet for an hour.
+- A player's time joins their main and alts, counting time on two at once only once. `seconds` on a team sums its players. Players come most first. Only accounts whose Dink posts here count.
+
 ### `GET /stream`
 
 Server-sent events. One `update` per journal entry, with the entry's `seq` as the SSE id:
@@ -206,14 +219,14 @@ The login check, and everything only this team may see. Until the game starts `t
               "icon": "https://oldschool.runescape.wiki/images/Malediction_shard_2.png", "tags": [],
               "target": 3, "done": 1, "counts": { "Malediction shard 1": 1, "Malediction shard 2": 0, "Malediction shard 3": 0 },
               "parts": [{ "name": "Malediction shard 1", "kind": "item", "sources": ["Chaos Fanatic"], "count": 1 }, "..."],
-              "crew": [{ "name": "Alice", "total": 1, "counts": { "Malediction shard 1": 1 } }],
+              "crew": [{ "name": "Alice", "total": 1, "counts": { "Malediction shard 1": 1 }, "share": 0.3333 }],
               "completed": false, "completedBy": null, "completedAt": null, "sabotaged": false }]
 }
 ```
 
 - An unplaced ship has `at`, `rotation` and `cells` null.
 - `decoys` are private to the team: `hit` once the enemy fired at one, `revealed` once everyone can see it was a decoy.
-- `tasks` lists every task, completed or not. `riddles` are a cryptic clue task's riddles, one per casket, kept apart from `description` (the steps); empty for other tasks. `category` groups the task list ("Bosses", "Raids", "Slayer" and so on), or is null. `icon` is an image URL (the OSRS wiki's) or null. `counts` is progress per key (item, boss, or part of a compound task), so the site can show what is still missing. `parts` lists everything that would move the task, including what hasn't dropped yet: `kind` is `item`, `boss`, `monster` (slayer task), `pet` (on a pet task, or a boss's pet that counts as one of its uniques), `combat_achievement`, `part` (of a compound task, which needs every part) or `option` (of an alternatives task, which any one option finishes; its `target` is 1 and `done` stays 0 until then); `sources` is null when any source counts. `need` is how many of that part the task wants on its own ("each of the three shards"), or null when any mix counts towards `target` ("any 5 uniques", repeats included). `icon` is an image URL on the parts and options of compound tasks, else null, and `items` lists the items (and pets) such a part takes, when it takes items: the site finds item and pet images by name. It's empty for open-ended tasks, such as any drop worth X. `crew` is what each member added, most first (ties in the order they first helped), alts counted for their main: `counts` is keyed by the finest thing each drop matched, the item even inside a compound task's part (`"Ancient relic"`, not `"Ancient artefacts"`), else the boss, pet or part name, or `"value"`/`"clue"` for open-ended tasks; `total` sums them. Only drops Dink sent count: a task an admin ticked off shows its `completedBy` with an empty `crew`. Rebuilt from the journal, so it covers the whole game. `sabotaged` is true when the enemy doubled the task: `target` and every `need` are already doubled, while `description` still names the usual counts.
+- `tasks` lists every task, completed or not. `riddles` are a cryptic clue task's riddles, one per casket, kept apart from `description` (the steps); empty for other tasks. `category` groups the task list ("Bosses", "Raids", "Slayer" and so on), or is null. `icon` is an image URL (the OSRS wiki's) or null. `counts` is progress per key (item, boss, or part of a compound task), so the site can show what is still missing. `parts` lists everything that would move the task, including what hasn't dropped yet: `kind` is `item`, `boss`, `monster` (slayer task), `pet` (on a pet task, or a boss's pet that counts as one of its uniques), `combat_achievement`, `part` (of a compound task, which needs every part) or `option` (of an alternatives task, which any one option finishes; its `target` is 1 and `done` stays 0 until then); `sources` is null when any source counts. `need` is how many of that part the task wants on its own ("each of the three shards"), or null when any mix counts towards `target` ("any 5 uniques", repeats included). `icon` is an image URL on the parts and options of compound tasks, else null, and `items` lists the items (and pets) such a part takes, when it takes items: the site finds item and pet images by name. It's empty for open-ended tasks, such as any drop worth X. `crew` is what each member added, most first (ties in the order they first helped), alts counted for their main: `counts` is keyed by the finest thing each drop matched, the item even inside a compound task's part (`"Ancient relic"`, not `"Ancient artefacts"`), else the boss, pet or part name, or `"value"`/`"clue"` for open-ended tasks; `total` sums them. `share` is how much of the task the member's drops did, from 0 to 1: every part of a compound task, and every listed key of an "each" task, weighs the same however many it needs (3 Hallowfell count as much as 15,000 Granite dust), anything past what a part needs gains nothing, and on an alternatives task only the option that finished it counts (the closest one while none has). Drops credit their member's share; a hand completion credits none. Only drops Dink sent count: a task an admin ticked off shows its `completedBy` with an empty `crew`. Rebuilt from the journal, so it covers the whole game. `sabotaged` is true when the enemy doubled the task: `target` and every `need` are already doubled, while `description` still names the usual counts.
 
 ### `PUT /team/ships/{key}`
 

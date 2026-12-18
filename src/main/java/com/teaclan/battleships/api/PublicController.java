@@ -11,6 +11,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.teaclan.battleships.crew.Crew;
 import com.teaclan.battleships.crew.CrewService;
+import com.teaclan.battleships.crew.HoursService;
 import com.teaclan.battleships.engine.GameService;
 import com.teaclan.battleships.engine.Store;
 import com.teaclan.battleships.game.GameState;
@@ -21,11 +22,13 @@ public class PublicController {
 	private final GameService game;
 	private final Store store;
 	private final CrewService crew;
+	private final HoursService hours;
 
-	public PublicController(GameService game, Store store, CrewService crew) {
+	public PublicController(GameService game, Store store, CrewService crew, HoursService hours) {
 		this.game = game;
 		this.store = store;
 		this.crew = crew;
+		this.hours = hours;
 	}
 
 	/** The board shape, the fleet and the end time; the tasks and the shop only from the start. */
@@ -74,6 +77,12 @@ public class PublicController {
 	@GetMapping("/crew")
 	public Crew.View crew() {
 		return crew.view();
+	}
+
+	/** Hours each player and team played during the game, from Dink's LOGIN, LOGOUT and other posts. */
+	@GetMapping("/hours")
+	public HoursService.View hours() {
+		return hours.view();
 	}
 
 	private static GameState.Team team(GameState s, int id) {

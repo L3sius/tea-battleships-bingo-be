@@ -202,6 +202,20 @@ public class Store implements Ingest.RecentLoot {
 				.list();
 	}
 
+	/** One Dink post's account, type (LOGIN, LOGOUT, LOOT…) and arrival, for working out play sessions. */
+	public record Post(String rsn, String type, Instant at) {
+	}
+
+	/** Every Dink post that arrived from {@code since} on, oldest first, whatever it was and however it was judged. */
+	public List<Post> postsSince(Instant since) {
+		return db.sql("""
+				SELECT json_extract(body, '$.playerName') AS rsn, json_extract(body, '$.type'), received_at FROM inbox
+				WHERE received_at >= ? AND json_valid(body) AND rsn IS NOT NULL ORDER BY received_at, id""")
+				.param(since.toEpochMilli())
+				.query((rs, i) -> new Post(rs.getString(1), rs.getString(2), Instant.ofEpochMilli(rs.getLong(3))))
+				.list();
+	}
+
 	public List<DinkAccount> dinkAccounts() {
 		return db.sql("""
 				SELECT json_extract(body, '$.playerName') AS rsn, MAX(received_at), COUNT(*) FROM inbox
