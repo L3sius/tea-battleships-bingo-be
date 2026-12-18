@@ -3864,7 +3864,8 @@
             },
             {
               "name": "Toktz-xil-ul",
-              "sources": "any"
+              "sources": "any",
+              "min_quantity": 1
             },
             {
               "name": "Toktz-mej-tal",
