@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.teaclan.battleships.TestData;
 import com.teaclan.battleships.crew.PresenceTracker;
@@ -34,6 +37,8 @@ import com.teaclan.battleships.engine.Journal;
 import com.teaclan.battleships.engine.Store;
 import com.teaclan.battleships.notify.TeabotNotifier;
 import com.teaclan.battleships.notify.TeabotProperties;
+
+import tools.jackson.databind.JsonNode;
 
 /** One whole game through HTTP: setup, placement, Dink, firing, and what each audience can see. */
 @SpringBootTest
@@ -63,6 +68,40 @@ class ApiTest {
 
 	@Autowired
 	TransactionTemplate tx;
+
+	@Autowired
+	Broadcaster broadcaster;
+
+	/** A stream subscriber that keeps each event it is sent as {@code name} and {@code data}. */
+	static class Capture extends SseEmitter {
+		record Sent(String name, JsonNode data) {
+		}
+
+		final List<Sent> sent = new CopyOnWriteArrayList<>();
+
+		Capture() {
+			super(0L);
+		}
+
+		@Override
+		public void send(SseEventBuilder builder) throws IOException {
+			StringBuilder text = new StringBuilder();
+			for (var part : builder.build()) {
+				text.append(part.getData() instanceof String s ? s : Journal.JSON.writeValueAsString(part.getData()));
+			}
+			String raw = text.toString();
+			if (!raw.startsWith("event:")) {
+				return;
+			}
+			String name = raw.substring("event:".length(), raw.indexOf('\n'));
+			String data = raw.substring(raw.indexOf("data:") + "data:".length()).trim();
+			sent.add(new Sent(name, Journal.JSON.readTree(data)));
+		}
+
+		List<Sent> named(String name) {
+			return sent.stream().filter(s -> s.name().equals(name)).toList();
+		}
+	}
 
 	@Test
 	void aWholeGame() throws Exception {
@@ -114,6 +153,8 @@ class ApiTest {
 				{"type": "LOOT", "playerName": "Alice", "extra": {"source": "Kalphite Queen",
 				 "items": [{"name": "Dragon pickaxe", "quantity": 1, "priceEach": 1}]}}""";
 		mvc.perform(post("/dink").content(pickaxe)).andExpect(status().isUnauthorized());
+		Capture stream = new Capture();
+		broadcaster.add(stream);
 		mvc.perform(MockMvcRequestBuilders.multipart("/dink").param("token", "dink-secret")
 				.part(new MockPart("payload_json", pickaxe.getBytes())))
 				.andExpect(status().isOk());
@@ -132,6 +173,29 @@ class ApiTest {
 		// One kind only: the loot is there, and there are no pets yet.
 		mvc.perform(get("/feed").param("kind", "loot")).andExpect(jsonPath("$[0].observation.kind").value("loot"));
 		mvc.perform(get("/feed").param("kind", "pet")).andExpect(jsonPath("$").isEmpty());
+
+		// The stream carried all of it, so a client applies it without refetching: the update holds the new state and
+		// only the task row that moved, then the feed line follows.
+		JsonNode update = stream.named("update").getLast().data();
+		assertThat(update.get("state").get("teams").get(0).get("bullets").asInt()).isEqualTo(1);
+		assertThat(update.get("state").get("seq").asLong()).isEqualTo(update.get("seq").asLong());
+		assertThat(update.get("tasks").get("0")).hasSize(1);
+		assertThat(update.get("tasks").get("0").get(0).get("completedBy").asString()).isEqualTo("Alice");
+		assertThat(update.get("tasks").has("1")).isFalse();
+		JsonNode line = stream.named("feed").getLast().data();
+		assertThat(line.get("member").asString()).isEqualTo("Alice");
+		assertThat(line.get("counted").asBoolean()).isTrue();
+		assertThat(line.get("observation").get("items").get(0).get("name").asString()).isEqualTo("Dragon pickaxe");
+
+		// A post from an account nobody registered is kept, but stays off the feed and the stream.
+		mvc.perform(MockMvcRequestBuilders.multipart("/dink").param("token", "dink-secret")
+				.part(new MockPart("payload_json", """
+						{"type": "LOOT", "playerName": "Mallory", "extra": {"source": "Goblin",
+						 "items": [{"name": "Bones", "quantity": 1, "priceEach": 1}]}}""".getBytes())))
+				.andExpect(status().isOk());
+		game.drainInbox();
+		mvc.perform(get("/feed")).andExpect(jsonPath("$[?(@.rsn == 'Mallory')]").isEmpty());
+		assertThat(stream.named("feed")).hasSize(1);
 
 		// Tasks and bullets are public: anyone may count them.
 		mvc.perform(get("/teams/0/tasks"))
@@ -177,7 +241,8 @@ class ApiTest {
 
 		// A restart replays the journal into the same game.
 		GameService restarted = new GameService(game.rules(), ingest, store, tx, new Broadcaster(),
-				new PresenceTracker(store), new TeabotNotifier(new TeabotProperties(null, null, null, null)));
+				new PresenceTracker(store), new TeabotNotifier(new TeabotProperties(null, null, null, null)),
+				new LivePayloads());
 		String before = Journal.JSON.writeValueAsString(game.read(s -> Views.state(s, game.rules(), 0)));
 		String after = Journal.JSON.writeValueAsString(restarted.read(s -> Views.state(s, game.rules(), 0)));
 		assertThat(after).isEqualTo(before);

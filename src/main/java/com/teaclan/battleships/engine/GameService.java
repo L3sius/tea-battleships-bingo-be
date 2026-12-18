@@ -3,6 +3,8 @@ package com.teaclan.battleships.engine;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
@@ -42,6 +44,7 @@ public class GameService {
 	private final Broadcaster broadcaster;
 	private final PresenceTracker presence;
 	private final TeabotNotifier notifier;
+	private final StreamPayloads payloads;
 	/** Runs inbox drains off the request thread, one at a time. */
 	private final ExecutorService inboxWorker = Executors.newSingleThreadExecutor();
 
@@ -49,7 +52,7 @@ public class GameService {
 	private long seq;
 
 	public GameService(Rules rules, Ingest ingest, Store store, TransactionTemplate tx, Broadcaster broadcaster,
-			PresenceTracker presence, TeabotNotifier notifier) {
+			PresenceTracker presence, TeabotNotifier notifier, StreamPayloads payloads) {
 		this.rules = rules;
 		this.ingest = ingest;
 		this.store = store;
@@ -57,6 +60,7 @@ public class GameService {
 		this.broadcaster = broadcaster;
 		this.presence = presence;
 		this.notifier = notifier;
+		this.payloads = payloads;
 		rebuild();
 	}
 
@@ -121,20 +125,31 @@ public class GameService {
 		for (Store.InboxRow row : store.pendingInbox()) {
 			List<Broadcaster.Update> out = new ArrayList<>();
 			List<Announcements.Announcement> news = new ArrayList<>();
+			List<Store.ObservationRow> observed = new ArrayList<>();
+			String[] verdict = new String[1];
 			try {
-				tx.executeWithoutResult(status -> store.setVerdict(row.id(), ingestRow(row, out, news)));
+				tx.executeWithoutResult(status -> {
+					verdict[0] = ingestRow(row, out, news, observed);
+					store.setVerdict(row.id(), verdict[0]);
+				});
 			} catch (RuntimeException e) {
 				log.error("inbox row {} failed", row.id(), e);
 				rebuild();
 				return;
 			}
 			out.forEach(this::publish);
+			// After the update, so a client already has the progress the post made when its feed line arrives.
+			observed.forEach(o -> broadcaster.feed(payloads.feedItem(state, o.withVerdict(verdict[0]))));
 			notifier.announceDeaths(news, row.receivedAt());
 		}
 	}
 
-	/** {@code news} collects what to post to Discord once the row has committed: a team member's death. */
-	private String ingestRow(Store.InboxRow row, List<Broadcaster.Update> out, List<Announcements.Announcement> news) {
+	/**
+	 * {@code news} collects what to post to Discord once the row has committed (a team member's death), and
+	 * {@code observed} the feed line for the stream (without its verdict yet).
+	 */
+	private String ingestRow(Store.InboxRow row, List<Broadcaster.Update> out, List<Announcements.Announcement> news,
+			List<Store.ObservationRow> observed) {
 		if (state.phase() != GameState.Phase.RUNNING) {
 			return "the game is not running";
 		}
@@ -161,7 +176,11 @@ public class GameService {
 			}
 		}
 		Integer team = state.memberOf(rsn).map(GameState.Member::team).orElse(null);
-		store.insertObservation(row.id(), row.receivedAt(), rsn, team, obs, Journal.write(Observation.class, obs));
+		String json = Journal.write(Observation.class, obs);
+		long observationId = store.insertObservation(row.id(), row.receivedAt(), rsn, team, obs, json);
+		if (team != null) {
+			observed.add(new Store.ObservationRow(observationId, row.receivedAt(), team, rsn, json, null));
+		}
 		if (obs instanceof Observation.Death d && team != null && notifier.enabled()) {
 			String player = state.memberOf(rsn).map(GameState.Member::name).orElse(rsn);
 			news.add(Announcements.death(player, state.team(team).name(), d.killer(), d.pvp(), Announcements.Pick.RANDOM));
@@ -231,13 +250,35 @@ public class GameService {
 		broadcaster.heartbeat();
 	}
 
-	/** Sends an update to the live stream and, when teabot is set up, its news to Discord. Call under the lock. */
+	/**
+	 * Sends an update to the live stream, with the state and task rows it changed, and, when teabot is set up, its
+	 * news to Discord. Call under the lock, right after the update was applied.
+	 */
 	private void publish(Broadcaster.Update update) {
-		broadcaster.publish(update);
+		broadcaster.publish(new Broadcaster.Update(update.seq(), update.at(), update.events(),
+				payloads.state(state, rules, update.seq()),
+				payloads.changedTasks(state, rules, teamsTouched(update.events()))));
 		if (notifier.enabled()) {
 			notifier.announce(Announcements.of(update.events(), id -> state.team(id).name(), rules,
 					Announcements.Pick.RANDOM), update.at());
 		}
+	}
+
+	/** The teams whose task lists these events may have changed. */
+	private Set<Integer> teamsTouched(List<Event> events) {
+		Set<Integer> teams = new TreeSet<>();
+		for (Event e : events) {
+			switch (e) {
+				case Event.TeamUpdated u -> teams.add(u.team());
+				case Event.TaskCompleted c -> teams.add(c.team());
+				// Member names are in every row's crew; the start reveals the whole list.
+				case Event.RosterChanged r -> state.teams().forEach(t -> teams.add(t.id()));
+				case Event.GameStarted g -> state.teams().forEach(t -> teams.add(t.id()));
+				default -> {
+				}
+			}
+		}
+		return teams;
 	}
 
 	/** Replays the live journal from scratch. */
@@ -255,5 +296,6 @@ public class GameService {
 		}
 		state = fresh;
 		seq = Math.max(last, store.lastSeq());
+		payloads.reset(state, rules);
 	}
 }

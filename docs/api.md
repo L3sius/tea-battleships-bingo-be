@@ -130,7 +130,7 @@ That team's whole task list with progress, shaped like `/team/me`'s `tasks`. Onl
 
 ### `GET /feed?team=&counted=&kind=&before=&limit=200`
 
-Every team's Dink activity, newest first (at most 500 per call): every accepted drop, kill, clue, slayer task, pet, combat achievement and death, whether or not it counted.
+Every team's Dink activity, newest first (at most 500 per call): every accepted drop, kill, clue, slayer task, pet, combat achievement and death, whether or not it counted. Posts from accounts nobody registered are kept for the admin page but left out.
 
 ```json
 [{ "id": 812, "at": "...", "team": 0, "rsn": "Alice Alt", "member": "Alice", "counted": true,
@@ -141,7 +141,7 @@ Every team's Dink activity, newest first (at most 500 per call): every accepted 
 - `counted` is true when the event moved one of the team's tasks.
 - `observation.kind` is `loot` (`source`, `items`), `clue` (`tier`, `items`), `kill_count` (`boss`, `seconds` or null, `lap`: true for an agility lap, where `boss` is the course), `slayer` (`task`), `pet` (`name`), `combat_achievement` (`task`) or `death` (`killer` or null, `pvp`).
 - A clue's region is never sent: where a casket was opened answers a cryptic clue.
-- Nothing on the stream announces new activity; poll this.
+- Load it once: the stream's `feed` event pushes each new item as it is accepted. Reload after the stream reconnects.
 
 ### `GET /crew`
 
@@ -181,8 +181,16 @@ Server-sent events. One `update` per journal entry, with the entry's `seq` as th
 ```
 event: update
 id: 43
-data: {"seq":43,"at":"...","events":[{"type":"shot_fired", ...}]}
+data: {"seq":43,"at":"...","events":[{"type":"shot_fired", ...}],"state":{...},"tasks":{"0":[...]}}
 ```
+
+A live update carries what it changed, so a client applies it instead of refetching:
+
+- `state` is `GET /state` as of this update (its `seq` is the update's).
+- `tasks` holds, by team id, the rows of that team's task list (shaped as in `/teams/{id}/tasks`) that changed with this update. Teams with no change are left out, so `{}` means no task moved. A row whose `id` the client doesn't have yet (the start reveals the secret tasks) means: reload that team's list.
+- Updates replayed after a reconnect have `state` and `tasks` null: refetch `/state` and the task lists the events touch, as the event table below says.
+
+Each accepted Dink post from an account on a team also arrives as `event: feed`, without an id, its `data` one `/feed` item, sent after the update the post caused. A client that reconnects reloads `/feed` instead of expecting missed ones.
 
 `EventSource` resends `Last-Event-ID` on reconnect, and the server replays every update after it, so nothing is missed. A client that reconnects with a new `EventSource` cannot set that header and passes `?lastEventId=43` instead. Updates may repeat across a reconnect; ignore any `seq` you have already applied. After an admin revert the server sends `event: resync`: refetch `/state` (and `/team/me`).
 

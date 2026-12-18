@@ -101,7 +101,8 @@ public class Store implements Ingest.RecentLoot {
 		db.sql("UPDATE journal SET events = ? WHERE seq = ?").params(events, seq).update();
 	}
 
-	public void insertObservation(long inboxId, Instant at, String rsn, Integer team, Observation obs, String json) {
+	/** Stores an accepted Dink event; returns its id, which is also its {@code /feed} id. */
+	public long insertObservation(long inboxId, Instant at, String rsn, Integer team, Observation obs, String json) {
 		String kind = switch (obs) {
 			case Observation.Loot o -> "loot";
 			case Observation.Clue o -> "clue";
@@ -112,12 +113,13 @@ public class Store implements Ingest.RecentLoot {
 			case Observation.Death o -> "death";
 		};
 		String source = obs.lootSource();
-		db.sql("""
+		return db.sql("""
 				INSERT INTO observations (inbox_id, at, rsn, rsn_key, team, kind, source_key, fingerprint, observation)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""")
 				.params(inboxId, at.toEpochMilli(), rsn, Names.norm(rsn), team, kind,
 						source == null ? null : Names.norm(source), Ingest.fingerprint(obs), json)
-				.update();
+				.query(Long.class)
+				.single();
 	}
 
 	@Override
@@ -130,17 +132,21 @@ public class Store implements Ingest.RecentLoot {
 
 	/** One accepted Dink event. {@code verdict} is "progress" when it moved one of the team's tasks. */
 	public record ObservationRow(long id, Instant at, int team, String rsn, String observation, String verdict) {
+		public ObservationRow withVerdict(String verdict) {
+			return new ObservationRow(id, at, team, rsn, observation, verdict);
+		}
 	}
 
 	/**
-	 * Accepted Dink events, newest first. {@code team} null means every team; {@code countedOnly} keeps just the ones
-	 * that moved a task. {@code before} pages back: only ids below it.
+	 * Accepted Dink events of accounts on a team, newest first. {@code team} null means every team; {@code countedOnly}
+	 * keeps just the ones that moved a task. {@code before} pages back: only ids below it. Posts from accounts nobody
+	 * registered are stored without a team and left out (they used to show as the first team's).
 	 */
 	public List<ObservationRow> observations(Integer team, boolean countedOnly, String kind, Long before, int limit) {
 		return db.sql("""
 				SELECT o.id, o.at, o.team, o.rsn, o.observation, i.verdict FROM observations o
 				JOIN inbox i ON i.id = o.inbox_id
-				WHERE (:team IS NULL OR o.team = :team) AND (:counted = 0 OR i.verdict = 'progress')
+				WHERE o.team IS NOT NULL AND (:team IS NULL OR o.team = :team) AND (:counted = 0 OR i.verdict = 'progress')
 				  AND (:kind IS NULL OR json_extract(o.observation, '$.kind') = :kind)
 				  AND (:before IS NULL OR o.id < :before)
 				ORDER BY o.id DESC LIMIT :limit""")

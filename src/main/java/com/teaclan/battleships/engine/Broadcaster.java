@@ -3,6 +3,7 @@ package com.teaclan.battleships.engine;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.springframework.stereotype.Component;
@@ -12,12 +13,20 @@ import com.teaclan.battleships.game.Event;
 
 /**
  * The live stream's subscribers. Each journal entry goes out as one {@code update} whose SSE id is its sequence
- * number, so a reconnecting client sends {@code Last-Event-ID} and gets what it missed.
+ * number, so a reconnecting client sends {@code Last-Event-ID} and gets what it missed. Each accepted Dink post goes
+ * out as a {@code feed} event, without an id: a client that reconnects reloads the feed instead.
  */
 @Component
 public class Broadcaster {
-	/** One journal entry's events. */
-	public record Update(long seq, Instant at, List<Event> events) {
+	/**
+	 * One journal entry's events. A live update also carries what they changed, so clients apply it without
+	 * refetching: {@code state} as {@code GET /state} shows it, and {@code tasks}, the rows of each team's task list
+	 * that moved. Updates replayed to a reconnecting client carry neither (null): those clients refetch.
+	 */
+	public record Update(long seq, Instant at, List<Event> events, Object state, Map<Integer, List<?>> tasks) {
+		public Update(long seq, Instant at, List<Event> events) {
+			this(seq, at, events, null, null);
+		}
 	}
 
 	private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
@@ -31,6 +40,11 @@ public class Broadcaster {
 
 	public void publish(Update update) {
 		emitters.forEach(e -> send(e, update));
+	}
+
+	/** One accepted Dink post, shaped as a {@code GET /feed} item. */
+	public void feed(Object item) {
+		emitters.forEach(e -> trySend(e, SseEmitter.event().name("feed").data(item)));
 	}
 
 	/** History was rewritten (an admin revert): clients must refetch everything. */
