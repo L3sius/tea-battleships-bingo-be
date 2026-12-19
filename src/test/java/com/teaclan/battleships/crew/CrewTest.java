@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -64,6 +65,23 @@ class CrewTest {
 		assertThat(ring.has("Skeleton")).isTrue();
 		assertThat(ring.has("skeleton (barrows)")).isTrue();
 		assertThat(ring.has("Skeleton mage")).isFalse();
+	}
+
+	@Test
+	void aKillAndItsLootCountOnceWhenDinkNamesTheBossTwoWays() {
+		// Dink's kill count says "Whisperer", its loot "The Whisperer": one activity, and it helps the tasks
+		// written either way.
+		List<Activity> doing = Activity.of(List.of(
+				at(10, new Observation.KillCount("Whisperer", null)),
+				at(10, loot("The Whisperer", drop("Shadow quartz", 1, 0))),
+				at(5, new Observation.KillCount("Whisperer", null)),
+				at(5, loot("The Whisperer", drop("Shadow quartz", 1, 0)))), 2);
+		assertThat(doing).hasSize(1);
+		Activity whisperer = doing.getFirst();
+		assertThat(whisperer.count()).isEqualTo(2);
+		assertThat(whisperer.helps(new Places(Set.of("whisperer"), Set.of()))).isTrue();
+		assertThat(whisperer.helps(new Places(Set.of("the whisperer"), Set.of()))).isTrue();
+		assertThat(whisperer.helps(new Places(Set.of("the leviathan"), Set.of()))).isFalse();
 	}
 
 	@Test
