@@ -76,11 +76,18 @@ public record Places(Set<String> sources, Set<ClueTier> tiers) {
 
 	/**
 	 * Whether loot from (or a kill of) {@code source} moves the task. The wiki tells monsters apart by place
-	 * ("Skeleton (Barrows)") where Dink just says "Skeleton", so the name without its brackets matches too.
+	 * ("Skeleton (Barrows)") where Dink just says "Skeleton", so the name without its brackets matches too. A leading
+	 * "The" doesn't count either: Dink's kill count says "Hueycoatl" where its loot and the wiki say "The Hueycoatl".
 	 */
 	public boolean has(String source) {
-		String s = Names.norm(source);
-		return sources.contains(s) || sources.stream().anyMatch(p -> p.endsWith(")") && bare(p).equals(s));
+		String s = withoutThe(Names.norm(source));
+		return sources.stream().map(Places::withoutThe)
+				.anyMatch(p -> p.equals(s) || (p.endsWith(")") && bare(p).equals(s)));
+	}
+
+	/** A normalised name without a leading "the ". */
+	static String withoutThe(String name) {
+		return name.startsWith("the ") ? name.substring(4) : name;
 	}
 
 	public boolean has(ClueTier tier) {

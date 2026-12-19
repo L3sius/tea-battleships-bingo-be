@@ -85,6 +85,16 @@ class CrewTest {
 	}
 
 	@Test
+	void aKillAloneHelpsATaskWhoseSourceTheWikiNamesWithThe() {
+		// The wiki's drop tables say "The Hueycoatl"; a lone kill count says "Hueycoatl".
+		Activity kill = Activity.of(List.of(at(1, new Observation.KillCount("Hueycoatl", null))), 1).getFirst();
+		assertThat(kill.helps(new Places(Set.of("the hueycoatl"), Set.of()))).isTrue();
+		assertThat(new Places(Set.of("hueycoatl"), Set.of()).has("The Hueycoatl")).isTrue();
+		// Only a leading "The": a name that merely contains it stays apart.
+		assertThat(new Places(Set.of("the hueycoatl"), Set.of()).has("Other Hueycoatl")).isFalse();
+	}
+
+	@Test
 	void aKillAndItsLootCountOnceAndTheBusiestActivityLeads() {
 		List<Activity> doing = Activity.of(List.of(
 				at(20, new Observation.KillCount("Abyssal Sire", null)),

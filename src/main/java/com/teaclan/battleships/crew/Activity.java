@@ -3,11 +3,9 @@ package com.teaclan.battleships.crew;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 import com.teaclan.battleships.challenge.ClueTier;
 import com.teaclan.battleships.dink.Names;
@@ -19,10 +17,8 @@ import com.teaclan.battleships.dink.Observation;
  *
  * @param label the source or boss as Dink names it, or the clue tier ("hard")
  * @param count kills, drops or caskets in the window
- * @param names every spelling of the source seen in the window: Dink's kill count says "Whisperer" where its loot
- *        says "The Whisperer", and tasks follow whichever they count
  */
-public record Activity(String kind, String label, int count, Instant since, Instant at, Set<String> names) {
+public record Activity(String kind, String label, int count, Instant since, Instant at) {
 	/** One accepted Dink event and when it came in. */
 	public record Seen(Instant at, Observation observation) {
 	}
@@ -53,8 +49,9 @@ public record Activity(String kind, String label, int count, Instant since, Inst
 	}
 
 	private static Tally tally(Map<String, Tally> tallies, String kind, String label, Instant at) {
-		Tally t = tallies.computeIfAbsent(kind + ":" + withoutThe(Names.norm(label)), k -> new Tally(kind, label, at));
-		t.names.add(label);
+		// Dink's kill count says "Whisperer" where its loot says "The Whisperer": one activity.
+		Tally t = tallies.computeIfAbsent(kind + ":" + Places.withoutThe(Names.norm(label)),
+				k -> new Tally(kind, label, at));
 		if (at.isBefore(t.since)) {
 			t.since = at;
 		}
@@ -66,15 +63,9 @@ public record Activity(String kind, String label, int count, Instant since, Inst
 		return t;
 	}
 
-	/** Whether this activity moves a task worked on at {@code places}, under any of its names. */
+	/** Whether this activity moves a task worked on at {@code places}. */
 	public boolean helps(Places places) {
-		return "clue".equals(kind)
-				? places.has(ClueTier.valueOf(label.toUpperCase(Locale.ROOT)))
-				: names.stream().anyMatch(places::has);
-	}
-
-	private static String withoutThe(String name) {
-		return name.startsWith("the ") ? name.substring(4) : name;
+		return "clue".equals(kind) ? places.has(ClueTier.valueOf(label.toUpperCase(Locale.ROOT))) : places.has(label);
 	}
 
 	private static final class Tally {
@@ -82,7 +73,6 @@ public record Activity(String kind, String label, int count, Instant since, Inst
 		String label;
 		Instant since;
 		Instant at;
-		final Set<String> names = new LinkedHashSet<>();
 		int kills;
 		int drops;
 
@@ -94,7 +84,7 @@ public record Activity(String kind, String label, int count, Instant since, Inst
 		}
 
 		Activity activity() {
-			return new Activity(kind, label, Math.max(kills, drops), since, at, Set.copyOf(names));
+			return new Activity(kind, label, Math.max(kills, drops), since, at);
 		}
 	}
 }
