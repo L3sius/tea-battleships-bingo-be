@@ -5799,7 +5799,7 @@
       "category": "Clues",
       "description": "Open a hard casket beside them, then defeat the Royal Titans 500 times",
       "riddles": [
-        "Calls himself a god, but he was just a furry."
+        "His daughter climbed the mountain and never came home."
       ],
       "est_hours": 13.0,
       "tags": [
@@ -5820,7 +5820,7 @@
               "filter": {
                 "by": "region",
                 "region_ids": [
-                  11165
+                  11065
                 ]
               }
             }
