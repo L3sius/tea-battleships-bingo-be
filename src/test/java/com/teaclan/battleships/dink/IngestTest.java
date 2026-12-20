@@ -76,6 +76,12 @@ class IngestTest {
 				.isEqualTo(new Observation.Slayer("Dust Devils"));
 		assertThat(observed(payload("PET", """
 				{"petName": "Ikkle hydra", "duplicate": false}"""))).isEqualTo(new Observation.Pet("Ikkle hydra"));
+		// What Dink sent for New Eridu's Huberte on 2026-12-20: the broadcast's boss stayed in the name.
+		assertThat(observed(payload("PET", """
+				{"petName": "Huberte from Hueycoatl.", "duplicate": false, "previouslyOwned": false}""")))
+				.isEqualTo(new Observation.Pet("Huberte"));
+		assertThat(observed(payload("PET", """
+				{"petName": "Vet'ion Jr.", "duplicate": false}"""))).isEqualTo(new Observation.Pet("Vet'ion Jr."));
 		assertThat(observed(payload("COMBAT_ACHIEVEMENT", """
 				{"tier": "ELITE", "task": "Noxious Foe"}"""))).isEqualTo(new Observation.CombatAchievement("Noxious Foe"));
 		assertThat(observed(payload("DEATH", """

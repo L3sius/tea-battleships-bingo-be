@@ -18,6 +18,11 @@ import com.teaclan.battleships.challenge.ClueTier;
 public record Payload(String type, String playerName, boolean seasonalWorld, Integer regionId, JsonNode extra) {
 	private static final ObjectMapper JSON = JsonMapper.builder().build();
 	private static final Pattern LAP = Pattern.compile("\\s(?:lap|Total Ticket) count is", Pattern.CASE_INSENSITIVE);
+	/**
+	 * Dink takes a pet's name from the clan broadcast and strips only an " at 50 killcount." ending, so a broadcast
+	 * that names the boss instead leaves it in: "Huberte from Hueycoatl.". No pet's own name has " from " in it.
+	 */
+	private static final Pattern PET_SOURCE = Pattern.compile("\\s+from\\s.*$");
 
 	public static Payload parse(String body) {
 		JsonNode root;
@@ -64,7 +69,7 @@ public record Payload(String type, String playerName, boolean seasonalWorld, Int
 			// A pet Dink cannot name (untradeable pets in some setups) needs an admin completion.
 			case "PET" -> {
 				String name = text(extra, "petName");
-				yield name == null ? null : new Observation.Pet(name);
+				yield name == null ? null : new Observation.Pet(petName(name));
 			}
 			case "COMBAT_ACHIEVEMENT" -> new Observation.CombatAchievement(need("task"));
 			case "DEATH" -> {
@@ -138,6 +143,11 @@ public record Payload(String type, String playerName, boolean seasonalWorld, Int
 		} catch (IllegalArgumentException e) {
 			throw new IllegalArgumentException("unknown clue tier " + s);
 		}
+	}
+
+	/** "Huberte from Hueycoatl." to "Huberte". A name's own full stop stays: "Vet'ion Jr.". */
+	static String petName(String name) {
+		return PET_SOURCE.matcher(name).replaceFirst("");
 	}
 
 	/** "82 Dust Devils" to "Dust Devils". */
