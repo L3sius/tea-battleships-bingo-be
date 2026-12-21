@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -15,9 +16,14 @@ import com.teaclan.battleships.game.Event;
  * The live stream's subscribers. Each journal entry goes out as one {@code update} whose SSE id is its sequence
  * number, so a reconnecting client sends {@code Last-Event-ID} and gets what it missed. Each accepted Dink post goes
  * out as a {@code feed} event, without an id: a client that reconnects reloads the feed instead.
+ * <p>
+ * On shutdown it closes every stream before the web server starts waiting for open requests to finish: a stream never
+ * finishes by itself, so that wait used to run out systemd's stop timeout and end in a kill. Clients reconnect and
+ * catch up through {@code Last-Event-ID}. As a {@link SmartLifecycle} in the default phase it stops before the
+ * server's graceful shutdown, which runs in a lower one.
  */
 @Component
-public class Broadcaster {
+public class Broadcaster implements SmartLifecycle {
 	/**
 	 * One journal entry's events. A live update also carries what they changed, so clients apply it without
 	 * refetching: {@code state} as {@code GET /state} shows it, and {@code tasks}, the rows of each team's task list
@@ -30,8 +36,14 @@ public class Broadcaster {
 	}
 
 	private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
+	private volatile boolean stopped;
 
 	public void add(SseEmitter emitter) {
+		if (stopped) {
+			// Shutting down: a client that reconnected straight away would hold the server open again.
+			emitter.complete();
+			return;
+		}
 		emitters.add(emitter);
 		emitter.onCompletion(() -> emitters.remove(emitter));
 		emitter.onTimeout(() -> emitters.remove(emitter));
@@ -55,6 +67,24 @@ public class Broadcaster {
 	/** A comment line that keeps proxies from closing an idle stream. */
 	public void heartbeat() {
 		emitters.forEach(e -> trySend(e, SseEmitter.event().comment("ping")));
+	}
+
+	/** Streams are open from construction; this only makes the lifecycle call {@link #stop} on shutdown. */
+	@Override
+	public void start() {
+		stopped = false;
+	}
+
+	@Override
+	public void stop() {
+		stopped = true;
+		emitters.forEach(SseEmitter::complete);
+		emitters.clear();
+	}
+
+	@Override
+	public boolean isRunning() {
+		return !stopped;
 	}
 
 	public static boolean send(SseEmitter emitter, Update update) {
