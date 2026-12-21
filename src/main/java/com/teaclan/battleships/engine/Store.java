@@ -157,8 +157,48 @@ public class Store implements Ingest.RecentLoot {
 				.list();
 	}
 
-	/** Every account's presence from the whole inbox, for {@code PresenceTracker} to start from. */
+	/**
+	 * Every account's presence, keyed by normalised RSN, for {@code PresenceTracker} to start from. The first start
+	 * after the table was added fills it from the inbox, the slow way; after that each post keeps it current.
+	 */
 	public Map<String, Presence> presence() {
+		boolean empty = db.sql("SELECT NOT EXISTS (SELECT 1 FROM presence)").query(Boolean.class).single();
+		if (empty) {
+			presenceFromInbox().forEach((rsn, p) -> upsertPresence(Names.norm(rsn), p));
+		}
+		Map<String, Presence> out = new HashMap<>();
+		db.sql("SELECT rsn_key, last_post, last_login, last_logout, world FROM presence").query(rs -> {
+			Object world = rs.getObject(5);
+			out.put(rs.getString(1), new Presence(instant(rs, 2), instant(rs, 3), instant(rs, 4),
+					world instanceof Number n ? n.intValue() : null));
+		});
+		return out;
+	}
+
+	/**
+	 * Merges {@code p} into the account's row: each time keeps the later of the two, and the world goes with the later
+	 * LOGIN. SQLite evaluates every SET expression against the row as it was.
+	 */
+	public void upsertPresence(String rsnKey, Presence p) {
+		db.sql("""
+				INSERT INTO presence (rsn_key, last_post, last_login, last_logout, world) VALUES (?, ?, ?, ?, ?)
+				ON CONFLICT (rsn_key) DO UPDATE SET
+				    last_post = COALESCE(MAX(last_post, excluded.last_post), last_post, excluded.last_post),
+				    last_login = COALESCE(MAX(last_login, excluded.last_login), last_login, excluded.last_login),
+				    last_logout = COALESCE(MAX(last_logout, excluded.last_logout), last_logout, excluded.last_logout),
+				    world = CASE WHEN excluded.world IS NOT NULL AND excluded.last_login IS NOT NULL
+				                      AND (last_login IS NULL OR excluded.last_login >= last_login)
+				                 THEN excluded.world ELSE world END""")
+				.params(rsnKey, millis(p.lastPost()), millis(p.lastLogin()), millis(p.lastLogout()), p.world())
+				.update();
+	}
+
+	private static Long millis(Instant at) {
+		return at == null ? null : at.toEpochMilli();
+	}
+
+	/** Each RSN's presence worked out from every inbox body: slow, so only for filling the table. */
+	private Map<String, Presence> presenceFromInbox() {
 		Map<String, Presence> out = new HashMap<>();
 		db.sql("""
 				SELECT json_extract(body, '$.playerName') AS rsn,

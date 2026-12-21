@@ -11,14 +11,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockPart;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -29,6 +33,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.teaclan.battleships.TestData;
+import com.teaclan.battleships.crew.Presence;
 import com.teaclan.battleships.crew.PresenceTracker;
 import com.teaclan.battleships.dink.Ingest;
 import com.teaclan.battleships.engine.Broadcaster;
@@ -68,6 +73,9 @@ class ApiTest {
 
 	@Autowired
 	TransactionTemplate tx;
+
+	@Autowired
+	DataSource dataSource;
 
 	@Autowired
 	Broadcaster broadcaster;
@@ -266,6 +274,26 @@ class ApiTest {
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 		assertThat(Journal.JSON.readTree(body).get("discordWebhook").asString())
 				.isEqualTo("https://bs.example/api/dink?token=dink-secret");
+	}
+
+	@Test
+	void presenceIsFilledFromTheInboxOnceThenKeptCurrent() {
+		JdbcClient db = JdbcClient.create(dataSource);
+		db.sql("DELETE FROM presence").update();
+		Instant t0 = Instant.parse("2026-12-20T10:00:00Z");
+		// Two spellings of one account: the fill merges them, taking the later of each time.
+		store.insertInbox(t0, "{\"type\": \"LOGIN\", \"playerName\": \"Presence Pat\", \"extra\": {\"world\": 302}}");
+		store.insertInbox(t0.plusSeconds(60), "{\"type\": \"CHAT\", \"playerName\": \"presence  pat\", \"extra\": {}}");
+		store.insertInbox(t0.plusSeconds(120), "{\"type\": \"LOGOUT\", \"playerName\": \"PRESENCE PAT\", \"extra\": {}}");
+
+		Presence filled = store.presence().get("presence pat");
+		assertThat(filled).isEqualTo(new Presence(t0.plusSeconds(60), t0, t0.plusSeconds(120), 302));
+
+		// A post after startup reaches the table, so the next start sees it without the inbox.
+		new PresenceTracker(store).record("{\"type\": \"LOGIN\", \"playerName\": \"Presence Pat\", "
+				+ "\"extra\": {\"world\": 416}}", t0.plusSeconds(600));
+		assertThat(new PresenceTracker(store).of("Presence Pat"))
+				.isEqualTo(new Presence(t0.plusSeconds(60), t0.plusSeconds(600), t0.plusSeconds(120), 416));
 	}
 
 	private MockHttpServletRequestBuilder admin(String json) {

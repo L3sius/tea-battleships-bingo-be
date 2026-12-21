@@ -35,3 +35,13 @@ CREATE INDEX IF NOT EXISTS observations_dedup ON observations (rsn_key, source_k
 
 -- The crew page reads the last half hour of every account.
 CREATE INDEX IF NOT EXISTS observations_at ON observations (at);
+
+-- Each account's latest Dink activity, keyed by normalised RSN, updated as posts arrive, so startup needn't scan
+-- every inbox body for it. Filled from the inbox once when it starts empty.
+CREATE TABLE IF NOT EXISTS presence (
+    rsn_key TEXT PRIMARY KEY,
+    last_post INTEGER,
+    last_login INTEGER,
+    last_logout INTEGER,
+    world INTEGER
+);
