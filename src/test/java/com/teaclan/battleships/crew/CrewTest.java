@@ -8,6 +8,7 @@ import static org.assertj.core.groups.Tuple.tuple;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -107,6 +108,33 @@ class CrewTest {
 				.containsExactly(tuple("source", "Abyssal Sire", 2),
 						tuple("clue", "hard", 1));
 		assertThat(doing.getFirst().since()).isEqualTo(NOW.minus(Duration.ofMinutes(20)));
+	}
+
+	@Test
+	void theActivityAPlayerMovedToLeadsOverABusierOneTheyLeft() {
+		// Thirteen Venator kills twenty minutes ago, then three Spindel kills in the last few: Spindel is what they're
+		// doing, though the window still counts both in full.
+		List<Activity.Seen> seen = new ArrayList<>();
+		for (int m = 30; m > 17; m--) {
+			seen.add(at(m, new Observation.KillCount("Venator", null)));
+		}
+		for (int m = 3; m > 0; m--) {
+			seen.add(at(m, new Observation.KillCount("Spindel", null)));
+		}
+		assertThat(Activity.of(seen, 2)).extracting(Activity::label, Activity::count)
+				.containsExactly(tuple("Spindel", 3), tuple("Venator", 13));
+	}
+
+	@Test
+	void aSlowBossWithNoKillInTheLastFewMinutesStillLeadsByItsLatestKill() {
+		// Seven minutes a kill: none in the lead's span but the last, which an older, busier activity can't beat.
+		List<Activity> doing = Activity.of(List.of(
+				at(29, loot("Skeleton", drop("Bones", 1, 0))),
+				at(28, loot("Skeleton", drop("Bones", 1, 0))),
+				at(27, loot("Skeleton", drop("Bones", 1, 0))),
+				at(14, new Observation.KillCount("Phosani's Nightmare", null)),
+				at(7, new Observation.KillCount("Phosani's Nightmare", null))), 2);
+		assertThat(doing).extracting(Activity::label).containsExactly("Phosani's Nightmare", "Skeleton");
 	}
 
 	@Test
