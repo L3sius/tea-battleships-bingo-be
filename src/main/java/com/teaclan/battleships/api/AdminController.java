@@ -1,7 +1,6 @@
 package com.teaclan.battleships.api;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -164,8 +163,7 @@ public class AdminController {
 	@GetMapping("/overview")
 	public Views.AdminView overview(@RequestHeader(name = CODE, required = false) String code) {
 		requireAdmin(code);
-		Map<String, Store.DinkAccount> dink = new LinkedHashMap<>();
-		store.dinkAccounts().forEach(a -> dink.putIfAbsent(Names.norm(a.rsn()), a));
+		Map<String, Store.DinkAccount> dink = store.dinkAccounts();
 		List<Views.JournalEntry> journal = store.journalTail(50).stream()
 				.map(r -> new Views.JournalEntry(r.seq(), r.at(), r.command()))
 				.toList();

@@ -45,3 +45,13 @@ CREATE TABLE IF NOT EXISTS presence (
     last_logout INTEGER,
     world INTEGER
 );
+
+-- Each account's Dink post count and latest post of any kind, for the admin overview, kept current as posts arrive:
+-- counting them from the inbox took seconds, and the admin page asks often. Filled from the inbox once when it
+-- starts empty. `rsn` is the spelling of the latest post.
+CREATE TABLE IF NOT EXISTS dink_accounts (
+    rsn_key TEXT PRIMARY KEY,
+    rsn TEXT NOT NULL,
+    last_post INTEGER NOT NULL,
+    posts INTEGER NOT NULL
+);

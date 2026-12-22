@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -262,11 +263,42 @@ public class Store implements Ingest.RecentLoot {
 				.list();
 	}
 
-	public List<DinkAccount> dinkAccounts() {
-		return db.sql("""
+	/** Every account Dink has posted for, keyed by normalised RSN, latest post first. */
+	public Map<String, DinkAccount> dinkAccounts() {
+		Map<String, DinkAccount> out = new LinkedHashMap<>();
+		db.sql("SELECT rsn_key, rsn, last_post, posts FROM dink_accounts ORDER BY last_post DESC").query(rs -> {
+			out.put(rs.getString(1), new DinkAccount(rs.getString(2), Instant.ofEpochMilli(rs.getLong(3)), rs.getLong(4)));
+		});
+		return out;
+	}
+
+	/** Counts {@code posts} more Dink posts for an account, the latest at {@code at}, spelled {@code rsn}. */
+	public void countDinkPosts(String rsn, Instant at, long posts) {
+		db.sql("""
+				INSERT INTO dink_accounts (rsn_key, rsn, last_post, posts) VALUES (?, ?, ?, ?)
+				ON CONFLICT (rsn_key) DO UPDATE SET
+				    rsn = CASE WHEN excluded.last_post >= last_post THEN excluded.rsn ELSE rsn END,
+				    last_post = MAX(last_post, excluded.last_post),
+				    posts = posts + excluded.posts""")
+				.params(Names.norm(rsn), rsn, at.toEpochMilli(), posts)
+				.update();
+	}
+
+	/**
+	 * Fills the account counts from the inbox, the slow way, if the table is empty: the first start after it was
+	 * added. After that each post keeps it current.
+	 */
+	public void fillDinkAccounts() {
+		boolean empty = db.sql("SELECT NOT EXISTS (SELECT 1 FROM dink_accounts)").query(Boolean.class).single();
+		if (!empty) {
+			return;
+		}
+		db.sql("""
 				SELECT json_extract(body, '$.playerName') AS rsn, MAX(received_at), COUNT(*) FROM inbox
-				WHERE json_valid(body) AND rsn IS NOT NULL GROUP BY rsn ORDER BY MAX(received_at) DESC""")
+				WHERE json_valid(body) AND rsn IS NOT NULL GROUP BY rsn ORDER BY MAX(received_at)""")
 				.query((rs, i) -> new DinkAccount(rs.getString(1), Instant.ofEpochMilli(rs.getLong(2)), rs.getLong(3)))
-				.list();
+				.list()
+				// Oldest first, so where spellings differ the latest one's is kept.
+				.forEach(a -> countDinkPosts(a.rsn(), a.lastPost(), a.posts()));
 	}
 }

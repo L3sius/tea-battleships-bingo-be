@@ -296,6 +296,28 @@ class ApiTest {
 				.isEqualTo(new Presence(t0.plusSeconds(60), t0.plusSeconds(600), t0.plusSeconds(120), 416));
 	}
 
+	@Test
+	void dinkAccountCountsAreFilledFromTheInboxOnceThenKeptCurrent() {
+		JdbcClient db = JdbcClient.create(dataSource);
+		db.sql("DELETE FROM dink_accounts").update();
+		Instant t0 = Instant.parse("2026-12-20T10:00:00Z");
+		// Two spellings of one account: the fill adds them up under the latest spelling.
+		store.insertInbox(t0, "{\"type\": \"LOGIN\", \"playerName\": \"Count Carl\", \"extra\": {}}");
+		store.insertInbox(t0.plusSeconds(60), "{\"type\": \"CHAT\", \"playerName\": \"count  carl\", \"extra\": {}}");
+		store.insertInbox(t0.plusSeconds(90), "not json");
+
+		store.fillDinkAccounts();
+		assertThat(store.dinkAccounts().get("count carl"))
+				.isEqualTo(new Store.DinkAccount("count  carl", t0.plusSeconds(60), 2));
+
+		// Filled once: a later start doesn't count the inbox again, and each post adds one.
+		store.fillDinkAccounts();
+		new PresenceTracker(store).record("{\"type\": \"LOGOUT\", \"playerName\": \"Count Carl\", \"extra\": {}}",
+				t0.plusSeconds(600));
+		assertThat(store.dinkAccounts().get("count carl"))
+				.isEqualTo(new Store.DinkAccount("Count Carl", t0.plusSeconds(600), 3));
+	}
+
 	private MockHttpServletRequestBuilder admin(String json) {
 		return post("/admin/action").header("X-Admin-Code", "test-admin")
 				.contentType(MediaType.APPLICATION_JSON).content(json);

@@ -14,7 +14,8 @@ import com.teaclan.battleships.engine.Store;
 /**
  * Every account's presence, kept in memory so the crew page doesn't scan the whole inbox on each request. Loaded from
  * the presence table at startup, then fed each Dink post as it arrives, whatever the game phase and whether or not it
- * counts. Each post is written through to the table too, so the next start has it without reading the inbox.
+ * counts. Each post is written through to the table too, so the next start has it without reading the inbox. It
+ * also counts each account's posts for the admin overview.
  */
 @Component
 public class PresenceTracker {
@@ -24,6 +25,7 @@ public class PresenceTracker {
 	public PresenceTracker(Store store) {
 		this.store = store;
 		byAccount.putAll(store.presence());
+		store.fillDinkAccounts();
 	}
 
 	/** One raw Dink post. Anything that doesn't parse is ignored here; the inbox reports it. */
@@ -40,6 +42,7 @@ public class PresenceTracker {
 		Presence post = Presence.NEVER.after(p.type(), at, loginWorld);
 		byAccount.merge(key, post, (old, fresh) -> old.after(p.type(), at, loginWorld));
 		store.upsertPresence(key, post);
+		store.countDinkPosts(p.playerName(), at, 1);
 	}
 
 	public Presence of(String rsn) {
