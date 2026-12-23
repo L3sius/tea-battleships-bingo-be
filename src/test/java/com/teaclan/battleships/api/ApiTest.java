@@ -1,6 +1,7 @@
 package com.teaclan.battleships.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -44,6 +45,7 @@ import com.teaclan.battleships.notify.TeabotNotifier;
 import com.teaclan.battleships.notify.TeabotProperties;
 
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /** One whole game through HTTP: setup, placement, Dink, firing, and what each audience can see. */
 @SpringBootTest
@@ -184,6 +186,7 @@ class ApiTest {
 
 		// The stream carried all of it, so a client applies it without refetching: the update holds the new state and
 		// only the task row that moved, then the feed line follows.
+		await().until(() -> !stream.named("feed").isEmpty());
 		JsonNode update = stream.named("update").getLast().data();
 		assertThat(update.get("state").get("teams").get(0).get("bullets").asInt()).isEqualTo(1);
 		assertThat(update.get("state").get("seq").asLong()).isEqualTo(update.get("seq").asLong());
@@ -203,6 +206,8 @@ class ApiTest {
 				.andExpect(status().isOk());
 		game.drainInbox();
 		mvc.perform(get("/feed")).andExpect(jsonPath("$[?(@.rsn == 'Mallory')]").isEmpty());
+		broadcaster.resync(0);
+		await().until(() -> !stream.named("resync").isEmpty());
 		assertThat(stream.named("feed")).hasSize(1);
 
 		// Tasks and bullets are public: anyone may count them.
@@ -248,7 +253,7 @@ class ApiTest {
 				.andExpect(jsonPath("$.teams[0].members[0].dinkPosts").value(1));
 
 		// A restart replays the journal into the same game.
-		GameService restarted = new GameService(game.rules(), ingest, store, tx, new Broadcaster(),
+		GameService restarted = new GameService(game.rules(), ingest, store, tx, new Broadcaster(JsonMapper.builder().build()),
 				new PresenceTracker(store), new TeabotNotifier(new TeabotProperties(null, null, null, null)),
 				new LivePayloads());
 		String before = Journal.JSON.writeValueAsString(game.read(s -> Views.state(s, game.rules(), 0)));

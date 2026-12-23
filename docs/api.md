@@ -196,6 +196,8 @@ Each accepted Dink post from an account on a team also arrives as `event: feed`,
 
 `EventSource` resends `Last-Event-ID` on reconnect, and the server replays every update after it, so nothing is missed. A client that reconnects with a new `EventSource` cannot set that header and passes `?lastEventId=43` instead. Updates may repeat across a reconnect; ignore any `seq` you have already applied. After an admin revert the server sends `event: resync`: refetch `/state` (and `/team/me`).
 
+The server never waits for a slow client: one that falls 200 messages behind is disconnected, and catches up when it reconnects.
+
 Event types:
 
 | `type` | Fields | Notes |

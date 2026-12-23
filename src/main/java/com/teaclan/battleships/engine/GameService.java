@@ -237,12 +237,13 @@ public class GameService {
 	/** Subscribes to the live stream, first sending every update after {@code lastSeen} that the client missed. */
 	public synchronized SseEmitter subscribe(Long lastSeen) {
 		SseEmitter emitter = new SseEmitter(0L);
+		List<Broadcaster.Update> missed = new ArrayList<>();
 		if (lastSeen != null) {
 			for (Store.JournalRow row : store.journalAfter(lastSeen)) {
-				Broadcaster.send(emitter, new Broadcaster.Update(row.seq(), row.at(), Journal.events(row.events())));
+				missed.add(new Broadcaster.Update(row.seq(), row.at(), Journal.events(row.events())));
 			}
 		}
-		broadcaster.add(emitter);
+		broadcaster.add(emitter, missed);
 		return emitter;
 	}
 

@@ -29,6 +29,8 @@ import com.teaclan.battleships.game.Shop;
 import com.teaclan.battleships.notify.TeabotNotifier;
 import com.teaclan.battleships.notify.TeabotProperties;
 
+import tools.jackson.databind.json.JsonMapper;
+
 /** A bullet cap added to the config of a running game counts from the restart that brings it, and not before. */
 class BulletCapStartTest {
 	private final Store store;
@@ -47,7 +49,7 @@ class BulletCapStartTest {
 		Rules rules = new Rules(Board.square(6), List.of(new Rules.ShipSpec("boat", "Boat", 1, null)),
 				TestData.challenges().byId(), null, Shop.NONE, cap);
 		GameService game = new GameService(rules, new Ingest(EventConfig.ingest(TestData.CONFIG)), store, tx,
-				new Broadcaster(), new PresenceTracker(store),
+				new Broadcaster(JsonMapper.builder().build()), new PresenceTracker(store),
 				new TeabotNotifier(new TeabotProperties(null, null, null, null)), new LivePayloads());
 		game.applyBulletCap();
 		return game;
