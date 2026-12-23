@@ -11,6 +11,8 @@ import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -205,8 +207,10 @@ public class GameService {
 	 * longer exists) are removed too; returns every removed sequence number.
 	 */
 	public synchronized List<Long> revert(long target) {
-		if (store.liveJournalRow(target).isEmpty()) {
-			throw new Rejected("no live journal entry " + target);
+		Store.JournalRow undone = store.liveJournalRow(target)
+				.orElseThrow(() -> new Rejected("no live journal entry " + target));
+		if (Journal.read(undone.command(), Command.class) instanceof Command.SetBulletCap) {
+			throw new Rejected("the bullet cap comes from the config, so it can't be undone here");
 		}
 		List<Long> dropped = new ArrayList<>(List.of(target));
 		tx.executeWithoutResult(status -> {
@@ -240,6 +244,17 @@ public class GameService {
 		}
 		broadcaster.add(emitter);
 		return emitter;
+	}
+
+	/**
+	 * Puts the config's bullet cap into the game once the server is up. Journaled, so it counts from this moment on: a
+	 * cap applied straight from the config would also take bullets earned and fired before it, on the next replay.
+	 */
+	@EventListener(ApplicationReadyEvent.class)
+	public void applyBulletCap() {
+		if (apply(new Command.SetBulletCap(rules.bulletCap())) > 0) {
+			log.info("bullet cap is now {}", rules.bulletCap());
+		}
 	}
 
 	/** Ends the game at its end time, picks up any inbox post a missed wake-up left behind, and pings the stream. */

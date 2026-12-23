@@ -15,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @JsonSubTypes({
 		@JsonSubTypes.Type(value = Event.TeamUpdated.class, name = "team_updated"),
 		@JsonSubTypes.Type(value = Event.RosterChanged.class, name = "roster_changed"),
+		@JsonSubTypes.Type(value = Event.RulesChanged.class, name = "rules_changed"),
 		@JsonSubTypes.Type(value = Event.GameStarted.class, name = "game_started"),
 		@JsonSubTypes.Type(value = Event.TaskCompleted.class, name = "task_completed"),
 		@JsonSubTypes.Type(value = Event.ShotFired.class, name = "shot_fired"),
@@ -28,6 +29,10 @@ public sealed interface Event {
 
 	/** Team names or members changed. */
 	record RosterChanged(int team) implements Event {
+	}
+
+	/** The bullet cap changed. */
+	record RulesChanged() implements Event {
 	}
 
 	record GameStarted(Instant at) implements Event {

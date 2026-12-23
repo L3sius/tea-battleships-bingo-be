@@ -87,9 +87,12 @@ public final class Views {
 
 	// GET /state
 
-	/** {@code ledger} is Port Sarim's public log, oldest first. */
+	/**
+	 * {@code bulletCap} is how many unspent bullets a team can hold, or null for any number. {@code ledger} is Port
+	 * Sarim's public log, oldest first.
+	 */
 	public record StateView(long seq, GameState.Phase phase, Instant startedAt, Instant endsAt, Instant finishedAt,
-			Integer winner, String finishReason, List<PublicTeam> teams, List<GameState.Entry> ledger) {
+			Integer winner, String finishReason, Integer bulletCap, List<PublicTeam> teams, List<GameState.Entry> ledger) {
 	}
 
 	/**
@@ -110,8 +113,12 @@ public final class Views {
 	public record StockView(Shop.Item item, int left) {
 	}
 
-	/** {@code bullets} is what the task paid the team (2 with double down); {@code plundered} what the enemy took. */
-	public record CompletedTask(String task, String name, String by, Instant at, int bullets, int plundered) {
+	/**
+	 * {@code bullets} is what the team got to keep (2 with double down); {@code plundered} what the enemy took;
+	 * {@code lost} what didn't fit under the bullet cap.
+	 */
+	public record CompletedTask(String task, String name, String by, Instant at, int bullets, int plundered,
+			int lost) {
 	}
 
 	/**
@@ -133,7 +140,7 @@ public final class Views {
 	public static StateView state(GameState s, Rules r, long seq, Instant now) {
 		List<PublicTeam> teams = s.teams().stream().map(t -> publicTeam(s, r, t, now)).toList();
 		return new StateView(seq, s.phase(), s.startedAt(), r.endsAt(), s.finishedAt(), s.winner(),
-				s.finishReason(), teams, s.ledger());
+				s.finishReason(), s.bulletCap(), teams, s.ledger());
 	}
 
 	private static List<StockView> stock(GameState s, Rules r, Team t) {
@@ -151,7 +158,8 @@ public final class Views {
 		List<CompletedTask> done = t.tasks().entrySet().stream()
 				.filter(e -> e.getValue().completions() > 0 && r.tasks().containsKey(e.getKey()))
 				.map(e -> new CompletedTask(e.getKey(), r.tasks().get(e.getKey()).name(), e.getValue().completedBy(),
-						e.getValue().completedAt(), e.getValue().bullets(), e.getValue().plundered()))
+						e.getValue().completedAt(), e.getValue().bullets(), e.getValue().plundered(),
+						e.getValue().lost()))
 				.sorted(Comparator.comparing(CompletedTask::at))
 				.toList();
 		Map<String, PlacedShip> placed = t.ships();

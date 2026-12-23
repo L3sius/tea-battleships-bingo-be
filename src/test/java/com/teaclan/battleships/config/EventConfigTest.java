@@ -22,6 +22,7 @@ class EventConfigTest {
 		Rules rules = EventConfig.rules(TestData.SHIPPED_CONFIG);
 		assertThat(rules.board().cells()).hasSize(100);
 		assertThat(rules.fleet()).isNotEmpty();
+		assertThat(rules.bulletCap()).isEqualTo(3);
 		assertThat(rules.tasks()).isNotEmpty();
 		assertThat(rules.tasks().values()).allMatch(t -> t.icon() != null, "every shipped task has an icon");
 		assertThat(rules.tasks().values()).extracting(Challenge::category).as("every shipped task is in a group the site knows")

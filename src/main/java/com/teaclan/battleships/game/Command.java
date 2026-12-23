@@ -31,6 +31,7 @@ import com.teaclan.battleships.dink.Observation;
 		@JsonSubTypes.Type(value = Command.Buy.class, name = "buy"),
 		@JsonSubTypes.Type(value = Command.AdjustGold.class, name = "adjust_gold"),
 		@JsonSubTypes.Type(value = Command.ResetShop.class, name = "reset_shop"),
+		@JsonSubTypes.Type(value = Command.SetBulletCap.class, name = "set_bullet_cap"),
 		@JsonSubTypes.Type(value = Command.Tick.class, name = "tick"),
 })
 public sealed interface Command {
@@ -132,6 +133,14 @@ public sealed interface Command {
 	 * tasks) or {@code lifeboat} (one still waiting for a wreck).
 	 */
 	record ResetShop(int team, String what) implements Command {
+	}
+
+	/**
+	 * From now on a team holds at most {@code cap} unspent bullets (null: any number). The server journals it when it
+	 * starts on a config with another cap than the game has, so a replay applies the cap from that moment and never to
+	 * the bullets earned before it.
+	 */
+	record SetBulletCap(Integer cap) implements Command {
 	}
 
 	/** Checks the end time. Journaled only when it ends the game. */

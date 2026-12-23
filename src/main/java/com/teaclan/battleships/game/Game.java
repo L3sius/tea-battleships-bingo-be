@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.function.BiPredicate;
@@ -79,6 +80,7 @@ public final class Game {
 			case Command.Buy c -> buy(c);
 			case Command.AdjustGold c -> adjustGold(c);
 			case Command.ResetShop c -> resetShop(c);
+			case Command.SetBulletCap c -> setBulletCap(c);
 		}
 	}
 
@@ -416,8 +418,9 @@ public final class Game {
 					seed));
 		}
 		// A plunder waits for the bullet, so nobody has to race to buy it the moment a task lands. It takes one
-		// bullet per plunder; a doubled task keeps the other.
-		while (t.plundered > 0 && earned > 0) {
+		// bullet per plunder; a doubled task keeps the other. While the thief is at the bullet cap it keeps waiting:
+		// otherwise the enemy could finish a task just then and waste it.
+		while (t.plundered > 0 && earned > 0 && room(s.enemyOf(t)) > 0) {
 			t.plundered--;
 			earned--;
 			p.plundered++;
@@ -427,8 +430,26 @@ public final class Game {
 					seed));
 			events.add(new Event.TeamUpdated(thief.id));
 		}
-		t.bullets += earned;
-		p.bullets = earned;
+		int kept = Math.min(earned, room(t));
+		t.bullets += kept;
+		p.bullets = kept;
+		p.lost = earned - kept;
+	}
+
+	/** How many more bullets {@code t} can hold. A team over the cap when it came in keeps what it has. */
+	private int room(Team t) {
+		return s.bulletCap == null ? Integer.MAX_VALUE : Math.max(0, s.bulletCap - t.bullets);
+	}
+
+	private void setBulletCap(Command.SetBulletCap c) {
+		if (c.cap() != null && c.cap() < 1) {
+			throw new Rejected("the bullet cap must be at least 1");
+		}
+		if (Objects.equals(c.cap(), s.bulletCap)) {
+			return;
+		}
+		s.bulletCap = c.cap();
+		events.add(new Event.RulesChanged());
 	}
 
 	private static TaskProgress progress(Team t, Challenge task) {

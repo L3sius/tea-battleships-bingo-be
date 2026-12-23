@@ -35,6 +35,8 @@ public final class GameState {
 	/** Null after a draw. */
 	Integer winner;
 	String finishReason;
+	/** How many unspent bullets a team can hold; null means any number. */
+	Integer bulletCap;
 	/** Port Sarim's public log: purchases, finds, payouts and what the items did, oldest first. */
 	final List<Entry> ledger = new ArrayList<>();
 
@@ -64,6 +66,10 @@ public final class GameState {
 
 	public String finishReason() {
 		return finishReason;
+	}
+
+	public Integer bulletCap() {
+		return bulletCap;
 	}
 
 	public List<Entry> ledger() {
@@ -340,10 +346,12 @@ public final class GameState {
 		int completions;
 		Instant completedAt;
 		String completedBy;
-		/** Bullets the completion paid the team: 2 with double down, fewer for each one plunder took. */
+		/** Bullets the team got to keep: 2 with double down, fewer for each one plunder took or the cap lost. */
 		int bullets;
 		/** Bullets the enemy's plunder took from the completion. */
 		int plundered;
+		/** Bullets lost because the team already held as many as the cap allows. */
+		int lost;
 
 		public Map<String, Integer> counts() {
 			return Map.copyOf(counts);
@@ -395,6 +403,10 @@ public final class GameState {
 
 		public int plundered() {
 			return plundered;
+		}
+
+		public int lost() {
+			return lost;
 		}
 	}
 

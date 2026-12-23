@@ -26,7 +26,7 @@ import com.teaclan.battleships.game.Shop;
  */
 public final class EventConfig {
 	/** {@code game.json}. */
-	public record GameFile(List<String> board, List<Rules.ShipSpec> fleet, Instant endsAt) {
+	public record GameFile(List<String> board, List<Rules.ShipSpec> fleet, Instant endsAt, Integer bulletCap) {
 	}
 
 	public static final ObjectMapper FILES = JsonMapper.builder()
@@ -45,7 +45,8 @@ public final class EventConfig {
 			throw new IllegalStateException("challenges.json: " + String.join("; ", problems));
 		}
 		try {
-			return new Rules(new Board(game.board()), game.fleet(), tasks.byId(), game.endsAt(), shop(dir));
+			return new Rules(new Board(game.board()), game.fleet(), tasks.byId(), game.endsAt(), shop(dir),
+					game.bulletCap());
 		} catch (IllegalArgumentException e) {
 			throw new IllegalStateException("game.json or shop.json: " + e.getMessage(), e);
 		}

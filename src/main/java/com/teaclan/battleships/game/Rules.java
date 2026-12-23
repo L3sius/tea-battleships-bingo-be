@@ -17,12 +17,20 @@ import com.teaclan.battleships.challenge.Challenge;
  *
  * @param endsAt when the game stops if no fleet has been sunk; null means it runs until one is
  * @param shop Port Sarim's prices and stock, and where gold comes from
+ * @param bulletCap how many unspent bullets a team can hold; null means any number. {@link Command.SetBulletCap} puts
+ *     it into the game, so a cap added mid-event leaves everything before it alone
  */
-public record Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> tasks, Instant endsAt, Shop shop) {
+public record Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> tasks, Instant endsAt, Shop shop,
+		Integer bulletCap) {
 
 	/** Rules without a shop. */
 	public Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> tasks, Instant endsAt) {
 		this(board, fleet, tasks, endsAt, Shop.NONE);
+	}
+
+	/** Rules without a bullet cap. */
+	public Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> tasks, Instant endsAt, Shop shop) {
+		this(board, fleet, tasks, endsAt, shop, null);
 	}
 
 	/**
@@ -134,6 +142,9 @@ public record Rules(Board board, List<ShipSpec> fleet, Map<String, Challenge> ta
 		}
 		if (fleet.stream().mapToInt(ShipSpec::length).sum() > board.cells().size()) {
 			problems.add("the fleet does not fit on the board");
+		}
+		if (bulletCap != null && bulletCap < 1) {
+			problems.add("the bullet cap must be at least 1");
 		}
 		if (shop == null) {
 			shop = Shop.NONE;

@@ -609,6 +609,63 @@ class ShopTest {
 	}
 
 	@Test
+	void aTaskFinishedAtTheCapLosesItsBulletButStillCounts() {
+		setUp(0, 100);
+		apply(new Command.SetBulletCap(1));
+		earn(0, "sire-50", "dagannoth-task");
+		assertThat(s.team(0).bullets()).isEqualTo(1);
+		assertThat(s.team(0).bulletsEarned()).isEqualTo(2);
+		assertThat(s.team(0).tasks().get("sire-50").lost()).isZero();
+		assertThat(s.team(0).tasks().get("dagannoth-task").bullets()).isZero();
+		assertThat(s.team(0).tasks().get("dagannoth-task").lost()).isEqualTo(1);
+	}
+
+	@Test
+	void doubleDownFillsUpToTheCapAndLosesTheRest() {
+		setUp(0, 100);
+		apply(new Command.SetBulletCap(1));
+		buy(0, Item.DOUBLE_DOWN, null);
+		earn(0, "sire-50");
+		assertThat(s.team(0).bullets()).isEqualTo(1);
+		assertThat(s.team(0).tasks().get("sire-50").bullets()).isEqualTo(1);
+		assertThat(s.team(0).tasks().get("sire-50").lost()).isEqualTo(1);
+	}
+
+	@Test
+	void plunderWaitsWhileTheThiefIsAtTheCap() {
+		setUp(0, 100);
+		apply(new Command.SetBulletCap(1));
+		earn(0, "sire-50");
+		buy(0, Item.PLUNDER, null);
+		// Red is full: Blue keeps this bullet, and the plunder isn't wasted.
+		earn(1, "sire-50");
+		assertThat(s.team(0).bullets()).isEqualTo(1);
+		assertThat(s.team(1).bullets()).isEqualTo(1);
+		assertThat(s.team(1).plundered()).isEqualTo(1);
+		assertThat(s.team(1).tasks().get("sire-50").plundered()).isZero();
+
+		// Once Red has room it takes the next one, even though Blue itself is full.
+		fire(0, "C3");
+		earn(1, "dagannoth-task");
+		assertThat(s.team(0).bullets()).isEqualTo(1);
+		assertThat(s.team(1).plundered()).isZero();
+		assertThat(s.team(1).tasks().get("dagannoth-task").plundered()).isEqualTo(1);
+		assertThat(s.team(1).tasks().get("dagannoth-task").lost()).isZero();
+	}
+
+	@Test
+	void aCapAddedMidGameLeavesBulletsAlreadyHeld() {
+		setUp(0, 100);
+		earn(0, "sire-50", "dagannoth-task");
+		assertThat(apply(new Command.SetBulletCap(1))).containsExactly(new Event.RulesChanged());
+		assertThat(apply(new Command.SetBulletCap(1))).as("the same cap again changes nothing").isEmpty();
+		assertThat(s.team(0).bullets()).isEqualTo(2);
+		fire(0, "C3");
+		fire(0, "C4");
+		assertThat(s.team(0).bullets()).isZero();
+	}
+
+	@Test
 	void aBarrageFiresAPlusForOneBulletAndSkipsFiredAndShieldedCells() {
 		setUp(0, 100);
 		assertThatThrownBy(() -> buy(0, Item.BARRAGE, "C3")).hasMessageContaining("bullet");

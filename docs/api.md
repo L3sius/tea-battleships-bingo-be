@@ -66,8 +66,8 @@ A ship's `shape` is its footprint at rotation 0, a row per string: `#` is a cell
 | `decoy` | A fake one-cell ship on the target in your own waters. A hit on it shows as `hit` to everyone until `hours` after the hit, then as `decoy`. It's revealed sooner, even as it lands, once the shooter could tell: no afloat ship of two or more cells fits through it on cells they haven't missed or wrecked (a one-cell ship sinks on its first hit, and a ship whose cells were all hit would have sunk). Never scores. | `hours` |
 | `frozen_powder` | The enemy's next `shots` single shots each misfire with `chance`, losing the bullet. A barrage is not affected. | `shots`, `chance` |
 | `snow_blind` | The enemy's next single shot that goes off lands on a random cell they could have aimed at (not fired at, not shielded; possibly the one they picked). A misfire doesn't use it up, and a barrage is not affected. | |
-| `plunder` | The next bullet the enemy earns comes to you instead (logged as `plundered`). Bullets they already hold are safe; a doubled task keeps its other bullet. | |
-| `double_down` | Your next completed task gives an extra bullet. | |
+| `plunder` | The next bullet the enemy earns comes to you instead (logged as `plundered`). Bullets they already hold are safe; a doubled task keeps its other bullet. While you hold as many as the bullet cap allows it keeps waiting, and takes the first one they earn once you have room. | |
+| `double_down` | Your next completed task gives an extra bullet, as far as the bullet cap allows. | |
 | `whiteout` | The enemy's tasks in one category (sent as `category` when buying) count for nothing for `hours`. A drop that fits one of them goes to the best task outside the category instead, or to none. Progress already made stays. Public. | `hours` |
 | `sabotage` | `size` of the enemy's open tasks, picked at random by the purchase's seed, need twice as much for the rest of the game: twice the goal, or twice every part of a compound or alternatives task. Progress already made stays and counts towards the new target. Public. | `size` |
 | `lifeboat` | When the buyer's next ship sinks, a one-cell Lifeboat escapes to a random free cell (water nobody has fired at, with no ship, decoy or shield) within `size` cells of the wreck, or anywhere free if none is near. It's a ship like any other from then on, so the enemy has to sink it to win, but it never counts in the ships-sunk tiebreak and pays no gold. Its cell stays secret; that it launched is public. One per team. | `size` |
@@ -84,6 +84,7 @@ Both boards as spectators see them.
   "startedAt": null, "endsAt": null, "finishedAt": null,
   "winner": null,
   "finishReason": "fleet_sunk | time_up | ended_by_admin",
+  "bulletCap": 3,
   "teams": [{
     "id": 0,
     "name": "Red",
@@ -94,7 +95,7 @@ Both boards as spectators see them.
     "whiteouts": [{ "category": "Bosses", "until": "..." }],
     "sabotaged": ["sire-50", "vorkath-head"],
     "stock": [{ "item": "sonar", "left": 1 }],
-    "completedTasks": [{ "task": "kq-dragon-pickaxe", "name": "Dragon Pickaxe", "by": "Alice", "at": "...", "bullets": 1, "plundered": 0 }],
+    "completedTasks": [{ "task": "kq-dragon-pickaxe", "name": "Dragon Pickaxe", "by": "Alice", "at": "...", "bullets": 1, "plundered": 0, "lost": 0 }],
     "fleet": [{ "key": "dingy_1", "name": "Dingy", "length": 1, "image": "dingy-1.png", "shape": ["#"], "sunk": true, "cells": ["A1"], "rotation": 0, "sunkAt": "..." }],
     "shotsReceived": [{ "coord": "A1", "result": "sunk", "ship": "dingy_1", "at": "...", "seed": 123 }]
   }],
@@ -105,10 +106,11 @@ Both boards as spectators see them.
 ```
 
 - `winner` is a team id, or null while playing and after a draw.
+- `bulletCap` is how many unspent bullets a team can hold, or null for any number. A bullet earned at the cap is lost, though its task still completes. It comes from `bullet_cap` in `config/game.json`; the server journals a change (`set_bullet_cap`) the first time it starts with it, so the cap counts from then on and never touches bullets earned before. A team holding more at that moment keeps them.
 - `fleet[].cells`, `rotation` and `sunkAt` are null until the ship sinks.
 - `shotsReceived` are the enemy's shots at this team's board. `ship` is set only on `sunk`. `result` is `miss`, `hit`, `sunk` or `decoy`; a decoy hit reads `hit` until it is revealed.
 - `seed` picks the shot animation (`seed % animationCount`), so every viewer sees the same one.
-- `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone. `bullets` is what the completion paid the team (2 with double down, 0 when plunder took it) and `plundered` how many the enemy's plunder took from it.
+- `bullets` is unspent; `bulletsEarned` counts every task completed. `completedTasks[].by` is null when an admin completed the task without crediting anyone. `bullets` is what the team got to keep (2 with double down, 0 when plunder took it), `plundered` how many the enemy's plunder took from it and `lost` how many didn't fit under `bulletCap`.
 - `frozenShots` is how many of the team's next shots may misfire; `snowBlind` how many of its next shots land on a random cell; `plundered` how many of its next earned bullets go to the enemy; `doubleDown` how many of its next tasks give an extra bullet; `lifeboats` how many lifeboats wait for its next sunk ship (a launched one is in `fleet` with key `lifeboat`). `shields` are the ones still up, and `whiteouts` the enemy's whiteouts on this team's task categories that are still on. `sabotaged` lists the ids of this team's tasks the enemy doubled, in task order; they stay doubled. `stock` is what the team may still buy of each item this game (empty before the start).
 - `ledger` is Port Sarim's public log, oldest first. `kind` says which fields are set:
   - `bought`: `item` and `gold` (the price), plus what it did. Sonar sets `coord`, `cells` and `count`; shield `cells` and `until`; whiteout `category` and `until`; sabotage `count` (how many tasks it doubled); barrage `coord` and `cells` (the cells it fired at). A decoy's cell is never logged.
@@ -199,6 +201,7 @@ Event types:
 | `type` | Fields | Notes |
 |---|---|---|
 | `roster_changed` | `team` | Names or members changed. Refetch `/state`. |
+| `rules_changed` | | The bullet cap changed. Refetch `/state`. |
 | `team_updated` | `team` | That team's ships, progress or bullets changed. Refetch `/state`, its tasks, and `/team/me` if it is your team. |
 | `game_started` | `at` | |
 | `task_completed` | `team`, `task`, `name`, `by`, `at` | Comes with that team's `team_updated`. |
@@ -285,7 +288,7 @@ One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`
 | `remove_ship` | `team`, `ship` | Setup. |
 | `start_game` | | Setup, with both teams and both fleets complete. |
 | `end_game` | | Running. Scores the game as if the end time had passed. |
-| `complete_task` | `team`, `task`, `member` (optional) | Running. The fallback for anything Dink misses. Gives the bullet. |
+| `complete_task` | `team`, `task`, `member` (optional) | Running. The fallback for anything Dink misses. Gives the bullet, if `bulletCap` leaves room for it. |
 | `add_progress` | `team`, `task`, `key`, `amount`, `member` (optional) | Running. Adds a drop Dink missed to a task that needs several: `amount` (at least 1) under `key`, one of the task's `parts` names (an item, boss or part; ignored for an open-ended task with no parts). A key that already has all it needs is refused. Completes the task, with its bullet, once it reaches its target. |
 | `adjust_gold` | `team`, `amount` | Running. Negative takes gold; a team can't go below 0. Logged as `admin_gold`. |
 | `give_item` | `team`, `item`, `target` (for items that aim), `category` (for a whiteout) | Running. The team uses the item free: no gold, no stock. Logged as `bought` with `gold` 0. A barrage still needs a bullet. |
@@ -293,7 +296,7 @@ One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`
 
 ### `POST /admin/revert/{seq}`
 
-Removes one journal entry and replays the rest. Entries that no longer apply are removed too (a shot fired with a bullet that only the reverted entry gave). Answers `{"reverted": [seq, ...]}` and sends `resync` on the stream.
+Removes one journal entry and replays the rest. Entries that no longer apply are removed too (a shot fired with a bullet that only the reverted entry gave). The bullet cap's own entry is refused. Answers `{"reverted": [seq, ...]}` and sends `resync` on the stream.
 
 ### `GET /admin/overview`
 
