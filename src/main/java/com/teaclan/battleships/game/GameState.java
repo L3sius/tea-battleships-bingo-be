@@ -250,7 +250,7 @@ public final class GameState {
 
 	public static final class Member {
 		final int team;
-		final String name;
+		String name;
 		final List<String> accounts = new ArrayList<>();
 		/** The member's latest drops that moved a task, newest first, at most {@link #CREDITS_KEPT}. */
 		final List<Credit> credits = new ArrayList<>();
@@ -371,6 +371,21 @@ public final class GameState {
 		void gain(String member, Map<String, Double> gained) {
 			Map<String, Double> mine = gains.computeIfAbsent(member, k -> new LinkedHashMap<>());
 			gained.forEach((key, g) -> mine.merge(key, g, Double::sum));
+		}
+
+		/** Moves everything credited to {@code from} over to {@code to}, on top of any credit already under that name. */
+		void renameMember(String from, String to) {
+			Map<String, Integer> added = crew.remove(from);
+			if (added != null) {
+				added.forEach((item, amount) -> credit(to, item, amount));
+			}
+			Map<String, Double> gained = gains.remove(from);
+			if (gained != null) {
+				gain(to, gained);
+			}
+			if (from.equals(completedBy)) {
+				completedBy = to;
+			}
 		}
 
 		/** What each member gained; see {@link #gains}. Copies. */

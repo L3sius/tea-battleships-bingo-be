@@ -252,6 +252,12 @@ class ApiTest {
 		mvc.perform(get("/admin/overview").header("X-Admin-Code", "test-admin"))
 				.andExpect(jsonPath("$.teams[0].members[0].dinkPosts").value(1));
 
+		mvc.perform(post("/admin/action").header("X-Admin-Code", "test-admin").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"type\":\"rename_member\",\"team\":0,\"member\":\"Alice\",\"name\":\"ALICE\"}"))
+				.andExpect(status().isOk());
+		mvc.perform(get("/state")).andExpect(jsonPath("$.teams[0].members[0]").value("ALICE"))
+				.andExpect(jsonPath("$.teams[0].completedTasks[0].by").value("ALICE"));
+
 		// A restart replays the journal into the same game.
 		GameService restarted = new GameService(game.rules(), ingest, store, tx, new Broadcaster(JsonMapper.builder().build()),
 				new PresenceTracker(store), new TeabotNotifier(new TeabotProperties(null, null, null, null)),

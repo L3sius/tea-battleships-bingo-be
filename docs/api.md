@@ -284,6 +284,7 @@ One action per call, picked by `type`. The answer is `{"seq": 17, "code": null}`
 | `reset_team_code` | `team` | Any time. The old code stops working. |
 | `add_member` | `team`, `name` | Any time. |
 | `remove_member` | `team`, `name` | Any time. |
+| `rename_member` | `team`, `member`, `name` | Any time. `member` becomes `name`, and their task credit moves along. An account that differs from `name` only in capitals takes its spelling. Refused when someone else has the name. |
 | `add_account` | `team`, `member`, `rsn` | Any time. Mains and alts. An RSN can belong to one member only, across both teams. |
 | `remove_account` | `team`, `rsn` | Any time. |
 | `place_ship` | `team`, `ship`, `at`, `rotation` | Setup. |

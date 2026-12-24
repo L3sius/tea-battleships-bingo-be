@@ -66,6 +66,7 @@ public final class Game {
 			case Command.SetTeamCode c -> setTeamCode(c);
 			case Command.AddMember c -> addMember(c);
 			case Command.RemoveMember c -> removeMember(c);
+			case Command.RenameMember c -> renameMember(c);
 			case Command.AddAccount c -> addAccount(c);
 			case Command.RemoveAccount c -> removeAccount(c);
 			case Command.PlaceShip c -> placeShip(c);
@@ -132,6 +133,24 @@ public final class Game {
 		Team t = team(c.team());
 		Member m = member(t, c.name());
 		t.members.remove(m);
+		events.add(new Event.RosterChanged(t.id));
+	}
+
+	private void renameMember(Command.RenameMember c) {
+		Team t = team(c.team());
+		Member m = member(t, c.member());
+		String name = requireName(c.name(), "member name");
+		if (s.teams.stream().flatMap(o -> o.members.stream()).anyMatch(o -> o != m && Names.same(o.name, name))) {
+			throw new Rejected(name + " is already on a team");
+		}
+		if (m.name.equals(name)) {
+			return;
+		}
+		// Credit is kept under the roster name, so it has to move too or the member's stats would split in two.
+		t.tasks.values().forEach(p -> p.renameMember(m.name, name));
+		m.name = name;
+		// An account that only differs in capitals takes the new spelling; others are real RSNs and stay.
+		m.accounts.replaceAll(a -> Names.same(a, name) ? name : a);
 		events.add(new Event.RosterChanged(t.id));
 	}
 

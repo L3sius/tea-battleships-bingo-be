@@ -225,6 +225,37 @@ class GameTest {
 	}
 
 	@Test
+	void renamingAMemberMovesTheirCredit() {
+		start();
+		apply(new Command.Observe("Bob", loot("Giant Mole", drop("Mole claw", 1, 0))));
+		apply(new Command.CompleteTask(1, "ring-or-coffins", "Bob"));
+		var claws = s.team(1).tasks().get("mole-claws");
+		var gained = claws.gains().get("Bob");
+		assertThat(gained).isNotEmpty();
+
+		assertThat(apply(new Command.RenameMember(1, "bob", "BOB"))).containsExactly(new Event.RosterChanged(1));
+		assertThat(s.team(1).members()).extracting(GameState.Member::name).containsExactly("BOB");
+		assertThat(s.team(1).members().getFirst().accounts()).containsExactly("BOB");
+		assertThat(claws.crew()).containsOnlyKeys("BOB");
+		assertThat(claws.gains()).containsOnly(Map.entry("BOB", gained));
+		assertThat(s.team(1).tasks().get("ring-or-coffins").completedBy()).isEqualTo("BOB");
+
+		// Dink matches names whatever their capitals, so later drops join the same credit.
+		apply(new Command.Observe("Bob", loot("Giant Mole", drop("Mole claw", 1, 0))));
+		assertThat(claws.crew()).containsOnlyKeys("BOB");
+	}
+
+	@Test
+	void aRenameKeepsOtherAccountsAndRefusesATakenName() {
+		apply(new Command.RenameMember(0, "Alice", "Alicia"));
+		assertThat(s.team(0).members().getFirst().accounts()).containsExactly("Alice", "Alice Alt");
+		assertThat(apply(new Command.RenameMember(0, "Alicia", "Alicia"))).isEmpty();
+		assertThatThrownBy(() -> apply(new Command.RenameMember(0, "Alicia", "bob"))).hasMessageContaining("already on a team");
+		assertThatThrownBy(() -> apply(new Command.RenameMember(0, "Nobody", "X"))).hasMessageContaining("is not on");
+		assertThatThrownBy(() -> apply(new Command.RenameMember(0, "Alicia", " "))).hasMessageContaining("required");
+	}
+
+	@Test
 	void aMembersShareWeighsEveryPartTheSame() {
 		start();
 		apply(new Command.AddMember(1, "Carol"));

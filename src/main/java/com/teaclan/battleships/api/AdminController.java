@@ -52,6 +52,7 @@ public class AdminController {
 			@JsonSubTypes.Type(value = Action.ResetTeamCode.class, name = "reset_team_code"),
 			@JsonSubTypes.Type(value = Action.AddMember.class, name = "add_member"),
 			@JsonSubTypes.Type(value = Action.RemoveMember.class, name = "remove_member"),
+			@JsonSubTypes.Type(value = Action.RenameMember.class, name = "rename_member"),
 			@JsonSubTypes.Type(value = Action.AddAccount.class, name = "add_account"),
 			@JsonSubTypes.Type(value = Action.RemoveAccount.class, name = "remove_account"),
 			@JsonSubTypes.Type(value = Action.PlaceShip.class, name = "place_ship"),
@@ -78,6 +79,9 @@ public class AdminController {
 		}
 
 		record RemoveMember(int team, String name) implements Action {
+		}
+
+		record RenameMember(int team, String member, String name) implements Action {
 		}
 
 		record AddAccount(int team, String member, String rsn) implements Action {
@@ -134,6 +138,7 @@ public class AdminController {
 			case Action.ResetTeamCode a -> new Command.SetTeamCode(a.team(), Codes.hash(newCode));
 			case Action.AddMember a -> new Command.AddMember(a.team(), a.name());
 			case Action.RemoveMember a -> new Command.RemoveMember(a.team(), a.name());
+			case Action.RenameMember a -> new Command.RenameMember(a.team(), a.member(), a.name());
 			case Action.AddAccount a -> new Command.AddAccount(a.team(), a.member(), a.rsn());
 			case Action.RemoveAccount a -> new Command.RemoveAccount(a.team(), a.rsn());
 			case Action.PlaceShip a ->

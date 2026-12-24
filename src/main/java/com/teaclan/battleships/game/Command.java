@@ -18,6 +18,7 @@ import com.teaclan.battleships.dink.Observation;
 		@JsonSubTypes.Type(value = Command.SetTeamCode.class, name = "set_team_code"),
 		@JsonSubTypes.Type(value = Command.AddMember.class, name = "add_member"),
 		@JsonSubTypes.Type(value = Command.RemoveMember.class, name = "remove_member"),
+		@JsonSubTypes.Type(value = Command.RenameMember.class, name = "rename_member"),
 		@JsonSubTypes.Type(value = Command.AddAccount.class, name = "add_account"),
 		@JsonSubTypes.Type(value = Command.RemoveAccount.class, name = "remove_account"),
 		@JsonSubTypes.Type(value = Command.PlaceShip.class, name = "place_ship"),
@@ -49,6 +50,10 @@ public sealed interface Command {
 	}
 
 	record RemoveMember(int team, String name) implements Command {
+	}
+
+	/** {@code name} is what {@code member} is called from now on; everything they did moves along. */
+	record RenameMember(int team, String member, String name) implements Command {
 	}
 
 	/** Links an RSN (main or alt) to a member. */
