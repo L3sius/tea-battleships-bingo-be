@@ -173,7 +173,7 @@ Hours each player and team played during the game. Public. Cached for a minute; 
 ```
 
 - `since` is the start and `until` the end, or now while the game runs; both null during setup, when every count is 0.
-- A session runs from a Dink LOGIN, or the first post without one, to the LOGOUT. A session with no LOGOUT (a crash) ends 10 minutes after its last post, or at the next LOGIN if sooner; one still open runs to now unless it has been quiet for an hour.
+- A session runs from a Dink LOGIN, or the first post without one, to the LOGOUT. A session with no LOGOUT (closed with X, or a crash) ends 10 minutes after its last post, or at the next LOGIN if sooner. One still open counts up to 10 minutes after its last post; the next post or LOGOUT fills in the gap. A silence of more than 6 hours, when the game logs everyone out, is never counted.
 - A player's time joins their main and alts, counting time on two at once only once. `seconds` on a team sums its players. Players come most first. Only accounts whose Dink posts here count.
 
 ### `GET /stream`

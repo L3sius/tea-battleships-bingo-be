@@ -66,11 +66,30 @@ class HoursTest {
 	}
 
 	@Test
-	void anOpenSessionRunsToNowUnlessItWentQuiet() {
-		var playing = Hours.sessions(List.of(post("A", "LOGIN", 0), post("A", "LOOT", 100)), at(120));
-		assertThat(minutes(playing, 0, 120)).isEqualTo(120);
-		var gone = Hours.sessions(List.of(post("A", "LOGIN", 0), post("A", "LOOT", 100)), at(400));
-		assertThat(minutes(gone, 0, 400)).isEqualTo(110);
+	void anOpenSessionWaitsShortlyAfterItsLastPost() {
+		var posts = List.of(post("A", "LOGIN", 0), post("A", "LOOT", 100));
+		assertThat(minutes(Hours.sessions(posts, at(105)), 0, 105)).isEqualTo(105);
+		assertThat(minutes(Hours.sessions(posts, at(112)), 0, 112)).isEqualTo(110);
+		// Closed with X: the total stays put instead of climbing for an hour and dropping back.
+		assertThat(minutes(Hours.sessions(posts, at(400)), 0, 400)).isEqualTo(110);
+	}
+
+	@Test
+	void theNextPostFillsInALongKill() {
+		var posts = List.of(post("A", "LOGIN", 0), post("A", "KILL_COUNT", 100), post("A", "KILL_COUNT", 112));
+		assertThat(minutes(Hours.sessions(posts, at(112)), 0, 112)).isEqualTo(112);
+	}
+
+	@Test
+	void aSilenceLongerThanTheGameAllowsIsNotPlaying() {
+		// Closed with X, and the next LOGIN never arrived: a drop the next day is a new session.
+		var overnight = Hours.sessions(List.of(post("A", "LOGIN", 0), post("A", "PET", 60), post("A", "LOOT", 1260),
+				post("A", "LOGOUT", 1290)), at(2000));
+		assertThat(minutes(overnight, 0, 2000)).isEqualTo(70 + 30);
+		var lateLogout = Hours.sessions(List.of(post("A", "LOOT", 0), post("A", "LOGOUT", 361)), at(600));
+		assertThat(minutes(lateLogout, 0, 600)).isEqualTo(10);
+		var sixHours = Hours.sessions(List.of(post("A", "LOGIN", 0), post("A", "LOGOUT", 360)), at(600));
+		assertThat(minutes(sixHours, 0, 600)).as("a full session without a post").isEqualTo(360);
 	}
 
 	@Test

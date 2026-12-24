@@ -11,14 +11,17 @@ import com.teaclan.battleships.engine.Store;
 /**
  * Hours played, worked out from Dink's posts. Dink has no heartbeat: it sends LOGIN and LOGOUT (through its metadata
  * webhook) and a post whenever something happens. So a session runs from a LOGIN, or the first post without one, to
- * the LOGOUT. A crash or lost connection sends no LOGOUT: such a session ends a little after its last post, or at the
- * next LOGIN if that comes sooner.
+ * the LOGOUT. Closing the client with X, or a crash, sends no LOGOUT: such a session ends a little after its last post,
+ * or at the next LOGIN if that comes sooner.
  */
 public final class Hours {
 	/** How long after its last post a session without a LOGOUT is taken to have lasted. */
 	static final Duration GRACE = Duration.ofMinutes(10);
-	/** A session still open this long after its last post is taken to have crashed; see {@link Presence}. */
-	static final Duration STALE = Duration.ofHours(1);
+	/**
+	 * A silence longer than this wasn't spent playing: the game logs everyone out after 6 hours, so the LOGOUT and the
+	 * next LOGIN never reached us. A shorter one counts once a post or LOGOUT ends it, as quiet skilling.
+	 */
+	static final Duration LONGEST_SILENCE = Duration.ofHours(6);
 
 	public record Session(Instant start, Instant end) {
 	}
@@ -26,12 +29,19 @@ public final class Hours {
 	private Hours() {
 	}
 
-	/** One account's sessions from its posts, oldest first. A session still going at {@code now} ends there. */
+	/**
+	 * One account's sessions from its posts, oldest first. An open one counts up to {@link #GRACE} after its last post,
+	 * and the next post fills in the rest: counting on to {@code now} would have to be taken back if they had left.
+	 */
 	public static List<Session> sessions(List<Store.Post> posts, Instant now) {
 		List<Session> out = new ArrayList<>();
 		Instant start = null;
 		Instant last = null;
 		for (Store.Post p : posts) {
+			if (start != null && Duration.between(last, p.at()).compareTo(LONGEST_SILENCE) > 0) {
+				out.add(new Session(start, last.plus(GRACE)));
+				start = null;
+			}
 			switch (p.type() == null ? "" : p.type()) {
 				case "LOGOUT" -> {
 					if (start != null) {
@@ -55,7 +65,7 @@ public final class Hours {
 			}
 		}
 		if (start != null) {
-			out.add(new Session(start, Duration.between(last, now).compareTo(STALE) <= 0 ? now : last.plus(GRACE)));
+			out.add(new Session(start, earlier(last.plus(GRACE), now)));
 		}
 		return out;
 	}
