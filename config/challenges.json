@@ -5447,6 +5447,7 @@
           {
             "name": "Elite casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28elite%29.png",
             "criterion": {
               "kind": "clue",
@@ -5498,6 +5499,7 @@
           {
             "name": "Hard casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
             "criterion": {
               "kind": "clue",
@@ -5557,6 +5559,7 @@
           {
             "name": "Medium casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28medium%29.png",
             "criterion": {
               "kind": "clue",
@@ -5608,6 +5611,7 @@
           {
             "name": "Hard casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
             "criterion": {
               "kind": "clue",
@@ -5660,6 +5664,7 @@
           {
             "name": "Hard casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
             "criterion": {
               "kind": "clue",
@@ -5711,6 +5716,7 @@
           {
             "name": "Master casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28master%29.png",
             "criterion": {
               "kind": "clue",
@@ -5762,6 +5768,7 @@
           {
             "name": "Elite casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28elite%29.png",
             "criterion": {
               "kind": "clue",
@@ -5813,6 +5820,7 @@
           {
             "name": "Hard casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
             "criterion": {
               "kind": "clue",
@@ -5864,6 +5872,7 @@
           {
             "name": "Hard casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
             "criterion": {
               "kind": "clue",
@@ -5915,6 +5924,7 @@
           {
             "name": "Hard casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28hard%29.png",
             "criterion": {
               "kind": "clue",
@@ -5966,6 +5976,7 @@
           {
             "name": "Elite casket in the right place",
             "n": 1,
+            "weight": 0.05,
             "icon": "https://oldschool.runescape.wiki/images/Reward_casket_%28elite%29.png",
             "criterion": {
               "kind": "clue",

@@ -2,11 +2,13 @@ package com.teaclan.battleships.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -14,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.teaclan.battleships.TestData;
 import com.teaclan.battleships.challenge.Challenge;
 import com.teaclan.battleships.challenge.ChallengeSet;
+import com.teaclan.battleships.challenge.Criterion;
 import com.teaclan.battleships.game.Rules;
 
 class EventConfigTest {
@@ -69,6 +72,56 @@ class EventConfigTest {
 				] }
 				""", ChallengeSet.class);
 		assertThat(set.problems()).containsExactly("clue: a riddle can't be blank");
+	}
+
+	@Test
+	void partWeightsMustLeaveRoomForTheRest() {
+		String task = """
+				{ "challenges": [
+				  { "id": "duke", "name": "Duke", "est_hours": 1, "goal": { "kind": "each", "n": 1 },
+				    "criterion": { "kind": "%s", "parts": [
+				      { "name": "Casket", "n": 1, %s "criterion": { "kind": "clue", "tier": "hard", "filter": { "by": "count" } } },
+				      { "name": "Kills", "n": 500, %s "criterion": { "kind": "kill_count", "bosses": ["Duke Sucellus"] } }
+				    ] } }
+				] }
+				""";
+		assertThat(problems(task, "all", "\"weight\": 0.05,", "")).isEmpty();
+		assertThat(problems(task, "all", "\"weight\": 1,", ""))
+				.containsExactly("duke: part weights must be above 0 and add up to less than 1");
+		assertThat(problems(task, "all", "\"weight\": 0,", ""))
+				.containsExactly("duke: part weights must be above 0 and add up to less than 1");
+		assertThat(problems(task, "all", "\"weight\": 0.05,", "\"weight\": 0.95,"))
+				.containsExactly("duke: leave at least one part without a weight, to take the rest");
+		assertThat(problems(task, "any", "\"weight\": 0.05,", ""))
+				.containsExactly("duke: only a compound task's parts take a weight: an alternatives task counts one option");
+	}
+
+	private static List<String> problems(String task, String kind, String casket, String kills) {
+		return EventConfig.FILES.readValue(task.formatted(kind, casket, kills), ChallengeSet.class).problems();
+	}
+
+	@Test
+	void everyShippedCasketAndKillsTaskWeighsTheCasketLightly() {
+		// One casket used to be half the task, so its opener outranked someone with 400 of the 500 kills.
+		assertThat(EventConfig.rules(TestData.SHIPPED_CONFIG).tasks().values())
+				.filteredOn(t -> t.id().startsWith("cryptic-"))
+				.hasSize(11)
+				.allSatisfy(t -> assertThat(t.criterion().parts()).extracting(Criterion.Part::weight)
+						.containsExactly(0.05, null));
+	}
+
+	@Test
+	void aWeightedPartCountsAsItsWeightAndTheKillsAsTheRest() {
+		Challenge duke = EventConfig.rules(TestData.SHIPPED_CONFIG).tasks().get("cryptic-thin-ice");
+		String casket = "Hard casket in the right place";
+		String kills = "Duke Sucellus kills";
+		assertThat(duke.gains(Map.of(), Map.of(casket, 1)).get(casket)).isCloseTo(0.05, within(1e-9));
+		assertThat(duke.gains(Map.of(casket, 1), Map.of(casket, 1, kills, 400)).get(kills)).isCloseTo(0.76, within(1e-9));
+		// A sabotaged task keeps the split: two caskets for the 5%, 1,000 kills for the rest.
+		assertThat(duke.doubled().gains(Map.of(), Map.of(casket, 1, kills, 1000)))
+				.hasEntrySatisfying(casket, g -> assertThat(g).isCloseTo(0.025, within(1e-9)))
+				.hasEntrySatisfying(kills, g -> assertThat(g).isCloseTo(0.95, within(1e-9)));
+		assertThat(duke.forPlayers().criterion().parts().getFirst().weight()).isEqualTo(0.05);
 	}
 
 	@Test

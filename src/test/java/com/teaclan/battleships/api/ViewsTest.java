@@ -32,9 +32,9 @@ class ViewsTest {
 	@Test
 	void alternativesListEachPathWithItsOwnTarget() {
 		var any = new Criterion.Any(List.of(
-				new Criterion.Part("Odium shards", SHARDS, 2, null),
+				new Criterion.Part("Odium shards", SHARDS, 2, null, null),
 				new Criterion.Part("Scorpia kills", new Criterion.KillCount(List.of("Scorpia")), 100,
-						"https://oldschool.runescape.wiki/images/Scorpia%27s_offspring.png")));
+						"https://oldschool.runescape.wiki/images/Scorpia%27s_offspring.png", null)));
 		var parts = Views.parts(any, new Goal.Each(1), Map.of("Scorpia kills", 40));
 		assertThat(parts).extracting(Views.TaskPart::kind).containsOnly("option");
 		assertThat(parts).extracting(Views.TaskPart::need).containsExactly(2, 100);

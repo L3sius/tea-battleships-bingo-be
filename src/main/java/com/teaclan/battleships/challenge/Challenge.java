@@ -9,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -91,7 +92,7 @@ public record Challenge(
 	/**
 	 * How much of the task a change from {@code before} to {@code after} did, by key, each from 0 to 1 of the whole
 	 * task. Unlike {@link #progress}, every part and listed key weighs the same however many it needs, so 3 Hallowfell
-	 * count as much as 15,000 Granite dust. An alternatives task's options each count on their own, as if the task
+	 * count as much as 15,000 Granite dust, unless the part sets its own weight (one casket next to 500 kills). An alternatives task's options each count on their own, as if the task
 	 * were only that option; {@link #share} picks the one that matters. Anything past what a key or part needs gains
 	 * nothing.
 	 */
@@ -99,11 +100,12 @@ public record Challenge(
 		Map<String, Double> out = new LinkedHashMap<>();
 		List<Criterion.Part> parts = criterion.parts();
 		if (parts != null) {
-			double weight = criterion instanceof Criterion.Any ? 1 : 1.0 / parts.size();
+			double unset = unsetWeight(parts);
 			for (Criterion.Part p : parts) {
 				int moved = Math.min(after.getOrDefault(p.name(), 0), p.n())
 						- Math.min(before.getOrDefault(p.name(), 0), p.n());
 				if (moved > 0) {
+					double weight = criterion instanceof Criterion.Any ? 1 : p.weight() == null ? unset : p.weight();
 					out.put(p.name(), weight * moved / p.n());
 				}
 			}
@@ -129,6 +131,13 @@ public record Challenge(
 			}
 		}
 		return out;
+	}
+
+	/** What each part without its own weight counts as: an equal split of what the weighted ones leave. */
+	private static double unsetWeight(List<Criterion.Part> parts) {
+		double set = parts.stream().filter(p -> p.weight() != null).mapToDouble(Criterion.Part::weight).sum();
+		long unset = parts.stream().filter(p -> p.weight() == null).count();
+		return unset == 0 ? 0 : (1 - set) / unset;
 	}
 
 	/**
@@ -179,7 +188,7 @@ public record Challenge(
 		List<Criterion.Part> parts = criterion.parts();
 		if (parts != null) {
 			List<Criterion.Part> twice = parts.stream()
-					.map(p -> new Criterion.Part(p.name(), p.criterion(), p.n() * 2, p.icon()))
+					.map(p -> new Criterion.Part(p.name(), p.criterion(), p.n() * 2, p.icon(), p.weight()))
 					.toList();
 			Criterion c = criterion instanceof Criterion.All ? new Criterion.All(twice) : new Criterion.Any(twice);
 			return new Challenge(id, name, description, estHours, tags, c, goal, effort, icon, riddles, category, secret);
@@ -240,6 +249,7 @@ public record Challenge(
 			if (parts.stream().anyMatch(p -> p.criterion().parts() != null)) {
 				out.add("parts cannot be compound themselves");
 			}
+			out.addAll(weightProblems(parts));
 		}
 		if (criterion instanceof Criterion.Loot(var filter, var pets) && !pets.isEmpty() && goal instanceof Goal.Each) {
 			out.add("a boss pet only counts towards goal total, as one of the uniques");
@@ -248,6 +258,23 @@ public record Challenge(
 			out.add("goal `each` needs a criterion with listed keys");
 		}
 		return out;
+	}
+
+	private List<String> weightProblems(List<Criterion.Part> parts) {
+		List<Double> weights = parts.stream().map(Criterion.Part::weight).filter(Objects::nonNull).toList();
+		if (weights.isEmpty()) {
+			return List.of();
+		}
+		if (criterion instanceof Criterion.Any) {
+			return List.of("only a compound task's parts take a weight: an alternatives task counts one option");
+		}
+		if (weights.size() == parts.size()) {
+			return List.of("leave at least one part without a weight, to take the rest");
+		}
+		if (weights.stream().anyMatch(w -> !(w > 0)) || !(weights.stream().mapToDouble(Double::doubleValue).sum() < 1)) {
+			return List.of("part weights must be above 0 and add up to less than 1");
+		}
+		return List.of();
 	}
 
 	private static List<String> criterionProblems(Criterion c) {

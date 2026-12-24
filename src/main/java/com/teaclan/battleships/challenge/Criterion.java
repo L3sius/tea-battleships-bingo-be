@@ -71,9 +71,11 @@ public sealed interface Criterion {
 
 	/**
 	 * {@code icon} is an image URL (the OSRS wiki's) for the site to show beside the part, or null. A part is only a
-	 * label ("Master casket in the right place"), so the site can't guess one from its name.
+	 * label ("Master casket in the right place"), so the site can't guess one from its name. {@code weight} is how much
+	 * of a compound task the part counts as in members' shares, between 0 and 1, or null: parts without one split what
+	 * the others leave equally. It only decides credit, never what completes the task.
 	 */
-	record Part(String name, Criterion criterion, int n, String icon) {
+	record Part(String name, Criterion criterion, int n, String icon, Double weight) {
 	}
 
 	/** The parts of a compound ({@link All}) or alternatives ({@link Any}) task, else null. */
@@ -115,7 +117,7 @@ public sealed interface Criterion {
 	}
 
 	private static List<Part> withoutRegions(List<Part> parts) {
-		return parts.stream().map(p -> new Part(p.name(), p.criterion().withoutRegions(), p.n(), p.icon())).toList();
+		return parts.stream().map(p -> new Part(p.name(), p.criterion().withoutRegions(), p.n(), p.icon(), p.weight())).toList();
 	}
 
 	/** Every name list the criterion holds, for emptiness and duplicate checks. */
